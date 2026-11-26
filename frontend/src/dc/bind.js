@@ -30,6 +30,7 @@ function concatPcm(parts) {
 }
 
 function beginChatMic(logic) {
+  stopZilola();
   const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   let ctx = null;
   let stream = null;
@@ -363,28 +364,82 @@ export function bindPage(name, logic, ctx) {
   }
 
   if (name === "RagChat") {
+    const isServerId = (id) => /^[0-9a-f]{32}$/.test(String(id || ""));
+    const chatWhen = (iso) => {
+      const t = Date.parse(iso || "");
+      if (!t) return "hozir";
+      const d = new Date(t);
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    };
+    const chatDay = (iso) => {
+      const t = Date.parse(iso || "");
+      if (!t) return 0;
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      if (t >= start.getTime()) return 0;
+      if (t >= start.getTime() - 86400000) return 1;
+      return 6;
+    };
+    const mapChat = (row) => ({
+      id: row.id,
+      title: row.title || "Yangi chat",
+      proj: null,
+      day: chatDay(row.updated_at || row.created_at),
+      when: chatWhen(row.updated_at || row.created_at),
+      pinned: false,
+      msgs: [],
+    });
+    const aiTurn = (paragraphs, sources) => ({ role: "ai", paras: paragraphs && paragraphs.length ? paragraphs : [["Javob yo‘q"]], sources: sources || {} });
     const pinnedFromUrl = new URLSearchParams(window.location.search).get("file") || "";
-    logic.setState({ chats: [], active: null, projects: [], pinnedFile: pinnedFromUrl, pinnedOn: !!pinnedFromUrl });
+    logic.catalog = [];
+    logic.setState({ chats: [], active: null, projects: [], pinnedFile: pinnedFromUrl, kbDocs: 0, kbChunks: 0 });
+    logic.openSession = async function (id) {
+      let data = null;
+      try { data = await api.chatSession(id); } catch (err) { return; }
+      const msgs = (data.messages || []).map((m) => {
+        if (m.role === "user") return { role: "user", text: m.text || "" };
+        const sources = m.sources || {};
+        const ids = Object.keys(sources).map((key) => Number(key)).filter((n) => !Number.isNaN(n));
+        return { role: "ai", paras: [[m.text || "", ...ids]], sources };
+      });
+      const s = this.state || {};
+      const chats = (s.chats || []).some((c) => c.id === id)
+        ? s.chats.map((c) => (c.id === id ? { ...c, title: data.title || c.title, msgs } : c))
+        : [{ id, title: data.title || "Yangi chat", proj: null, day: 0, when: "hozir", pinned: false, msgs }].concat(s.chats || []);
+      this.setState({ chats, active: id, proj: null, src: null, menu: null, chatMenu: false, pinnedFile: data.pinned_file || s.pinnedFile || "" });
+    };
+    logic.removeChat = async function (id) {
+      try { await api.deleteChat(id); } catch (err) { /* ro‘yxatdan ham tushadi */ }
+      const s = this.state || {};
+      this.setState({
+        chats: (s.chats || []).filter((c) => c.id !== id),
+        active: s.active === id ? null : s.active,
+        menu: null,
+        chatMenu: false,
+      });
+    };
+    logic.exportChat = async function (id) {
+      if (!isServerId(id)) return;
+      try { await api.exportChatDocx(id); } catch (err) { /* yuklab olish ochilmadi */ }
+    };
     logic.acceptVoice = function (payload) {
       const q = String(payload?.query || "").trim();
       if (!q || !Array.isArray(payload.paragraphs)) return;
-      const s = this.state;
-      let chats = s.chats;
-      let id = s.active;
+      const s = this.state || {};
+      const sid = payload.session_id || (isServerId(s.active) ? s.active : "");
       const user = { role: "user", text: q };
-      const k = "v" + Date.now();
-      const ai = { role: "ai", k };
-      if (!id) {
-        this.seq = (this.seq || 0) + 1;
-        id = "c" + Date.now() + "-" + this.seq;
+      const ai = aiTurn(payload.paragraphs, payload.sources);
+      let chats = s.chats || [];
+      if (!sid || !chats.some((c) => c.id === sid)) {
+        const id = sid || ("c" + Date.now());
         const title = q.split(/\s+/).slice(0, 7).join(" ").replace(/[?.!,]$/, "");
-        chats = [{ id, title, proj: s.proj, day: 0, when: "hozir", pinned: false, msgs: [user, ai] }].concat(chats);
+        chats = [{ id, title, proj: null, day: 0, when: "hozir", pinned: false, msgs: [user, ai] }].concat(chats);
+        this.setState({ chats, active: id, thinking: null, draft: "" });
       } else {
-        chats = chats.map((c) => (c.id === id ? { ...c, msgs: c.msgs.concat([user, ai]) } : c));
+        chats = chats.map((c) => (c.id === sid ? { ...c, msgs: (c.msgs || []).concat([user, ai]) } : c));
+        this.setState({ chats, active: sid, thinking: null, draft: "" });
       }
-      this.A[k] = payload.paragraphs;
-      Object.entries(payload.sources || {}).forEach(([sid, src]) => { this.SRC[Number(sid)] = src; });
-      this.setState({ chats, active: id, thinking: null, draft: "", menu: null, chatMenu: false });
+      if (payload.kb_stats) this.setState({ kbDocs: payload.kb_stats.indexed_docs || 0, kbChunks: payload.kb_stats.total_chunks || 0 });
       if (this.scrollEnd) this.scrollEnd();
     };
     window.__lingvoChat = {
@@ -392,11 +447,43 @@ export function bindPage(name, logic, ctx) {
         const s = logic.state || {};
         const proj = ((s.chats || []).find((c) => c.id === s.active) || {}).proj || s.proj;
         const project = (s.projects || []).find((p) => p.id === proj);
-        const files = project ? (project.files || []).map((fid) => logic.SRC[fid] && logic.SRC[fid].file).filter(Boolean) : [];
-        return { scope: s.scope || "all", files };
+        const files = project ? (project.files || []).filter((name) => typeof name === "string" && name) : [];
+        return {
+          scope: s.scope || "all",
+          files,
+          pinnedFile: s.pinnedFile || "",
+          sessionId: isServerId(s.active) ? s.active : "",
+        };
       },
       accept: (payload) => logic.acceptVoice(payload),
+      stopMic: () => { if (logic._micStop) logic._micStop(true); stopZilola(); },
     };
+    logic.bootChats = async () => {
+      try {
+        const [list, stats, docs] = await Promise.all([api.chats(), api.ragStats(), api.documents()]);
+        logic.catalog = (docs?.items || []).map((row) => ({
+          id: String(row.id || "").replace(/^in-/, ""),
+          file: row.file || "",
+          cc: row.cc || "",
+        })).filter((row) => row.file);
+        const kb = stats?.kb_stats || {};
+        const saved = (list?.items || []).map(mapChat);
+        const open = logic.state || {};
+        const kept = (open.chats || []).filter((c) => !isServerId(c.id) && (c.msgs || []).length);
+        const live = new Map(saved.map((c) => [c.id, c]));
+        (open.chats || []).forEach((c) => {
+          if (live.has(c.id) && (c.msgs || []).length) live.set(c.id, { ...live.get(c.id), msgs: c.msgs });
+        });
+        logic.setState({
+          chats: kept.concat([...live.values()]),
+          projects: open.projects || [],
+          kbDocs: kb.indexed_docs || 0,
+          kbChunks: kb.total_chunks || 0,
+          pinnedFile: open.pinnedFile || pinnedFromUrl,
+        });
+      } catch (err) { /* ro‘yxat keyinroq ochiladi */ }
+    };
+    logic.bootChats();
     wireIngest(logic);
     const origVals = logic.renderVals.bind(logic);
     logic.renderVals = function () {
@@ -409,6 +496,7 @@ export function bindPage(name, logic, ctx) {
           return {
             ...m,
             listen: () => {
+              if (logic._micStop) logic._micStop(true);
               if (m.listenOn === "true") {
                 stopZilola();
                 fn();
@@ -459,30 +547,41 @@ export function bindPage(name, logic, ctx) {
       }
       chats = chats.map((c) => (c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "user", text: q }]) } : c));
       const proj = (s.chats.find((c) => c.id === id) || {}).proj || s.proj;
+      const project = (s.projects || []).find((p) => p.id === proj);
       const pinned = s.pinnedFile ? [s.pinnedFile] : [];
-      const files = pinned;
+      const projectFiles = project ? (project.files || []).filter((item) => typeof item === "string" && item) : [];
+      const files = pinned.length ? pinned : (s.scope === "proj" ? projectFiles : []);
       const prior = ((s.chats || []).find((c) => c.id === id) || { msgs: [] }).msgs.filter((m) => m.role === "user").map((m) => m.text).slice(-3);
       this.setState({ chats, active: id, proj: null, draft: "", att: [], thinking: { id, step: 1 }, menu: null, chatMenu: false });
       if (this.scrollEnd) this.scrollEnd();
       const token = (this._askSeq = (this._askSeq || 0) + 1);
-      const finish = (k) => {
+      const place = (ai, sid, kb) => {
         if (this._askSeq !== token) return;
+        const nextId = sid || id;
         this.setState({
           thinking: null,
-          chats: this.state.chats.map((c) => (c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "ai", k }]) } : c)),
+          active: nextId,
+          kbDocs: kb ? (kb.indexed_docs || 0) : this.state.kbDocs,
+          kbChunks: kb ? (kb.total_chunks || 0) : this.state.kbChunks,
+          chats: this.state.chats.map((c) => (c.id === id ? { ...c, id: nextId, msgs: c.msgs.concat([ai]) } : c)),
         });
         if (this.scrollEnd) this.scrollEnd();
       };
-      quiet(api.chat({ query: q, scope: files.length ? "all" : s.scope, project: proj, files, source_filter: files[0] || "", history: prior })).then((res) => {
+      quiet(api.chat({
+        query: q,
+        scope: files.length ? "all" : s.scope,
+        project: proj,
+        files,
+        source_filter: files[0] || "",
+        history: prior,
+        session_id: isServerId(id) ? id : "",
+      })).then((res) => {
         if (this._askSeq !== token) return;
         if (!res || !res.paragraphs) {
-          finish(this.pickAnswer(q));
+          place(aiTurn([["Javob olinmadi. Qayta urinib ko‘ring."]], {}), "", null);
           return;
         }
-        const k = "a" + token;
-        this.A[k] = res.paragraphs;
-        Object.entries(res.sources || {}).forEach(([sid, src]) => { this.SRC[Number(sid)] = src; });
-        finish(k);
+        place(aiTurn(res.paragraphs, res.sources), res.session_id, res.kb_stats);
       });
     };
     const regen = logic.regen.bind(logic);
@@ -1235,6 +1334,41 @@ export function bindPage(name, logic, ctx) {
         return Promise.reject(new Error("Eksport uchun matn yoʻq"));
       }
       return api.exportReport(format, html, "AI Studio", "");
+    };
+  }
+
+  if (name !== "Login" && typeof logic.renderVals === "function") {
+    const origNotes = logic.renderVals.bind(logic);
+    logic.renderVals = function () {
+      const v = origNotes() || {};
+      const s = this.state || {};
+      v.noteCount = s.noteCount || "";
+      v.noteChip = s.noteChip || "Yangi yoʻq";
+      v.noteOn = !!s.noteOn;
+      v.noteOff = !s.noteOn;
+      v.noteLabel = s.noteLabel || "Yangi yoʻq";
+      return v;
+    };
+  }
+  if (name !== "Login" && name !== "Main") {
+    const pullNotes = () => {
+      quiet(api.dashboardSummary()).then((data) => {
+        if (!data) return;
+        const unread = Number(data.unread_badge || 0);
+        logic.setState({
+          noteCount: unread ? String(unread) : "",
+          noteChip: unread ? (unread + " ta yangi") : "Yangi yoʻq",
+          noteOn: unread > 0,
+          noteLabel: unread ? ("Bildirishnomalar, " + unread + " ta yangi") : "Yangi yoʻq",
+        });
+      });
+    };
+    pullNotes();
+    const noteTimer = setInterval(pullNotes, 15000);
+    const dropNotes = logic.componentWillUnmount?.bind(logic);
+    logic.componentWillUnmount = function () {
+      clearInterval(noteTimer);
+      if (dropNotes) dropNotes();
     };
   }
 }

@@ -138,7 +138,12 @@ export async function startVoiceSession(onChange) {
     });
   }
 
+  function hushChatMic() {
+    try { window.__lingvoChat?.stopMic?.(); } catch (err) { /* chat mikrofoni yopiq */ }
+  }
+
   async function speak(clip, face) {
+    hushChatMic();
     const token = ++playToken;
     state.playbackAnalyser = null;
     state.phase = "searching";
@@ -292,11 +297,14 @@ export async function startVoiceSession(onChange) {
     state.detail = "";
     emit();
     const hook = window.__lingvoChat;
-    const ctxInfo = hook?.context?.() || { scope: "all", files: [] };
+    const ctxInfo = hook?.context?.() || { scope: "all", files: [], pinnedFile: "", sessionId: "" };
+    hushChatMic();
     const form = new FormData();
     form.append("file", encodeWav(pcm, 16000), "sorov.wav");
     form.append("scope", ctxInfo.scope || "all");
     form.append("files", (ctxInfo.files || []).join("|"));
+    form.append("source_filter", ctxInfo.pinnedFile || "");
+    form.append("session_id", ctxInfo.sessionId || "");
     let body;
     try {
       body = await api.voiceTurn(form);

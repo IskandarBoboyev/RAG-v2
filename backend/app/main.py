@@ -51,7 +51,6 @@ QWEN_MODEL = os.getenv("QWEN_MODEL", "/models/qwen3.6-27b-instruct-Q4_K_M.gguf")
 TTS_URL = os.getenv("TTS_URL", "http://192.168.1.90:8024/tts/synthesize")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://192.168.1.90:6333")
 
-CHUNKS: dict[tuple[str, str], dict] = {}
 FLAGS: dict[str, bool] = {}
 GLOSSARY_LOG: list[dict] = []
 DATASETS: list[dict] = []
@@ -88,9 +87,6 @@ class LoginIn(BaseModel):
     code: str | None = None
 
 
-class ChunkIn(BaseModel):
-    text: str | None = None
-    verified: bool = True
 
 
 class FlagIn(BaseModel):
@@ -104,6 +100,7 @@ class ChatIn(BaseModel):
     files: list[str] = Field(default_factory=list)
     source_filter: str = ""
     history: list[str] = Field(default_factory=list)
+    session_id: str = ""
 
 
 class SpeakIn(BaseModel):
@@ -227,23 +224,6 @@ def document_file(doc_id: str):
     return FileResponse(path, media_type=media, filename=row["file_name"] or path.name)
 
 
-@app.patch("/api/v1/documents/{doc_id}/chunks/{chunk_id}")
-async def patch_chunk(doc_id: str, chunk_id: str, body: ChunkIn):
-    CHUNKS[(doc_id, str(chunk_id))] = {"text": body.text or "", "verified": True}
-    status, detail = await _probe(
-        "POST",
-        QDRANT_URL.rstrip("/") + "/collections/rag_chunks/points/payload",
-        1.5,
-        json={
-            "payload": {"doc_id": doc_id, "chunk_id": str(chunk_id), "verified": True, "text": body.text or ""},
-            "filter": {"must": [
-                {"key": "doc_id", "match": {"value": doc_id}},
-                {"key": "chunk_id", "match": {"value": str(chunk_id)}},
-            ]},
-        },
-    )
-    reindexed = 200 <= status < 300
-    return {"ok": True, "verified": True, "reindexed": reindexed, "offline": not reindexed, "detail": None if reindexed else detail}
 
 
 @app.post("/api/v1/documents/{doc_id}/important")
@@ -413,56 +393,8 @@ async def dashboard_summary(refresh: int = 0):
     }
 
 
-def _from_hits(hits: list[dict]) -> tuple[list, dict]:
-    from app.services.answer_clean import clean_answer, dedupe_hits
-
-    hits = dedupe_hits(hits or [])
-    if not hits:
-        return [["rag_chunks da bu soʻrovga parcha topilmadi."]], {}
-    paragraphs: list[list] = [["Javob rag_chunks qidiruvidan. Qoʻshimcha taxmin qoʻshilmagan."]]
-    sources: dict[str, dict] = {}
-    for n, hit in enumerate(hits, start=101):
-        payload = hit.get("payload") if isinstance(hit, dict) else {}
-        payload = payload if isinstance(payload, dict) else {}
-        text = clean_answer(str(payload.get("text") or ""))
-        if not text:
-            continue
-        paragraphs.append([text, n])
-        sources[str(n)] = {
-            "file": payload.get("file_name") or "",
-            "cc": payload.get("country_code") or "",
-            "where": "rag_chunks",
-            "lang": "",
-            "langName": "",
-            "dir": "ltr",
-            "ok": True,
-            "orig": text,
-            "uz": text,
-        }
-    if len(paragraphs) == 1:
-        return [["rag_chunks da bu soʻrovga parcha topilmadi."]], {}
-    return paragraphs, sources
 
 
-def _cite_parts(text: str, valid: set[str]) -> list:
-    import re
-    parts: list = []
-    cursor = 0
-    for match in re.finditer(r"\[(\d{2,4})\]", text):
-        sid = match.group(1)
-        if sid not in valid:
-            continue
-        chunk = text[cursor:match.start()].strip()
-        if chunk:
-            parts.append(chunk + " ")
-        parts.append(int(sid))
-        cursor = match.end()
-    tail = text[cursor:].strip(" \n\t.")
-    if tail:
-        parts.append((" " if parts else "") + tail)
-    if not any(isinstance(part, int) for part in parts) and valid:
-        parts.append(int(next(iter(valid))))
-    return parts or [text]
 
 
 _SKIP_WORDS = {"qanday", "qaysi", "haqida", "bo'yicha", "boyicha", "nima", "qayerda", "qachon", "qancha", "nega", "uchun", "bilan"}
@@ -491,11 +423,6 @@ def _focus_hits(query: str, hits: list[dict]) -> list[dict]:
     return kept
 
 
-_RAG_SYSTEM = (
-    "Faqat berilgan parchalardagi aniq faktlar asosida oʻzbek tilida, loʻnda (2–4 gap), takrorlarsiz javob ber. "
-    "Savolga aloqasi boʻlmagan parchalarni mutlaqo ishlatma. "
-    "Parchalarda aniq javob boʻlmasa «Bu savol boʻyicha bilim bazasida aniq maʼlumot topilmadi» de."
-)
 
 
 async def _complete(url: str, model: str, system: str, user: str, temperature: float, max_tokens: int) -> str:
@@ -526,89 +453,16 @@ async def _complete(url: str, model: str, system: str, user: str, temperature: f
     return re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
 
 
-async def _compose_answer(query: str, paragraphs: list, sources: dict, history: list[str] | None = None, brief: bool = False) -> list | None:
-    from app.services.answer_clean import clean_answer
-
-    blocks = []
-    valid: list[int] = []
-    for para in paragraphs[1:]:
-        if not isinstance(para, list) or len(para) < 2 or not isinstance(para[1], int):
-            continue
-        sid = int(para[1])
-        valid.append(sid)
-        src = sources.get(str(sid)) or {}
-        body = str(para[0] or "").strip()[:800]
-        blocks.append(str(src.get("file") or "parcha") + "\n" + body)
-    if not blocks:
-        return None
-    previous = [item.strip() for item in (history or []) if item and item.strip()][-2:]
-    earlier = ("Oldingi savol (faqat olmosh uchun): " + " | ".join(previous) + "\n\n") if previous else ""
-    user = earlier + "\n\n".join(blocks[:4]) + "\n\nHozirgi savol: " + query.strip()
-    system = _RAG_SYSTEM + (" Javob 1–2 gapdan oshmasin." if brief else "")
-    qwen_tokens = 180 if brief else 500
-    gemma_tokens = 180 if brief else 400
-    raw = ""
-    if QWEN_URL:
-        raw = await _complete(QWEN_URL, QWEN_MODEL, system, user, 0.1, qwen_tokens)
-    if not raw:
-        raw = await _complete(GEMMA_URL, GEMMA_MODEL, system, user, 0.0, gemma_tokens)
-    text = clean_answer(raw)
-    if len(text) < 8:
-        return None
-    if "aniq maʼlumot topilmadi" in text or "aniq ma'lumot topilmadi" in text:
-        return [[text]]
-    return [[text, *valid[:4]]]
 
 
-def _is_social(query: str) -> bool:
-    text = query.casefold().replace("ʻ", "'").replace("ʼ", "'").replace("’", "'")
-    marks = (
-        "assalom", "salom", "rahmat", "tashakkur", "yaxshimi", "ahvol",
-        "kimsiz", "kim siz", "isming", "o'zing", "o'zingiz", "nima qila",
-        "qanday yordam", "eshtasan", "eshitasiz",
-    )
-    return any(mark in text for mark in marks)
 
 
-_SOCIAL_SYSTEM = (
-    "Sen Zilola ismli ovozli yordamchisan. Salom, minnatdorchilik va o‘zing haqidagi savolga "
-    "o‘zbek tilida samimiy, insondek, 1–2 qisqa gapda javob ber. "
-    "«Bilim bazasida yo‘q» dema. Hujjat, sana va maxsus kod to‘qima."
-)
-_GENERAL_SYSTEM = (
-    "Foydalanuvchi savoliga o‘zbek tilida 1–2 qisqa gapda javob ber. "
-    "Javobni aynan shu gap bilan boshla: «Bilim bazasida bu haqda maʼlumot topilmadi, lekin umumiy maʼlumot sifatida aytsam, ». "
-    "Mavjud bo‘lmagan ichki hujjat, sana va maxsus kod to‘qima."
-)
 
 
 async def _voice_reply(query: str, scope: str, files: list[str]) -> tuple[list, dict, bool]:
     return await _routed_answer(query, scope, files, None, brief=True)
 
 
-async def _grounded_answer(query: str, scope: str, files: list[str] | None = None, history: list[str] | None = None, brief: bool = False) -> tuple[list, dict, bool]:
-    from app.services.knowledge import search
-    scope = scope or "all"
-    chosen = files or []
-    hits, err = await asyncio.to_thread(search, query, scope, chosen)
-    if err:
-        return [["Bilim bazasi javob bermadi: " + err]], {}, False
-    focused = _focus_hits(query, hits or [])
-    previous = [item.strip() for item in (history or []) if item and item.strip()]
-    if not focused and previous and not _query_words(query):
-        hits, err = await asyncio.to_thread(search, previous[-1] + ". " + query, scope, chosen)
-        if err:
-            return [["Bilim bazasi javob bermadi: " + err]], {}, False
-        focused = _focus_hits(previous[-1], hits or [])
-    if not focused:
-        return [["Bu savol boʻyicha bilim bazasida mos parcha yoʻq."]], {}, True
-    paragraphs, sources = _from_hits(focused)
-    if len(paragraphs) < 2:
-        return [["Bu savol boʻyicha bilim bazasida mos parcha yoʻq."]], {}, True
-    composed = await _compose_answer(query, paragraphs, sources, history, brief)
-    if composed:
-        return composed, sources, True
-    return paragraphs, sources, True
 
 
 def _spoken(paragraphs: list) -> str:
@@ -653,87 +507,12 @@ def _wav_bytes(value) -> bytes | None:
     return raw
 
 
-def _is_kb_meta(query: str) -> bool:
-    text = query.casefold().replace("ʻ", "").replace("ʼ", "").replace("’", "").replace("'", "")
-    about_files = any(word in text for word in ("fayl", "hujjat", "baza", "papka"))
-    if any(word in text for word in ("nechta", "necha", "qancha")) and about_files:
-        return True
-    if "oxirgi" in text and about_files:
-        return True
-    if "qaysilar" in text and about_files:
-        return True
-    return False
 
 
-def _meta_facts(meta: dict, only_file: str = "") -> str:
-    lines = [
-        "Bugungi sana: " + str(meta.get("today") or ""),
-        "Bugun barcha papkalardan kelgan fayllar: " + str(meta.get("today_total_count") or 0) + " ta.",
-        "Bugungi fayl nomlari: " + (", ".join(meta.get("today_files") or []) or "yoʻq"),
-        "Bazadagi jami hujjatlar: " + str(meta.get("documents_total") or 0) + " ta.",
-    ]
-    if only_file:
-        lines.append("Qidiruv faqat shu biriktirilgan fayl bilan cheklangan: " + only_file)
-    code = meta.get("country_code") or ""
-    if code:
-        lines.append(
-            "Aniqlangan davlat: " + str(meta.get("country_name") or code)
-            + " (" + code + "). Papka mavjud: " + ("ha" if meta.get("country_known") else "yoʻq") + "."
-        )
-        lines.append("Shu davlatdan bugun: " + str(meta.get("country_today_count") or 0) + " ta.")
-        lines.append("Bugungi nomlar: " + (", ".join(meta.get("country_today_files") or []) or "yoʻq"))
-        lines.append("Shu davlatdan jami: " + str(meta.get("country_total_count") or 0) + " ta.")
-        lines.append("Jami nomlar: " + (", ".join(meta.get("country_total_files") or []) or "yoʻq"))
-    else:
-        lines.append("Savolda davlat aniqlanmadi.")
-    latest = meta.get("latest_files") or []
-    if latest:
-        lines.append("Oxirgi hujjatlar:")
-        for item in latest:
-            lines.append("- " + str(item.get("file") or "") + ", " + str(item.get("country_code") or "") + ", " + str(item.get("day") or ""))
-    return "\n".join(lines)
 
 
-def _meta_fallback(meta: dict, kind: str) -> str:
-    total = int(meta.get("documents_total") or 0)
-    today_n = int(meta.get("today_total_count") or 0)
-    code = meta.get("country_code") or ""
-    name = meta.get("country_name") or code
-    if kind == "meta" and code:
-        today_c = int(meta.get("country_today_count") or 0)
-        country_n = int(meta.get("country_total_count") or 0)
-        today_names = ", ".join(meta.get("country_today_files") or [])
-        all_names = ", ".join(meta.get("country_total_files") or [])
-        if country_n == 0:
-            return "Hozircha " + name + " yoʻnalishidan bilim bazasiga fayl kelib tushmagan."
-        today_bit = " Nomlari: " + today_names + "." if today_names else ""
-        return (
-            "Bugun " + name + " yoʻnalishidan " + str(today_c) + " ta fayl kelgan."
-            + today_bit + " Jami " + str(country_n) + " ta saqlangan: " + all_names + "."
-        )
-    if kind == "meta" and not code:
-        latest = meta.get("latest_files") or []
-        if latest and "oxirgi" in _fold_q(str(meta.get("question") or "")):
-            shown = ", ".join(str(item.get("file") or "") for item in latest[:5])
-            return "Bazadagi oxirgi hujjatlar: " + shown + "."
-        names = ", ".join(meta.get("today_files") or [])
-        tail = " Nomlari: " + names + "." if names else ""
-        return "Bugun barcha papkalardan " + str(today_n) + " ta fayl kelgan." + tail + " Bazada jami " + str(total) + " ta hujjat bor."
-    if code and int(meta.get("country_total_count") or 0) == 0:
-        return "Hozircha " + name + " yoʻnalishidan bilim bazasiga fayl kelib tushmagan."
-    if code:
-        country_n = int(meta.get("country_total_count") or 0)
-        today_c = int(meta.get("country_today_count") or 0)
-        names = ", ".join(meta.get("country_total_files") or [])
-        return (
-            "Bugun " + name + " yoʻnalishidan " + str(today_c) + " ta fayl kelgan, jami "
-            + str(country_n) + " ta saqlangan (" + names + "), biroq ular ichida bu savol boʻyicha mos parcha topilmadi."
-        )
-    return "Bilim bazasida jami " + str(total) + " ta hujjat bor, ular ichida bu savol mavzusi boʻyicha maʼlumot yoʻq."
 
 
-def _fold_q(text: str) -> str:
-    return text.casefold().replace("ʻ", "").replace("ʼ", "").replace("’", "").replace("'", "")
 
 
 def _facts_hold(answer: str, facts: str) -> bool:
@@ -747,37 +526,24 @@ def _facts_hold(answer: str, facts: str) -> bool:
     return True
 
 
-async def _metadata_answer(query: str, meta: dict, kind: str, only_file: str = "") -> str:
-    from app.services.answer_clean import clean_answer
-
-    facts = _meta_facts(meta, only_file)
-    if kind == "meta":
-        system = (
-            "Sen faqat ROʻYXATDAGI aniq son va fayl nomlari bilan oʻzbek tilida 1–2 qisqa gap javob ber. "
-            "Roʻyxatda yoʻq fayl, sana va faktni toʻqima."
-        )
-    else:
-        system = (
-            "Sen faqat ROʻYXATDAGI aniq son va fayl nomlari bilan oʻzbek tilida 1–2 qisqa gap javob ber. "
-            "Roʻyxatda yoʻq fayl, sana va faktni toʻqima. "
-            "Agar davlat aniqlangan va shu davlatdan kamida 1 ta fayl bor boʻlsa, aniq sonini aytib, "
-            "ular ichida soʻralgan mavzu boʻyicha parcha topilmaganini tushuntir. "
-            "Agar shu davlatdan jami 0 ta fayl boʻlsa, aynan shunday ayt: "
-            "«Hozircha [davlat] yoʻnalishidan bilim bazasiga fayl kelib tushmagan.» "
-            "Agar savolda davlat aniqlanmasa, bazadagi jami hujjat sonini ayt va bu mavzu ular ichida yoʻqligini tabiiy tilda ayt."
-        )
-    raw = ""
-    if QWEN_URL:
-        raw = await _complete(QWEN_URL, QWEN_MODEL, system, "ROʻYXAT:\n" + facts + "\n\nSAVOL:\n" + query, 0.1, 180)
-    text = clean_answer(raw)
-    if not text or not _facts_hold(text, facts):
-        return _meta_fallback(meta, kind)
-    return text
 
 
-def _chunk_facts(hits: list[dict]) -> tuple[str, dict]:
+def _document_id(payload: dict, names: dict[str, int]) -> int | None:
+    raw = payload.get("document_id")
+    try:
+        number = int(raw)
+    except (TypeError, ValueError):
+        number = 0
+    if number > 0:
+        return number
+    found = names.get(str(payload.get("file_name") or ""))
+    return int(found) if found else None
+
+
+def _chunk_facts(hits: list[dict], names: dict[str, int] | None = None) -> tuple[str, dict]:
     lines = []
     sources = {}
+    known = names or {}
     for index, hit in enumerate(hits or [], start=1):
         payload = hit.get("payload") if isinstance(hit, dict) else {}
         if not isinstance(payload, dict):
@@ -788,7 +554,13 @@ def _chunk_facts(hits: list[dict]) -> tuple[str, dict]:
         name = str(payload.get("file_name") or "")
         code = str(payload.get("country_code") or "")
         lines.append(str(index) + ". " + name + " (" + code + "): " + text[:420])
-        sources[str(index)] = {"file": name, "cc": code, "where": "matn"}
+        sources[str(index)] = {
+            "document_id": _document_id(payload, known),
+            "file": name,
+            "cc": code,
+            "where": "matn",
+            "score": round(float(hit.get("score") or 0), 4) if isinstance(hit, dict) else 0,
+        }
     if not lines:
         return "Mos parcha topilmadi.", {}
     return "Parchalar:\n" + "\n".join(lines), sources
@@ -840,7 +612,8 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
             blocks.append("Qidiruv xatosi: " + err)
         else:
             hits = _focus_hits(asked, found or [])
-            chunk_text, sources = _chunk_facts(hits)
+            names = await asyncio.to_thread(db.document_ids_by_filename)
+            chunk_text, sources = _chunk_facts(hits, names)
             blocks.append(chunk_text)
             if not hits and intent == "search":
                 blocks.append(await asyncio.to_thread(inventory_text, country, when))
@@ -858,17 +631,127 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
     return [parts], sources, True
 
 
+def _answer_text(paragraphs: list) -> str:
+    lines = []
+    for para in paragraphs or []:
+        if isinstance(para, list):
+            lines.append("".join(part for part in para if isinstance(part, str)).strip())
+        elif isinstance(para, str) and para.strip():
+            lines.append(para.strip())
+    return "\n".join(line for line in lines if line).strip()
+
+
+def _kb_stats() -> dict[str, int]:
+    from app.services.knowledge import chunk_counts_by_document
+
+    counts = chunk_counts_by_document()
+    if counts is not None:
+        return {"indexed_docs": sum(1 for n in counts.values() if n), "total_chunks": int(sum(counts.values()))}
+    return db.kb_stats()
+
+
+def _chat_title(query: str) -> str:
+    title = " ".join((query or "").split()[:7]).strip(" ?.!,")
+    return (title or "Yangi chat")[:160]
+
+
+def _store_turn(session_id: str, query: str, paragraphs: list, sources: dict, pinned: str) -> str:
+    sid = (session_id or "").strip()
+    if not sid or db.chat_session(sid) is None:
+        sid = uuid.uuid4().hex
+        db.create_chat(sid, _chat_title(query), pinned)
+    elif pinned:
+        db.touch_chat(sid, pinned)
+    db.add_chat_message(sid, "user", query, {})
+    db.add_chat_message(sid, "ai", _answer_text(paragraphs), sources)
+    return sid
+
+
+def _chat_docx(session: dict, messages: list) -> bytes:
+    from io import BytesIO
+
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading(session.get("title") or "Bilim chati", level=1)
+    pinned = str(session.get("pinned_file") or "").strip()
+    if pinned:
+        doc.add_paragraph("Biriktirilgan fayl: " + pinned)
+    for msg in messages:
+        label = "Savol" if msg.get("role") == "user" else "Javob"
+        doc.add_heading(label, level=2)
+        doc.add_paragraph(str(msg.get("text") or ""))
+        bag = msg.get("sources") or {}
+        if not isinstance(bag, dict) or not bag:
+            continue
+        doc.add_paragraph("Manbalar")
+        for src in bag.values():
+            if not isinstance(src, dict):
+                continue
+            line = (str(src.get("file") or "manba") + " · " + str(src.get("cc") or "") + " · hujjat " + str(src.get("document_id") or "")).strip()
+            doc.add_paragraph(line, style="List Bullet")
+    buf = BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+@app.get("/api/v1/rag/stats")
+def rag_stats():
+    return {"ok": True, "kb_stats": _kb_stats()}
+
+
+@app.get("/api/v1/chats")
+def chats_list():
+    return {"ok": True, "items": db.list_chats()}
+
+
+@app.get("/api/v1/chats/{session_id}")
+def chat_get(session_id: str):
+    row = db.chat_session(session_id)
+    if row is None:
+        raise HTTPException(404, "Chat topilmadi")
+    return {"ok": True, **row, "messages": db.chat_messages(session_id)}
+
+
+@app.delete("/api/v1/chats/{session_id}")
+def chat_delete(session_id: str):
+    if not db.delete_chat(session_id):
+        raise HTTPException(404, "Chat topilmadi")
+    return {"ok": True}
+
+
+@app.post("/api/v1/chats/{session_id}/export-docx")
+def chat_export(session_id: str):
+    row = db.chat_session(session_id)
+    if row is None:
+        raise HTTPException(404, "Chat topilmadi")
+    data = _chat_docx(row, db.chat_messages(session_id))
+    return StreamingResponse(
+        iter([data]),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": 'attachment; filename="bilim-chati.docx"'},
+    )
+
+
 @app.post("/api/v1/rag/chat")
 async def rag_chat(body: ChatIn):
+    query = (body.query or "").strip()
+    if not query:
+        raise HTTPException(400, "Savol kerak")
     chosen = [body.source_filter.strip()] if body.source_filter.strip() else list(body.files)
     scope = "all" if chosen else body.scope
-    paragraphs, sources, online = await _routed_answer(body.query, scope, chosen, body.history, brief=False)
+    paragraphs, sources, online = await _routed_answer(query, scope, chosen, body.history, brief=False)
+    pinned = body.source_filter.strip() or (chosen[0] if len(chosen) == 1 else "")
+    sid = await asyncio.to_thread(_store_turn, body.session_id, query, paragraphs, sources, pinned)
+    stats = await asyncio.to_thread(_kb_stats)
     return {
         "ok": online,
         "offline": not online,
         "scope": body.scope,
         "paragraphs": paragraphs,
         "sources": sources,
+        "session_id": sid,
+        "kb_stats": stats,
     }
 
 
@@ -965,7 +848,13 @@ async def stt_transcribe(file: UploadFile = File(...)):
 
 
 @app.post("/api/v1/voice/turn")
-async def voice_turn(file: UploadFile = File(...), scope: str = Form("all"), files: str = Form("")):
+async def voice_turn(
+    file: UploadFile = File(...),
+    scope: str = Form("all"),
+    files: str = Form(""),
+    source_filter: str = Form(""),
+    session_id: str = Form(""),
+):
     data = await file.read()
     if not data:
         raise HTTPException(400, "Audio kerak")
@@ -981,18 +870,24 @@ async def voice_turn(file: UploadFile = File(...), scope: str = Form("all"), fil
     }
     if not query:
         return {"ok": False, "reason": "stt_empty", "query": "", "stages": stages}
-    paragraphs, sources, rag_ok = await _voice_reply(query, (scope or "all").strip(), [part for part in files.split("|") if part.strip()])
+    pinned = source_filter.strip()
+    chosen = [pinned] if pinned else [part for part in files.split("|") if part.strip()]
+    paragraphs, sources, rag_ok = await _voice_reply(query, (scope or "all").strip(), chosen)
     stages["rag"] = {"online": rag_ok, "detail": "" if rag_ok else _spoken(paragraphs)[:240]}
     spoken = _spoken(paragraphs)
     tts = await speak(SpeakIn(text=spoken or "Tayyor.", voice="Zilola"))
     audio = tts.get("audio_wav_base64") if isinstance(tts, dict) else None
     tts_ok = bool(tts.get("ok")) and isinstance(audio, str) and bool(audio)
     stages["tts"] = {"online": tts_ok, "detail": "" if tts_ok else _stage_detail(tts)}
+    sid = await asyncio.to_thread(_store_turn, session_id, query, paragraphs, sources, pinned)
+    stats = await asyncio.to_thread(_kb_stats)
     return {
         "ok": True,
         "query": query,
         "paragraphs": paragraphs,
         "sources": sources,
+        "session_id": sid,
+        "kb_stats": stats,
         "offline": not rag_ok,
         "audio_wav_base64": audio if tts_ok else None,
         "voice": "Zilola",

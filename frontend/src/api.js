@@ -42,11 +42,17 @@ export const api = {
   updateDocument: (id, data) => send("/api/v1/documents/" + encodeURIComponent(id), { method: "PATCH", body: data }),
   toggleReview: (id, reviewed) => send("/api/v1/documents/" + encodeURIComponent(id) + "/review", { method: "POST", body: { reviewed } }),
   retranslateDocument: (id) => send("/api/v1/documents/" + encodeURIComponent(id) + "/retranslate", { method: "POST", body: {} }),
-  patchChunk: (id, chunkId, body) =>
-    send(`/api/v1/documents/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}`, { method: "PATCH", body }),
   flag: (id, important) =>
     send(`/api/v1/documents/${encodeURIComponent(id)}/important`, { method: "POST", body: { important } }),
   chat: (body) => send("/api/v1/rag/chat", { method: "POST", body }),
+  ragStats: () => send("/api/v1/rag/stats"),
+  chats: () => send("/api/v1/chats"),
+  chatSession: (id) => send("/api/v1/chats/" + encodeURIComponent(id)),
+  deleteChat: (id) => send("/api/v1/chats/" + encodeURIComponent(id), { method: "DELETE" }),
+  exportChatDocx: async (id) => {
+    const blob = await send("/api/v1/chats/" + encodeURIComponent(id) + "/export-docx", { method: "POST", body: {} });
+    saveBlob(blob, "bilim-chati.docx");
+  },
   voiceTurn: (form) => send("/api/v1/voice/turn", { method: "POST", body: form }),
   transcribe: (form) => send("/api/v1/stt/transcribe", { method: "POST", body: form }),
   studio: (form) => send("/api/v1/studio/process", { method: "POST", body: form }),

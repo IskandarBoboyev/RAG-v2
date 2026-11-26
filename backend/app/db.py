@@ -109,6 +109,22 @@ def init_db() -> None:
                     error TEXT,
                     PRIMARY KEY (doc_id, stage_id)
                 );
+                CREATE TABLE IF NOT EXISTS chat_sessions (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL DEFAULT '',
+                    pinned_file TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS chat_messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    text TEXT NOT NULL DEFAULT '',
+                    sources_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, id);
                 """
             )
             _ensure_column(conn, "country_folders", "last_error", "TEXT")
@@ -971,6 +987,170 @@ def set_document_country(document_id: int, country_code: str) -> None:
             conn.commit()
         finally:
             conn.close()
+
+
+def kb_stats() -> dict[str, int]:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT SUM(CASE WHEN rag_indexed = 1 THEN 1 ELSE 0 END) AS docs,
+                       SUM(COALESCE(rag_chunks_count, 0)) AS chunks
+                FROM documents
+                """
+            ).fetchone()
+        finally:
+            conn.close()
+    return {"indexed_docs": int(row["docs"] or 0), "total_chunks": int(row["chunks"] or 0)}
+
+
+def document_ids_by_filename() -> dict[str, int]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT id, file_name FROM documents ORDER BY id").fetchall()
+        finally:
+            conn.close()
+    found: dict[str, int] = {}
+    for row in rows:
+        name = str(row["file_name"] or "")
+        if name:
+            found[name] = int(row["id"])
+    return found
+
+
+def _chat_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "title": row["title"] or "",
+        "pinned_file": row["pinned_file"] or "",
+        "created_at": row["created_at"] or "",
+        "updated_at": row["updated_at"] or "",
+    }
+
+
+def list_chats() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, title, pinned_file, created_at, updated_at FROM chat_sessions ORDER BY updated_at DESC, created_at DESC"
+            ).fetchall()
+        finally:
+            conn.close()
+    return [_chat_row(row) for row in rows]
+
+
+def chat_session(session_id: str) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT id, title, pinned_file, created_at, updated_at FROM chat_sessions WHERE id = ?",
+                (session_id,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return _chat_row(row) if row else None
+
+
+def create_chat(session_id: str, title: str, pinned_file: str) -> dict[str, Any]:
+    now = _now()
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO chat_sessions (id, title, pinned_file, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (session_id, (title or "Yangi chat")[:160], (pinned_file or "")[:240], now, now),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return chat_session(session_id) or {"id": session_id, "title": title, "pinned_file": pinned_file, "created_at": now, "updated_at": now}
+
+
+def touch_chat(session_id: str, pinned_file: str | None = None) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            if pinned_file:
+                conn.execute(
+                    "UPDATE chat_sessions SET updated_at = ?, pinned_file = ? WHERE id = ? AND pinned_file = ''",
+                    (_now(), pinned_file[:240], session_id),
+                )
+            conn.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (_now(), session_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def add_chat_message(session_id: str, role: str, text: str, sources: dict | None) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO chat_messages (session_id, role, text, sources_json, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (session_id, role, text or "", json.dumps(sources or {}, ensure_ascii=False), _now()),
+            )
+            conn.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (_now(), session_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def chat_messages(session_id: str) -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT role, text, sources_json, created_at
+                FROM chat_messages
+                WHERE session_id = ?
+                ORDER BY id
+                """,
+                (session_id,),
+            ).fetchall()
+        finally:
+            conn.close()
+    items = []
+    for row in rows:
+        raw = row["sources_json"] or "{}"
+        try:
+            sources = json.loads(raw)
+        except json.JSONDecodeError:
+            sources = {}
+        if not isinstance(sources, dict):
+            sources = {}
+        items.append({
+            "role": row["role"] or "",
+            "text": row["text"] or "",
+            "sources": sources,
+            "created_at": row["created_at"] or "",
+        })
+    return items
+
+
+def delete_chat(session_id: str) -> bool:
+    with _lock:
+        conn = connect()
+        try:
+            found = conn.execute("SELECT id FROM chat_sessions WHERE id = ?", (session_id,)).fetchone()
+            if found is None:
+                return False
+            conn.execute("DELETE FROM chat_messages WHERE session_id = ?", (session_id,))
+            conn.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,))
+            conn.commit()
+        finally:
+            conn.close()
+    return True
 
 
 def audit_count(action: str) -> int:
