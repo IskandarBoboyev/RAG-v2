@@ -91,7 +91,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       </div>
       <sc-if value="{{importReady}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; border: 1px solid #E2E8F0; border-radius: 8px">
-          <sc-for list="{{importPreview}}" as="r" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; gap: 10px; padding: 8px 12px; border-top: 1px solid #E2E8F0; font-size: 13px"><b style="font-weight: 600">{{r.uz}}</b><span style="color: #475467">{{r.langs}}</span><span style="font-size: 12px; font-weight: 600; color:  {{r.ink}}">{{r.kind}}</span></div></sc-for>
+          <sc-for list="{{importPreview}}" as="r" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto; gap: 10px; padding: 8px 12px; border-top: 1px solid #E2E8F0; font-size: 13px"><b style="font-weight: 600">{{r.uz}}</b><span style="color: #475467">{{r.langs}}</span><span class="{{r.badge}}">{{r.kind}}</span></div></sc-for>
         </div>
       </sc-if>
     </section>
@@ -122,7 +122,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
         <h2 id="tmh" style="margin: 0; font-size: 16px; font-weight: 600">Atamalar</h2>
         <label style="display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 320px; height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; color: #64748B"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Atama qidirish</span><input value="{{q}}" onChange="{{setQ}}" placeholder="Istalgan tilda qidirish" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 13px; color: #0F172A"></label>
-        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475467">Soha<select value="{{dom}}" onChange="{{setDom}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #0F172A; padding: 0 8px"><sc-for list="{{domOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+        <div role="group" aria-label="Soha" style="display: flex; flex-wrap: wrap; gap: 8px; min-width: 0"><sc-for list="{{domOpts}}" as="o" hint-placeholder-count="6"><button class="ui-chip" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.l}}</button></sc-for></div>
         <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475467; cursor: pointer"><input type="checkbox" checked="{{gapsOnly}}" onChange="{{toggleGaps}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Faqat toʻliq boʻlmaganlar</label>
       </div>
       <div style="overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 8px">
@@ -259,7 +259,7 @@ class Component extends DCLogic {
       importOpen: s.importOpen, importExp: s.importOpen ? "true" : "false", openImport: () => this.setState({ importOpen: !s.importOpen, ed: null }), closeImport: () => this.setState({ importOpen: false, importFile: null }),
       importFile: s.importFile || "Faylni tanlash (.csv, .tbx)", pickImport: () => this.setState({ importFile: "Atamalar_chegaradosh_davlatlar.csv" }),
       importReady, importN: String(IMP.length), importNew: String(IMP.filter((x) => !termByUz(x.uz)).length), importUpd: String(IMP.filter((x) => termByUz(x.uz)).length),
-      importPreview: IMP.map((x) => ({ uz: x.uz, langs: Object.keys(x.tr).map((k) => LN[k][1]).join(", "), kind: termByUz(x.uz) ? "Toʻldiriladi" : "Yangi", ink: termByUz(x.uz) ? "#334155" : "#334155" })),
+      importPreview: IMP.map((x) => ({ uz: x.uz, langs: Object.keys(x.tr).map((k) => LN[k][1]).join(", "), kind: termByUz(x.uz) ? "Toʻldiriladi" : "Yangi", badge: termByUz(x.uz) ? "ui-badge-wait" : "ui-badge-ok" })),
       importOff: !importReady, importBg: importReady ? "#111827" : "#94A3B8",
       doImport: () => { let terms = s.terms.slice(); IMP.forEach((x, i) => { const ex = terms.find((y) => y.uz === x.uz);
           if (ex) terms = terms.map((y) => { if (y.uz !== x.uz) return y; const tr = { ...y.tr }; Object.keys(x.tr).forEach((k) => { if (!(tr[k] || "").trim()) tr[k] = x.tr[k]; }); return { ...y, tr: tr }; });
@@ -267,7 +267,7 @@ class Component extends DCLogic {
         this.setState({ terms: terms, importOpen: false, importFile: null, note: IMP.length + " ta atama import qilindi" }); },
       hasPending: s.pending.length > 0, pending,
       q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
-      dom: s.dom, setDom: (e) => this.setState({ dom: e.target.value }), domOpts: [{ v: "all", l: "Hammasi" }].concat(this.DOM.map((d) => ({ v: d, l: d }))),
+      dom: s.dom, setDom: (e) => this.setState({ dom: e.target.value }), domOpts: [{ v: "all", l: "Hammasi" }].concat(this.DOM.map((d) => ({ v: d, l: d }))).map((o) => ({ ...o, on: s.dom === o.v ? "true" : "false", pick: () => this.setState({ dom: o.v }) })),
       gapsOnly: s.gapsOnly, toggleGaps: () => this.setState({ gapsOnly: !s.gapsOnly }),
       langs: L.map((l) => ({ short: l[1], name: l[2] })), rows, noRows: rows.length === 0,
       edDomOpts: this.DOM.map((d) => ({ v: d, l: d })), edRef: this.edRef, ...edVals

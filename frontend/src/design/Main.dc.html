@@ -73,8 +73,8 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 
   <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
     <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
-      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Bosh sahifa</h1>
-      <span style="font-size: 14px; color: #475467">Seshanba, 24-noyabr</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: var(--fs-page-title); font-weight: 600; letter-spacing: -0.02em">Bosh sahifa</h1>
+      <span style="font-size: var(--fs-body); color: #475467">Seshanba, 24-noyabr</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
     <label style="position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 0; background: #111827; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">+ Fayl yuklash<input class="file-hit" type="file" accept=".pdf,.docx,.txt,.xlsx,.png,.jpg,.jpeg,.mp3,.wav" onChange="{{pickIngest}}" aria-label="Fayl yuklash" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label>
@@ -92,47 +92,29 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
     <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #475467">Tahlilchi koʻrib chiqdi</span><span style="font-size: 26px"><count-up n="9" ink="#334155"></count-up></span><span style="font-size: 12px; color: #64748B">2 ta tarjima tahrirlandi</span></div>
   </section>
 
-  <div style="display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #E2E8F0; overflow-x: auto">
-    <nav role="tablist" aria-label="Davlatlar papkalari" style="display: flex; gap: 2px">
-      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%">
+    <nav role="tablist" aria-label="Davlatlar papkalari" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button role="tab" class="ui-chip" aria-selected="{{t.on}}" aria-pressed="{{t.on}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
     </nav>
   </div>
 
-  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-    <span style="font-size: 13px; color: #475467">Turi:</span>
-    <sc-for list="{{kinds}}" as="k" hint-placeholder-count="5"><button onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">{{k.label}}</button></sc-for>
-    <label style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #475467; cursor: pointer"><input type="checkbox" checked="{{impOnly}}" onChange="{{toggleImp}}" style="width: 15px; height: 15px; margin: 0; accent-color: #B91C1C">Faqat muhimlar</label>
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%">
+    <span style="font-size: var(--fs-meta); color: #475467">Turi:</span>
+    <sc-for list="{{kinds}}" as="k" hint-placeholder-count="5"><button class="ui-chip" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for>
+    <label style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-meta); color: #475467; cursor: pointer"><input type="checkbox" checked="{{impOnly}}" onChange="{{toggleImp}}" style="width: 15px; height: 15px; margin: 0; accent-color: #B91C1C">Faqat muhimlar</label>
   </div>
 
   <div class="home-split" style="display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 440px); gap: 24px; align-items: start">
     <section aria-labelledby="nw" style="min-width: 0; display: flex; flex-direction: column">
       <live-jobs></live-jobs>
-      <h2 id="nw" style="margin: 16px 0 8px; flex: none; font-size: 18px; font-weight: 600">Kelgan materiallar</h2>
+      <h2 id="nw" style="margin: 16px 0 8px; flex: none; font-size: var(--fs-card-title); font-weight: 600">Kelgan materiallar</h2>
       <incoming-table></incoming-table>
-      <div hidden>
-      <sc-for list="{{feed}}" as="n" hint-placeholder-count="8">
-        <sc-if value="{{n.isDay}}" hint-placeholder-val="{{ false }}"><span style="display: block; padding: 16px 4px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">{{n.day}}</span></sc-if>
-        <sc-if value="{{n.isItem}}" hint-placeholder-val="{{ true }}">
-        <a class="nrow" href="Material.dc.html" onClick="{{n.go}}" style="display: grid; grid-template-columns: 48px 36px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 4px; border-top: 1px solid #E2E8F0; text-decoration: none; color: #0F172A">
-          <span style="padding-top: 2px; font-size: 13px; font-weight: 600; color: #475467; font-variant-numeric: tabular-nums">{{n.t}}</span>
-          <span role="img" aria-label="{{n.kindName}}" title="{{n.kindName}}" style="width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; background:  {{n.kBg}}; color:  {{n.kInk}}">{{n.kAbbr}}</span>
-          <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
-            <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #64748B"><sc-if value="{{n.imp}}" hint-placeholder-val="{{ false }}"><b title="{{n.impTip}}" style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #991B1B">{{n.impLabel}}</b></sc-if><span>{{n.country}} · {{n.kindName}} · {{n.langName}}</span><sc-if value="{{n.hasTone}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="{{n.toneTip}}" title="{{n.toneTip}}" style="width: 7px; height: 7px; border-radius: 4px; background:  {{n.toneDot}}"></span></sc-if></span>
-            <span class="nh" style="font-size: 16px; font-weight: 600; line-height: 1.35">{{n.head}}</span>
-            <span style="font-size: 14px; line-height: 1.45; color: #475467">{{n.sum}}</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #64748B">{{n.file}}</span>
-          </span>
-          <span style="padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; background:  {{n.stBg}}; color:  {{n.stInk}}">{{n.st}}</span>
-        </a>
-        </sc-if>
-      </sc-for>
-      <sc-if value="{{feedEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px 4px; border-top: 1px solid #E2E8F0; font-size: 14px; color: #475467">Bu tanlovda hozircha material yoʻq</p></sc-if>
-      </div>
     </section>
 
     <aside style="min-width: 0; display: flex; flex-direction: column; gap: 16px">
       <section aria-labelledby="mh" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
         <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px"><h2 id="mh" class="radar-pip" style="margin: 0; font-size: 15px; font-weight: 600">Muhim</h2><span style="margin-left: auto; font-size: 12px; color: #64748B">AI va tahlilchi</span></div>
+        <sc-if value="{{impEmpty}}" hint-placeholder-val="{{ true }}"><p class="ui-empty-state">Hozircha muhim deb belgilangan material yoʻq</p></sc-if>
         <sc-for list="{{impList}}" as="m" hint-placeholder-count="4">
           <a class="nrow" href="Material.dc.html" onClick="{{m.go}}" style="display: flex; flex-direction: column; gap: 3px; padding: 10px 0; border-top: 1px solid #E2E8F0; text-decoration: none; color: #0F172A">
             <span class="nh" style="font-size: 14px; font-weight: 600; line-height: 1.35">{{m.head}}</span>
@@ -142,12 +124,14 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       </section>
       <section aria-labelledby="ks" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
         <div style="display: flex; align-items: baseline; gap: 8px"><h2 id="ks" style="margin: 0; font-size: 15px; font-weight: 600">Kun xulosasi</h2><span title="AI tayyorladi, manbalar bilan" style="margin-left: auto; font-size: 12px; color: #64748B">AI · 12:15</span></div>
+        <sc-if value="{{briefEmpty}}" hint-placeholder-val="{{ true }}"><p class="ui-empty-state">Bugungi kun xulosasi shakllanmoqda</p></sc-if>
         <sc-for list="{{brief}}" as="b" hint-placeholder-count="5">
           <div style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: #475467"><b style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; margin-top: 4px; padding: 1px 5px; border-radius: 4px; background: #E2E8F0; color: #475467">{{b.code}}</b><span>{{b.text}}</span></div>
         </sc-for>
       </section>
       <section aria-labelledby="qi" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
         <h2 id="qi" style="margin: 0 0 6px; font-size: 15px; font-weight: 600">Qilgan ishlarimiz</h2>
+        <sc-if value="{{doneEmpty}}" hint-placeholder-val="{{ true }}"><p class="ui-empty-state">Hozircha yozuv yoʻq</p></sc-if>
         <sc-for list="{{done}}" as="d" hint-placeholder-count="5">
           <div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 9px 0; border-top: 1px solid #E2E8F0; font-size: 13px; line-height: 1.45">
             <span style="font-weight: 600; color: #475467; font-variant-numeric: tabular-nums">{{d.t}}</span>
@@ -188,16 +172,21 @@ class Component extends DCLogic {
       hasTone: !!n.tone, toneDot: n.tone ? TONE[n.tone][0] : "", toneTip: n.tone ? TONE[n.tone][1] : "", st: ST[n.st][0], stInk: ST[n.st][1], stBg: ST[n.st][2] });
     const feed = []; let day = null;
     this.ITEMS.filter(pass).forEach((n) => { const label = String(n.day || "Bugun"); if (label !== day) { day = label; feed.push({ isDay: true, isItem: false, day: label.toUpperCase() }); } feed.push(card(n)); });
-    const tabStyle = (on) => "height: 42px; padding: 0 12px; border: 0; border-bottom: 2px solid " + (on ? "#1E3A5F" : "transparent") + "; margin-bottom: -1px; background: transparent; font: inherit; font-size: 14px; white-space: nowrap; " + (on ? "color: #0F172A; font-weight: 600;" : "color: #475467;");
-    const tabs = [["all", "Hammasi"]].concat(Object.keys(CTRY).map((k) => [k, CTRY[k]])).map(([id, label]) => ({ label: label, n: String(this.ITEMS.filter((n) => id === "all" || n.cc === id).length), on: s.cc === id ? "true" : "false", style: tabStyle(s.cc === id), pick: () => this.setState({ cc: id }) }));
-    const chip = (on) => "height: 32px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 13px; " + (on ? "border: 1px solid #1E3A5F; background: #F1F5F9; color: #0F172A; font-weight: 600;" : "border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467;");
-    const kinds = [["all", "Hammasi"], ["audio", "Audio"], ["image", "Rasm"], ["doc", "PDF, Word, TXT"], ["xlsx", "Excel"]].map(([id, label]) => ({ label: label, on: s.kind === id ? "true" : "false", style: chip(s.kind === id), pick: () => this.setState({ kind: id }) }));
+    const publish = (next) => {
+      const detail = { cc: next.cc, kind: next.kind, impOnly: !!next.impOnly, q: next.q || "" };
+      window.__lingvoDigestFilter = detail;
+      window.dispatchEvent(new CustomEvent("lingvo-digest-filter", { detail: detail }));
+    };
+    const tabs = [["all", "Hammasi"]].concat(Object.keys(CTRY).map((k) => [k, CTRY[k]])).map(([id, label]) => ({ label: label, n: String(this.ITEMS.filter((n) => id === "all" || n.cc === id).length), on: s.cc === id ? "true" : "false", pick: () => this.setState({ cc: id }) }));
+    const kinds = [["all", "Hammasi"], ["audio", "Audio"], ["image", "Rasm"], ["doc", "PDF, Word, TXT"], ["xlsx", "Excel"]].map(([id, label]) => ({ label: label, on: s.kind === id ? "true" : "false", pick: () => this.setState({ kind: id }) }));
+    publish(s);
     const brief = [];
     const done = [];
     return {
       q: s.q, setQ: (e) => this.setState({ q: e.target.value }), tabs, kinds,
       impOnly: s.impOnly, toggleImp: () => this.setState({ impOnly: !s.impOnly }),
-      feed, feedEmpty: !feed.some((x) => x.isItem), impList: this.ITEMS.filter(isImp).map(card), brief, done
+      feed, feedEmpty: !feed.some((x) => x.isItem), impList: this.ITEMS.filter(isImp).map(card),
+      impEmpty: !this.ITEMS.some(isImp), briefEmpty: brief.length === 0, doneEmpty: done.length === 0, brief, done
     };
   }
 }

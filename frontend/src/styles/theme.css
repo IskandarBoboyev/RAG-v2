@@ -34,13 +34,101 @@
   --spk3: #A78BFA;
   --verified: #10B981;
   --radius-control: 7px;
-  --radius-card: 10px;
+  --radius-card: 14px;
+  --radius-chip: 10px;
+  --radius-btn: 10px;
+  --fs-page-title: 28px;
+  --fs-card-title: 20px;
+  --fs-body: 14px;
+  --fs-meta: 12px;
+  --fs-badge: 11.5px;
+  --chip-active-bg: #1E3A5F;
+  --chip-active-text: #FFFFFF;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --fs-page-title: 32px;
+    --fs-card-title: 22px;
+    --fs-body: 15.5px;
+    --fs-meta: 13px;
+    --fs-badge: 12.5px;
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --fs-page-title: 36px;
+    --fs-card-title: 25px;
+    --fs-body: 17px;
+    --fs-meta: 14.5px;
+    --fs-badge: 13.5px;
+  }
+}
+
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   background: var(--bg-page);
   color: var(--text-primary);
+  font-size: var(--fs-body);
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--fs-badge);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ui-chip.active,
+.ui-chip[aria-pressed="true"],
+.ui-chip[aria-selected="true"] {
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+  border-color: var(--chip-active-bg);
+}
+
+.ui-badge-ok,
+.ui-badge-wait,
+.ui-badge-err {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: var(--fs-badge);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ui-badge-ok { color: #047857; background: #ECFDF5; }
+.ui-badge-wait { color: #92400E; background: #FFFBEB; }
+.ui-badge-err { color: #991B1B; background: #FEF2F2; }
+
+.ui-empty-state {
+  margin: 0;
+  padding: 14px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: 1.45;
 }
 
 [style*="JetBrains Mono"],
@@ -531,6 +619,7 @@ aside.app-side details:not([open]) > :not(summary) {
   min-height: 0;
   height: 100%;
   width: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 20px 28px !important;
   box-sizing: border-box;

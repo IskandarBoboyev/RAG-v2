@@ -525,7 +525,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
         <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
           <h2 style="margin: 0; font-size: 14px; font-weight: 600">2. Davr</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <sc-for list="{{periods}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+            <sc-for list="{{periods}}" as="p" hint-placeholder-count="4"><button class="ui-chip" onClick="{{p.pick}}" aria-pressed="{{p.on}}">{{p.label}}</button></sc-for>
           </div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Boshlanish<input type="date" value="{{from}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 8px; font: inherit; font-size: 13px; color: #0F172A"></label>
@@ -536,7 +536,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
         <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
           <h2 style="margin: 0; font-size: 14px; font-weight: 600">3. Davlatlar</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <sc-for list="{{countries}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px">{{c.code}}</span>{{c.name}}</button></sc-for>
+            <sc-for list="{{countries}}" as="c" hint-placeholder-count="6"><button class="ui-chip" onClick="{{c.pick}}" aria-pressed="{{c.on}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: var(--fs-badge)">{{c.code}}</span>{{c.name}}</button></sc-for>
           </div>
           <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #1E3A5F">Faqat Oʻzbekiston va Markaziy Osiyo haqida</label>
         </section>
@@ -544,7 +544,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
         <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
           <h2 style="margin: 0; font-size: 14px; font-weight: 600">4. Mavzular</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <sc-for list="{{topics}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.name}}</button></sc-for>
+            <sc-for list="{{topics}}" as="c" hint-placeholder-count="7"><button class="ui-chip" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.name}}</button></sc-for>
           </div>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Qoʻshimcha soʻrov (ixtiyoriy)<input placeholder="Mavzu yoki kalit soʻzlar" style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
         </section>
@@ -771,13 +771,13 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0 8px">
         <h2 id="sv" style="margin: 0; font-size: 16px; font-weight: 600">Mening hisobotlarim</h2><span title="Faqat siz koʻrasiz · rahbarga faqat yuborgan nusxangiz yetadi" style="display: inline-flex; color: #334155"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
         <div role="group" aria-label="Hisobotlarni saralash" style="margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap">
-          <sc-for list="{{svTabs}}" as="f" hint-placeholder-count="4"><button aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}<span style="font-size: 11px; opacity: 0.75">{{f.n}}</span></button></sc-for>
+          <sc-for list="{{svTabs}}" as="f" hint-placeholder-count="4"><button class="ui-chip" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}<span style="font-size: var(--fs-badge); opacity: 0.75">{{f.n}}</span></button></sc-for>
         </div>
       </div>
       <sc-for list="{{saved}}" as="r" hint-placeholder-count="5">
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) 132px 168px 76px; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid #E2E8F0; font-size: 13px">
           <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px; font-weight: 600">{{r.t}}</b><span style="color: #475467">{{r.m}}</span><sc-if value="{{r.hasUpd}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #F1F5F9; color: #334155">{{r.upd}}</span></sc-if></div>
-          <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span style="color: #475467; font-size: 12px">{{r.d}}</span><span style="font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background:  {{r.bg}}; color:  {{r.ink}}">{{r.s}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span style="color: #475467; font-size: var(--fs-meta)">{{r.d}}</span><span class="{{r.badge}}">{{r.s}}</span></div>
           <span style="justify-self: start; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; background:  {{r.accBg}}; color:  {{r.accInk}}"><sc-if value="{{r.priv}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></sc-if><sc-if value="{{r.shared}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></sc-if>{{r.acc}}</span>
           <button onClick="{{openBuild}}" style="height: 32px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Ochish</button>
         </div>
@@ -1156,7 +1156,7 @@ class Component extends DCLogic {
       { t: "Davlat maʼlumotnomasi: Qozogʻiston", m: "3-chorak · 96 manba", d: "28-oktabr, 11:05", s: "Tekshirilgan", bg: "#F1F5F9", ink: "#1E3A5F", kind: "checked" },
       { t: "Rahbariyat uchun brifing", m: "20-noyabr · 5 voqea", d: "Kecha, 09:10", s: "Qoralama", bg: "#F1F5F9", ink: "#334155", kind: "draft", hasUpd: true, upd: "1 manba yangilandi · [3] 03:10" },
       { t: "Oylik chegara va tranzit maʼlumotnomasi", m: "Oktabr · 5 davlat · 203 manba", d: "1-noyabr, 08:00", s: "Rahbariyatga yuborilgan", bg: "#F1F5F9", ink: "#334155", kind: "sent" }
-    ].map((r) => ({ hasUpd: false, upd: "", ...r, priv: r.kind !== "sent", shared: r.kind === "sent", acc: r.kind === "sent" ? "Siz · rahbariyatda nusxa" : "Faqat siz", accBg: r.kind === "sent" ? "#E2E8F0" : "#F1F5F9", accInk: r.kind === "sent" ? "#475467" : "#1E3A5F" }));
+    ].map((r) => ({ hasUpd: false, upd: "", ...r, badge: r.kind === "draft" ? "ui-badge-wait" : r.kind === "sent" ? "ui-badge-ok" : "ui-badge-ok", priv: r.kind !== "sent", shared: r.kind === "sent", acc: r.kind === "sent" ? "Siz · rahbariyatda nusxa" : "Faqat siz", accBg: r.kind === "sent" ? "#E2E8F0" : "#F1F5F9", accInk: r.kind === "sent" ? "#475467" : "#1E3A5F" }));
     const F = [["all", "Hammasi"], ["draft", "Qoralamalar"], ["checked", "Tekshirilgan"], ["sent", "Yuborilgan"]];
     const svTabs = F.map(([id, label]) => ({ label: label + " ", n: String(id === "all" ? SAVED.length : SAVED.filter((r) => r.kind === id).length), on: s.svF === id ? "true" : "false", pick: () => this.setState({ svF: id }), style: "display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px; " + (s.svF === id ? "border: 0; background: #0F172A; color: #FFFFFF; font-weight: 600;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;") }));
     const saved = SAVED.filter((r) => s.svF === "all" || r.kind === s.svF);

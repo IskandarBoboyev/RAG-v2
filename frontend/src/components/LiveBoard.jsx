@@ -57,7 +57,7 @@ export function LiveJobs() {
                 <div style={{ display: "flex", gap: 8, alignItems: "center", minWidth: 0 }}>
                   <b style={{ fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{job.filename}</b>
                   <span style={{ flex: "none", fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "#F1F5F9", color: "#0F172A" }}>{kindOf(job)}</span>
-                  <span style={{ marginLeft: "auto", flex: "none", fontSize: 12, fontWeight: 700, color: bad ? "#991B1B" : job.status === "done" ? "#047857" : "#1E3A5F" }}>{phase(job)}</span>
+                  <span className={bad ? "ui-badge-err" : job.status === "done" ? "ui-badge-ok" : "ui-badge-wait"} style={{ marginLeft: "auto" }}>{phase(job)}</span>
                 </div>
                 <span style={{ fontSize: 13, color: "#334155" }}>{stageText(job)}</span>
                 <div style={{ height: 6, borderRadius: 3, background: "#E2E8F0", overflow: "hidden" }}>
@@ -87,10 +87,20 @@ function cardKind(row) {
   return TYPE[row.file_type] || TYPE[row.kind] || "Hujjat";
 }
 
+function groupOf(row) {
+  const kind = row.kind || "";
+  if (kind === "audio" || row.file_type === "audio" || row.file_type === "video") return "audio";
+  if (kind === "image") return "image";
+  if (kind === "xlsx" || row.file_type === "xlsx") return "xlsx";
+  return "doc";
+}
+
+const EMPTY_FILTER = { cc: "all", kind: "all", impOnly: false, q: "" };
+
 export function IncomingTable() {
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
-  const [filter, setFilter] = useState("Barchasi");
+  const [filter, setFilter] = useState(() => (typeof window !== "undefined" && window.__lingvoDigestFilter) || EMPTY_FILTER);
 
   useEffect(() => {
     let stop = false;
@@ -101,18 +111,22 @@ export function IncomingTable() {
         setRows(items);
       }).catch(() => { if (!stop) setRows([]); });
     };
+    const onFilter = (event) => setFilter({ ...EMPTY_FILTER, ...(event.detail || {}) });
+    window.addEventListener("lingvo-digest-filter", onFilter);
+    if (window.__lingvoDigestFilter) setFilter({ ...EMPTY_FILTER, ...window.__lingvoDigestFilter });
     tick();
     const timer = setInterval(tick, 1800);
-    return () => { stop = true; clearInterval(timer); };
+    return () => { stop = true; clearInterval(timer); window.removeEventListener("lingvo-digest-filter", onFilter); };
   }, []);
 
-  const countries = [...new Set(rows.map((row) => row.cc).filter((code) => code && code !== "ALL"))];
-  const filters = ["Barchasi", ...countries, "Audio", "Hujjat"];
+  const query = String(filter.q || "").trim().toLowerCase();
   const shown = rows.filter((row) => {
-    if (filter === "Barchasi") return true;
-    if (filter === "Audio") return cardKind(row) === "Audio";
-    if (filter === "Hujjat") return cardKind(row) === "Hujjat";
-    return row.cc === filter;
+    if (filter.cc && filter.cc !== "all" && row.cc !== filter.cc) return false;
+    if (filter.kind && filter.kind !== "all" && groupOf(row) !== filter.kind) return false;
+    if (filter.impOnly && !(row.aiImp || row.amark)) return false;
+    if (!query) return true;
+    const hay = [row.headline, row.head, row.summary, row.sum, row.file].join(" ").toLowerCase();
+    return hay.includes(query);
   }).slice(0, 24);
 
   const openAnalyst = (row) => {
@@ -124,29 +138,24 @@ export function IncomingTable() {
   };
 
   return (
-    <section aria-label="Dayjest" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {filters.map((name) => (
-          <button key={name} type="button" onClick={() => setFilter(name)} style={{ height: 34, padding: "0 12px", borderRadius: 999, border: "1px solid " + (filter === name ? "#111827" : "#E2E8F0"), background: filter === name ? "#111827" : "#FFFFFF", color: filter === name ? "#FFFFFF" : "#334155", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{name}</button>
-        ))}
-      </div>
-      {shown.length === 0 ? <p style={{ margin: 0, color: "#64748B" }}>Hozircha dayjest yoʻq</p> : null}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16 }}>
+    <section aria-label="Dayjest" style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0, maxWidth: "100%" }}>
+      {shown.length === 0 ? <p className="ui-empty-state">Tanlangan filtr boʻyicha material topilmadi</p> : null}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16, minWidth: 0, maxWidth: "100%" }}>
         {shown.map((row) => (
-          <article key={row.id} style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 12, padding: "16px 18px 14px", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.04)" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", fontSize: 12, color: "#64748B" }}>
+          <article key={row.id} style={{ minWidth: 0, overflow: "hidden", background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "var(--radius-card)", padding: "16px 18px 14px", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.04)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", minWidth: 0, fontSize: "var(--fs-meta)", color: "#64748B" }}>
               <b style={{ color: "#9F1239", letterSpacing: "0.04em" }}>{row.cc || "—"}</b>
               <span>{row.category || "Boshqa"}</span>
               <span>{cardKind(row)}</span>
               <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>{clockOf(row.created_at)}</span>
-              {row.rag_indexed ? <span style={{ color: "#047857", fontWeight: 750 }}>RAG ✓ ({row.rag_chunks_count} bo‘lak)</span> : <span>RAG kutilmoqda</span>}
+              {row.rag_indexed ? <span className="ui-badge-ok">RAG ✓ ({row.rag_chunks_count} bo‘lak)</span> : <span className="ui-badge-wait">RAG kutilmoqda</span>}
             </div>
-            <h3 style={{ margin: 0, fontFamily: "'Space Grotesk', sans-serif", fontSize: 22, lineHeight: 1.25, letterSpacing: "-0.02em", color: "#0F172A" }}>{row.headline || row.head || row.file}</h3>
-            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "#334155", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{row.summary || row.sum || ""}</p>
-            <span style={{ fontSize: 12, color: "#94A3B8" }}>{row.file}</span>
-            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-              <button type="button" onClick={() => openAnalyst(row)} style={{ height: 34, padding: "0 12px", border: 0, borderRadius: 8, background: "#111827", color: "#FFFFFF", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Tahlilchida ochish</button>
-              <button type="button" onClick={() => openChat(row)} style={{ height: 34, padding: "0 12px", border: "1px solid #E2E8F0", borderRadius: 8, background: "#FFFFFF", color: "#0F172A", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Chatda so‘rash</button>
+            <h3 style={{ margin: 0, fontFamily: "'Space Grotesk', sans-serif", fontSize: "var(--fs-card-title)", lineHeight: 1.25, letterSpacing: "-0.02em", color: "#0F172A", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>{row.headline || row.head || row.file}</h3>
+            <p style={{ margin: 0, fontSize: "var(--fs-body)", lineHeight: 1.55, color: "#334155", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{row.summary || row.sum || ""}</p>
+            <span title={row.file || ""} style={{ display: "block", maxWidth: "100%", fontSize: "var(--fs-meta)", color: "#94A3B8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{row.file}</span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 4, minWidth: 0 }}>
+              <button type="button" onClick={() => openAnalyst(row)} style={{ height: 36, padding: "0 12px", border: 0, borderRadius: "var(--radius-btn)", background: "#111827", color: "#FFFFFF", font: "inherit", fontSize: "var(--fs-meta)", fontWeight: 700, cursor: "pointer" }}>Tahlilchida ochish</button>
+              <button type="button" onClick={() => openChat(row)} style={{ height: 36, padding: "0 12px", border: "1px solid #E2E8F0", borderRadius: "var(--radius-btn)", background: "#FFFFFF", color: "#0F172A", font: "inherit", fontSize: "var(--fs-meta)", fontWeight: 700, cursor: "pointer" }}>Chatda so‘rash</button>
             </div>
           </article>
         ))}
