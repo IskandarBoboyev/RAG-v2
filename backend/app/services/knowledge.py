@@ -123,6 +123,45 @@ def chunk_counts_by_document() -> dict[int, int] | None:
         return None
 
 
+def reindex_document(document_id: int, file_name: str, country_code: str, classification: str, topic: str, texts: list[str]) -> tuple[int, str]:
+    """Eski nuqtalarni o‘chirib, berilgan matnlardan yangi vektor yozadi."""
+    from app.services.ingest import chunk_text
+
+    chunks: list[str] = []
+    for text in texts:
+        clean = (text or "").strip()
+        if clean:
+            chunks.extend(chunk_text(clean))
+    removed, why = delete_document(document_id)
+    if not removed:
+        return 0, why or "eski nuqtalar o‘chirilmadi"
+    if not chunks:
+        return 0, ""
+    vectors, err = embed_texts(chunks, "passage")
+    if err or not vectors or len(vectors) != len(chunks):
+        return 0, err or "embedding yo‘q"
+    points = []
+    for index, (piece, vector) in enumerate(zip(chunks, vectors)):
+        if not isinstance(vector, list) or not vector:
+            return 0, "embedding bo‘sh"
+        points.append({
+            "id": point_id(document_id, index),
+            "vector": vector,
+            "payload": {
+                "document_id": document_id,
+                "file_name": file_name,
+                "country_code": country_code,
+                "classification": classification,
+                "topic": topic,
+                "text": piece,
+            },
+        })
+    ok, why = upsert(points)
+    if not ok:
+        return 0, why or "qdrant yozilmadi"
+    return len(chunks), ""
+
+
 def point_id(document_id: int, index: int) -> str:
     return str(uuid.uuid5(_POINT_NS, str(document_id) + ":" + str(index)))
 

@@ -264,29 +264,102 @@ export function bindPage(name, logic, ctx) {
   }
 
   if (name === "Analyst") {
-    const commit = logic.commit.bind(logic);
-    logic.commit = function (st) {
-      const out = commit(st);
-      if (st && st.seg != null && out && out.key) {
-        quiet(api.patchChunk(out.key, st.seg, { text: st.draft || "", verified: true }));
-      }
-      return out;
+    const numeric = (value) => {
+      const raw = String(value || "");
+      return raw.indexOf("in-") === 0 ? raw.slice(3) : raw;
     };
-    const orig = logic.renderVals.bind(logic);
-    logic.renderVals = function () {
-      const v = orig();
-      if (typeof v.toggleImp === "function") {
-        const fn = v.toggleImp;
-        v.toggleImp = () => {
-          fn();
-          let id = "current";
-          try { id = logic.docKey(logic.state); } catch (e) { /* namuna kalit */ }
-          quiet(api.flag(id, true));
-        };
+    logic.openDoc = async (id) => {
+      const key = numeric(id);
+      if (!key) return;
+      logic.setState({ busy: "ochilmoqda", err: "" });
+      try {
+        const doc = await api.documentDetail(key);
+        window.history.replaceState(null, "", "/analyst?id=" + encodeURIComponent(key));
+        logic.setState({
+          docId: String(doc.id),
+          doc,
+          fullText: doc.full_text || "",
+          translated: doc.translated_text || "",
+          note: doc.analyst_note || "",
+          busy: "",
+          err: "",
+          saveNote: "",
+        });
+      } catch (err) {
+        logic.setState({ busy: "", err: err && err.message ? err.message : "Hujjat ochilmadi" });
       }
-      return v;
     };
-    quiet(api.documents());
+    logic.saveDoc = async () => {
+      const id = logic.state.docId;
+      if (!id) return;
+      logic.setState({ busy: "saqlanmoqda", err: "", saveNote: "" });
+      try {
+        const saved = await api.updateDocument(id, {
+          full_text: logic.state.fullText || "",
+          translated_text: logic.state.translated || "",
+          analyst_note: logic.state.note || "",
+        });
+        const count = saved.rag_chunks_count || 0;
+        logic.setState({
+          busy: "",
+          saveNote: saved.reindexed ? ("Saqlandi · RAG yangilandi (" + count + " bo‘lak)") : "Saqlandi",
+          doc: saved.document || logic.state.doc,
+        });
+      } catch (err) {
+        logic.setState({ busy: "", err: err && err.message ? err.message : "Saqlanmadi" });
+      }
+    };
+    logic.markDoc = async () => {
+      const id = logic.state.docId;
+      const doc = logic.state.doc;
+      if (!id || !doc) return;
+      const next = !doc.analyst_important;
+      try {
+        await api.flag(id, next);
+        logic.setState({ doc: { ...doc, analyst_important: next } });
+      } catch (err) {
+        logic.setState({ err: err && err.message ? err.message : "Muhimlik saqlanmadi" });
+      }
+    };
+    logic.reviewDoc = async () => {
+      const id = logic.state.docId;
+      const doc = logic.state.doc;
+      if (!id || !doc) return;
+      try {
+        const saved = await api.toggleReview(id, !doc.analyst_reviewed);
+        logic.setState({ doc: { ...doc, analyst_reviewed: !!saved.analyst_reviewed } });
+      } catch (err) {
+        logic.setState({ err: err && err.message ? err.message : "Holat saqlanmadi" });
+      }
+    };
+    logic.translateDoc = async () => {
+      const id = logic.state.docId;
+      if (!id) return;
+      logic.setState({ busy: "tarjima", err: "", saveNote: "" });
+      try {
+        const saved = await api.retranslateDocument(id);
+        logic.setState({
+          busy: "",
+          translated: saved.translated_text || "",
+          saveNote: "Tarjima saqlandi · RAG yangilandi (" + (saved.rag_chunks_count || 0) + " bo‘lak)",
+        });
+      } catch (err) {
+        logic.setState({ busy: "", err: err && err.message ? err.message : "Tarjima olinmadi" });
+      }
+    };
+    logic.boot = async () => {
+      try {
+        const data = await api.documents();
+        logic.items = data?.items || [];
+        const wanted = numeric(new URLSearchParams(window.location.search).get("id") || "");
+        const first = logic.items[0] ? numeric(logic.items[0].id) : "";
+        logic.setState({ empty: logic.items.length === 0, err: "" });
+        if (wanted) await logic.openDoc(wanted);
+        else if (first) await logic.openDoc(first);
+      } catch (err) {
+        logic.setState({ err: err && err.message ? err.message : "Ro‘yxat yuklanmadi", empty: true });
+      }
+    };
   }
 
   if (name === "RagChat") {

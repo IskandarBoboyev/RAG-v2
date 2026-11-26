@@ -124,6 +124,8 @@ def init_db() -> None:
             _ensure_column(conn, "documents", "analyst_important", "INTEGER DEFAULT 0")
             _ensure_column(conn, "documents", "analyst_reviewed", "INTEGER DEFAULT 0")
             _ensure_column(conn, "documents", "translation_edited", "INTEGER DEFAULT 0")
+            _ensure_column(conn, "documents", "translated_text", "TEXT DEFAULT ''")
+            _ensure_column(conn, "documents", "analyst_note", "TEXT DEFAULT ''")
             conn.commit()
         finally:
             conn.close()
@@ -472,6 +474,164 @@ def set_analyst_important(document_id: int, important: bool) -> dict[str, str] |
     return saved
 
 
+def _kind_from_name(name: str) -> str:
+    suffix = Path(name or "").suffix.lower()
+    if suffix in {".wav", ".mp3", ".ogg", ".m4a", ".webm"}:
+        return "audio"
+    if suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        return "image"
+    if suffix == ".pdf":
+        return "pdf"
+    if suffix == ".docx":
+        return "docx"
+    if suffix == ".xlsx":
+        return "xlsx"
+    return "txt"
+
+
+def document_record(document_id: int) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT documents.*, pipeline_jobs.file_type AS job_type, pipeline_jobs.status AS job_status
+                FROM documents
+                LEFT JOIN pipeline_jobs ON pipeline_jobs.doc_id = documents.id
+                WHERE documents.id = ?
+                """,
+                (document_id,),
+            ).fetchone()
+        finally:
+            conn.close()
+    if not row:
+        return None
+    file_type = row["job_type"] or _kind_from_name(row["file_name"] or "")
+    return {
+        "id": int(row["id"]),
+        "file_name": row["file_name"] or "",
+        "file_path": row["file_path"] or "",
+        "country_code": row["country_code"] or "",
+        "file_type": file_type,
+        "headline": row["headline"] or "",
+        "summary": row["summary"] or "",
+        "category": row["category"] or "",
+        "full_text": row["full_text"] or "",
+        "translated_text": row["translated_text"] or "",
+        "analyst_note": row["analyst_note"] or "",
+        "ai_important": bool(row["ai_important"]),
+        "analyst_important": bool(row["analyst_important"]),
+        "analyst_reviewed": bool(row["analyst_reviewed"]),
+        "translation_edited": bool(row["translation_edited"]),
+        "rag_indexed": bool(row["rag_indexed"]),
+        "rag_chunks_count": int(row["rag_chunks_count"] or 0),
+        "created_at": row["created_at"] or "",
+        "classification": row["classification"] or "",
+        "topic": row["topic"] or "",
+        "status": row["job_status"] or "",
+        "file_url": "/api/v1/documents/" + str(int(row["id"])) + "/file",
+    }
+
+
+def documents_missing_translation() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, file_path FROM documents
+                WHERE translated_text IS NULL OR trim(translated_text) = ''
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+    return [{"id": int(row["id"]), "file_path": row["file_path"] or ""} for row in rows]
+
+
+def set_translated_text(document_id: int, text: str) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                "UPDATE documents SET translated_text = ? WHERE id = ?",
+                (text[:20000], document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def set_translated_text_by_path(path: str, text: str) -> None:
+    target = str(Path(path))
+    resolved = str(Path(path).resolve()) if path else ""
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents SET translated_text = ?
+                WHERE file_path = ? OR file_path = ?
+                """,
+                (text[:20000], target, resolved),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def set_analyst_reviewed(document_id: int, reviewed: bool | None) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            found = conn.execute(
+                "SELECT file_name, country_code, analyst_reviewed FROM documents WHERE id = ?",
+                (document_id,),
+            ).fetchone()
+            if not found:
+                return None
+            value = (0 if int(found["analyst_reviewed"] or 0) else 1) if reviewed is None else (1 if reviewed else 0)
+            conn.execute("UPDATE documents SET analyst_reviewed = ? WHERE id = ?", (value, document_id))
+            conn.commit()
+            saved = {
+                "file_name": found["file_name"] or "",
+                "country_code": found["country_code"] or "",
+                "reviewed": bool(value),
+            }
+        finally:
+            conn.close()
+    return saved
+
+
+def update_document_text(document_id: int, full_text: str | None, translated_text: str | None, analyst_note: str | None) -> dict[str, Any] | None:
+    current = document_record(document_id)
+    if current is None:
+        return None
+    new_full = current["full_text"] if full_text is None else full_text
+    new_tr = current["translated_text"] if translated_text is None else translated_text
+    new_note = current["analyst_note"] if analyst_note is None else analyst_note
+    changed = new_full != current["full_text"] or new_tr != current["translated_text"]
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents
+                SET full_text = ?, translated_text = ?, analyst_note = ?,
+                    translation_edited = CASE WHEN ? THEN 1 ELSE translation_edited END
+                WHERE id = ?
+                """,
+                (new_full[:20000], new_tr[:20000], new_note[:4000], 1 if changed else 0, document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    updated = document_record(document_id)
+    if updated is None:
+        return None
+    updated["text_changed"] = changed
+    return updated
+
+
 def apply_rag_counts(counts: dict[int, int]) -> int:
     """Hujjatning rag_indexed va rag_chunks_count qiymatini berilgan haqiqiy songa tenglar."""
     indexed = 0
@@ -510,8 +670,8 @@ def mark_rag(document_id: int, chunks: int) -> None:
         conn = connect()
         try:
             conn.execute(
-                "UPDATE documents SET rag_indexed = 1, rag_chunks_count = ? WHERE id = ?",
-                (int(chunks), document_id),
+                "UPDATE documents SET rag_indexed = ?, rag_chunks_count = ? WHERE id = ?",
+                (1 if int(chunks) else 0, int(chunks), document_id),
             )
             conn.commit()
         finally:

@@ -64,6 +64,10 @@ async def lifespan(_app: FastAPI):
         pipeline_track.sync_rag_flags()
     except Exception:
         logging.getLogger("pipeline").exception("rag_indexed sinxroni yozilmadi")
+    try:
+        pipeline_track.import_translations()
+    except Exception:
+        logging.getLogger("pipeline").exception("tarjima ko‘chirilmadi")
     folder_watcher.start()
     yield
     await folder_watcher.stop()
@@ -177,12 +181,50 @@ def documents():
     return {"ok": True, "items": db.feed_items()}
 
 
+def _doc_number(doc_id: str) -> int:
+    raw = doc_id[3:] if str(doc_id).startswith("in-") else str(doc_id)
+    try:
+        return int(raw)
+    except ValueError:
+        raise HTTPException(404, "Material topilmadi") from None
+
+
+_FILE_TYPES = {
+    ".wav": "audio/wav",
+    ".mp3": "audio/mpeg",
+    ".ogg": "audio/ogg",
+    ".m4a": "audio/mp4",
+    ".webm": "audio/webm",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
 @app.get("/api/v1/documents/{doc_id}")
 def document(doc_id: str):
-    doc = _find(doc_id)
-    if not doc:
+    row = db.document_record(_doc_number(doc_id))
+    if row is None:
         raise HTTPException(404, "Material topilmadi")
-    return {"ok": True, **doc, "important": FLAGS.get(doc["id"], bool(doc.get("aiImp") or doc.get("amark")))}
+    return {"ok": True, **row}
+
+
+@app.get("/api/v1/documents/{doc_id}/file")
+def document_file(doc_id: str):
+    row = db.document_record(_doc_number(doc_id))
+    if row is None:
+        raise HTTPException(404, "Material topilmadi")
+    path = Path(row["file_path"])
+    if not path.is_file():
+        raise HTTPException(404, "Fayl diskda yo‘q")
+    media = _FILE_TYPES.get(path.suffix.lower(), "application/octet-stream")
+    return FileResponse(path, media_type=media, filename=row["file_name"] or path.name)
 
 
 @app.patch("/api/v1/documents/{doc_id}/chunks/{chunk_id}")
@@ -221,6 +263,100 @@ def flag_doc(doc_id: str, body: FlagIn):
         "Muhim deb belgilandi" if body.important else "Muhimlik olib tashlandi",
     )
     return {"ok": True, "id": number, "important": body.important}
+
+
+class ReviewIn(BaseModel):
+    reviewed: bool | None = None
+
+
+class DocPatch(BaseModel):
+    full_text: str | None = None
+    translated_text: str | None = None
+    analyst_note: str | None = None
+
+
+def _reindex_row(row: dict) -> tuple[int, str]:
+    from app.services.knowledge import reindex_document
+
+    texts = [row.get("full_text") or "", row.get("translated_text") or ""]
+    count, err = reindex_document(
+        int(row["id"]),
+        row.get("file_name") or "",
+        row.get("country_code") or "",
+        row.get("classification") or "",
+        row.get("topic") or "",
+        texts,
+    )
+    if err:
+        return 0, err
+    db.mark_rag(int(row["id"]), count)
+    return count, ""
+
+
+@app.post("/api/v1/documents/{doc_id}/review")
+def review_doc(doc_id: str, body: ReviewIn | None = None):
+    number = _doc_number(doc_id)
+    reviewed = None if body is None else body.reviewed
+    row = db.set_analyst_reviewed(number, reviewed)
+    if row is None:
+        raise HTTPException(404, "Material topilmadi")
+    db.audit(
+        "review",
+        row["country_code"],
+        row["file_name"],
+        "Tahlilchi ko‘rib chiqdi" if row["reviewed"] else "Ko‘rib chiqish olib tashlandi",
+    )
+    return {"ok": True, "id": number, "analyst_reviewed": row["reviewed"]}
+
+
+@app.patch("/api/v1/documents/{doc_id}")
+def patch_document(doc_id: str, body: DocPatch):
+    number = _doc_number(doc_id)
+    updated = db.update_document_text(number, body.full_text, body.translated_text, body.analyst_note)
+    if updated is None:
+        raise HTTPException(404, "Material topilmadi")
+    reindexed = False
+    count = int(updated.get("rag_chunks_count") or 0)
+    if updated.get("text_changed"):
+        db.audit("edit", updated.get("country_code"), updated.get("file_name"), "Matn/tarjima tahrirlandi")
+        count, err = _reindex_row(updated)
+        if err:
+            raise HTTPException(502, "Qayta indekslanmadi: " + err)
+        reindexed = True
+        updated = db.document_record(number) or updated
+    return {"ok": True, "rag_chunks_count": count, "reindexed": reindexed, "document": updated}
+
+
+@app.post("/api/v1/documents/{doc_id}/retranslate")
+async def retranslate_doc(doc_id: str):
+    number = _doc_number(doc_id)
+    row = db.document_record(number)
+    if row is None:
+        raise HTTPException(404, "Material topilmadi")
+    source = (row.get("full_text") or "").strip()
+    if not source:
+        raise HTTPException(400, "Tarjima uchun matn yo‘q")
+    if not QWEN_URL:
+        raise HTTPException(502, "Tarjima xizmati ulanmagan")
+    text = await _complete(
+        QWEN_URL,
+        QWEN_MODEL,
+        "Berilgan matnni aniq va ravon o‘zbek tiliga tarjima qil. Faqat tarjimani yoz, izoh qo‘shma.",
+        source[:8000],
+        0.1,
+        1200,
+    )
+    if not text:
+        raise HTTPException(502, "Tarjima olinmadi")
+    updated = db.update_document_text(number, None, text, None)
+    if updated is None:
+        raise HTTPException(404, "Material topilmadi")
+    db.audit("retranslate", updated.get("country_code"), updated.get("file_name"), "Qayta tarjima qilindi")
+    count, err = _reindex_row(updated)
+    if err:
+        raise HTTPException(502, "Qayta indekslanmadi: " + err)
+    fresh = db.document_record(number) or updated
+    return {"ok": True, "translated_text": fresh.get("translated_text") or text, "rag_chunks_count": count, "reindexed": True}
 
 
 _BRIEF_CACHE: dict = {"key": None, "lines": [], "at": ""}

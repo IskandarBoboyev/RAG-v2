@@ -116,10 +116,10 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
         <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px"><h2 id="mh" class="radar-pip" style="margin: 0; font-size: 15px; font-weight: 600">Muhim</h2><span style="margin-left: auto; font-size: 12px; color: #64748B">AI va tahlilchi</span></div>
         <sc-if value="{{impEmpty}}" hint-placeholder-val="{{ true }}"><p class="ui-empty-state">Hozircha muhim deb belgilangan material yoʻq</p></sc-if>
         <sc-for list="{{impList}}" as="m" hint-placeholder-count="4">
-          <a class="nrow" href="AIStudio.dc.html" onClick="{{m.go}}" style="display: flex; flex-direction: column; gap: 3px; padding: 10px 0; border-top: 1px solid #E2E8F0; text-decoration: none; color: #0F172A">
+          <button type="button" class="nrow" onClick="{{m.go}}" style="display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #E2E8F0; background: transparent; text-align: left; font: inherit; color: #0F172A; cursor: pointer">
             <span class="nh" style="font-size: 14px; font-weight: 600; line-height: 1.35">{{m.head}}</span>
             <span style="font-size: 12px; color: #64748B">{{m.t}} · {{m.country}} · <span style="color: #991B1B">{{m.impShort}}</span></span>
-          </a>
+          </button>
         </sc-for>
       </section>
       <section aria-labelledby="ks" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
@@ -175,8 +175,9 @@ class Component extends DCLogic {
     const kindOf = (k) => KIND[k] || KIND.txt;
     const card = (n) => ({ ...n, go: () => {
       try {
-        sessionStorage.setItem("lingvo.digest", JSON.stringify(n));
-        sessionStorage.setItem("lingvo.digestOpen", "1");
+        const raw = String(n.id || "");
+        const id = raw.indexOf("in-") === 0 ? raw.slice(3) : raw;
+        window.location.assign("/analyst?id=" + encodeURIComponent(id));
       } catch (e) { /* saqlanmasa ham sahifa ochiladi */ }
     }, isItem: true, isDay: false, day: "", country: CTRY[n.cc] || "", langName: LANG[n.lang] || "", kindName: kindOf(n.kind)[0], kAbbr: kindOf(n.kind)[1], kBg: kindOf(n.kind)[2], kInk: kindOf(n.kind)[3],
       imp: isImp(n), impLabel: n.amark ? "MUHIM · TAHLILCHI" : "MUHIM · AI", impShort: n.amark ? "tahlilchi belgiladi" : "AI belgiladi", impTip: n.amark ? "Tahlilchi muhim deb belgiladi" : "AI xulosasi: muhim",

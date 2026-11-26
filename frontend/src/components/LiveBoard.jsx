@@ -130,8 +130,9 @@ export function IncomingTable() {
   }).slice(0, 24);
 
   const openAnalyst = (row) => {
-    sessionStorage.setItem("lingvo.digest", JSON.stringify(row));
-    navigate("/studio?digest=1");
+    const raw = String(row.id || "");
+    const id = raw.startsWith("in-") ? raw.slice(3) : raw;
+    navigate("/analyst?id=" + encodeURIComponent(id));
   };
   const openChat = (row) => {
     navigate("/chat?file=" + encodeURIComponent(row.file || ""));

@@ -516,6 +516,7 @@ def _translate(path: Path) -> tuple[str, int, str, str, int | None]:
     if not text:
         return "waiting_server", 0, "", "S1 Gemma javob bermadi" + (" · " + err if err else ""), None
     _side(path, ".translation.txt").write_text(text, encoding="utf-8")
+    db.set_translated_text_by_path(str(path), text)
     return "done", 100, text[:160], "", None
 
 
@@ -723,6 +724,29 @@ def _fail_open_stages(doc_id: int, error: str) -> None:
             conn.commit()
         finally:
             conn.close()
+
+
+def import_translations() -> int:
+    """Bo‘sh translated_text ni pipeline-work dagi .translation.txt dan bir marta to‘ldiradi."""
+    saved = 0
+    for row in db.documents_missing_translation():
+        path = Path(row["file_path"])
+        side = _side(path, ".translation.txt")
+        if not side.is_file() and path.exists():
+            side = _side(path.resolve(), ".translation.txt")
+        if not side.is_file():
+            continue
+        try:
+            text = side.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if not text:
+            continue
+        db.set_translated_text(int(row["id"]), text)
+        saved += 1
+    if saved:
+        logger.info("tarjima bazaga ko‘chirildi: %s", saved)
+    return saved
 
 
 def sync_rag_flags() -> int:

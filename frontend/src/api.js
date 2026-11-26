@@ -38,6 +38,10 @@ export const api = {
   documents: () => send("/api/v1/documents"),
   dashboardSummary: (refresh) => send("/api/v1/dashboard/summary" + (refresh ? "?refresh=1" : "")),
   document: (id) => send("/api/v1/documents/" + encodeURIComponent(id)),
+  documentDetail: (id) => send("/api/v1/documents/" + encodeURIComponent(id)),
+  updateDocument: (id, data) => send("/api/v1/documents/" + encodeURIComponent(id), { method: "PATCH", body: data }),
+  toggleReview: (id, reviewed) => send("/api/v1/documents/" + encodeURIComponent(id) + "/review", { method: "POST", body: { reviewed } }),
+  retranslateDocument: (id) => send("/api/v1/documents/" + encodeURIComponent(id) + "/retranslate", { method: "POST", body: {} }),
   patchChunk: (id, chunkId, body) =>
     send(`/api/v1/documents/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}`, { method: "PATCH", body }),
   flag: (id, important) =>
