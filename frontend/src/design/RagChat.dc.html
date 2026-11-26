@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Maxsus AI — Bilim chati</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin: 0;background: #EEF2F6}
+a{color: #1E3A5F}a: hover{color: #0F172A}
+.nav: hover{background: #E2E8F0;color: #0F172A}
+button{cursor: pointer}
+button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}
+.x-side{}details[data-x]>summary{list-style: none}details[data-x]>summary: :-webkit-details-marker{display: none}details[data-x][open]>summary: :before{content: "";position: fixed;inset: 0;z-index: 999;cursor: default}.sbx: hover,details[open]>summary.sbx{background: #E2E8F0;color: #0F172A}.nti: hover{background: #F1F5F9}.ng>summary{list-style: none}.ng>summary: :-webkit-details-marker{display: none}.ngs: hover{background: #E2E8F0}.ng[open]>summary .chev{transform: rotate(90deg)}.ngdot{display: none}.ng: not([open]) .ngdot{display: block}summary: focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}@media (min-width: 840px){.xs-panel{position: sticky;top: 0;height: 100vh;z-index: 40}.xs-nav{flex: 0 1 auto;min-height: 0;overflow-y: auto;margin: -4px;padding: 4px;scrollbar-width: thin}}
+.cv{background: transparent}
+.cv: hover{background: #E2E8F0}
+.chip{background: #FFFFFF}
+.chip: hover{border-color: #CBD5E1;background: #F1F5F9}
+.pk{background: #FFFFFF}
+.pk: hover{background: #F1F5F9}
+@keyframes breathe{0%,100%{transform: scale(1)}50%{transform: scale(1.08)}}
+.orb{animation: breathe 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.orb{animation: none}}
+.chi .more{opacity: 0}.chi: hover .more,.chi:focus-within .more,.chi .more[aria-expanded="true"]{opacity: 1}.chi: hover{background: #E2E8F0}.mi: hover{background: #E2E8F0}.ib: hover{background: #E2E8F0;color: #0F172A}.sg: hover{border-color: #94A3B8;background: #F1F5F9}.nrow: hover{background: #F1F5F9}.dot{animation: dotp 1.2s ease-in-out infinite}.d2{animation-delay: .15s}.d3{animation-delay: .3s}@keyframes dotp{0%,80%,100%{opacity: .3;transform: translateY(0)}40%{opacity: 1;transform: translateY(-3px)}}.live{animation: livep 1.2s ease-in-out infinite}@keyframes livep{0%,100%{opacity: 1}50%{opacity: .3}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+
+<aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
+<div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+    <div style="width: 34px; height: 34px; border-radius: 6px; background: #111827; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg></div>
+    <div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; color: #0F172A">Maxsus AI</span><span style="font-size: 11px; color: #64748B">Lokal platforma · v1.0</span></div><details data-x="ntf" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Bildirishnomalar, 3 ta yangi" style="list-style: none; position: relative; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span aria-hidden="true" style="position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; border: 2px solid #FFFFFF; background: #B91C1C; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></summary><div role="region" aria-label="Bildirishnomalar" style="position: absolute; left: calc(100% + 22px); top: -8px; z-index: 1000; width: 384px; box-sizing: border-box; padding: 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px"><b style="font-size: 15px; font-weight: 600">Bildirishnomalar</b><span style="font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: #F1F5F9; color: #0F172A">3 ta yangi</span><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #334155"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Faqat sizga</span></div><a class="nti" href="Main.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #0F172A"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Yangi materiallar keldi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Afgʻoniston papkasi · 5 ta fayl, 2 tasi audio</span><span style="font-size: 11px; color: #64748B">Bugun 12:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #991B1B"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">AI: muhim material</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Amudaryo suvi boʻyicha tahlil · fors tilida</span><span style="font-size: 11px; color: #64748B">Bugun 11:58</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Audio tayyor</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Kobul radiosi · tozalandi, transkripsiya va tarjima tayyor</span><span style="font-size: 11px; color: #64748B">Bugun 11:20</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Tarjima tuzatildi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Hayraton hisoboti · siz ochgan material yangilandi</span><span style="font-size: 11px; color: #64748B">Bugun 11:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><div style="display: flex; justify-content: flex-end; padding: 8px 4px 2px; border-top: 1px solid #E2E8F0; margin-top: 4px; font-size: 12px"><a href="Settings.dc.html" style="font-weight: 600; text-decoration: none">Sozlash →</a></div></div></details>
+  </div>
+  <nav aria-label="Asosiy menyu" class="xs-nav" style="display: flex; flex-direction: column; gap: 2px">
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Ish joylari<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Main.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</a>
+        <a class="nav" href="Analyst.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/></svg>Tahlilchi oynasi</a>
+        <a class="nav" href="Reports.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>Hisobotlar</a>
+        <a class="nav" href="Inbox.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7"/></svg>Tahliliy monitoring</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp" open="{{ true }}">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI xizmatlar<span class="ngdot" aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #111827"></span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="AIStudio.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>AI studiya</a>
+        <a class="nav" href="Denoise.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg>Shovqin tozalash</a>
+        <a class="nav" href="OCR.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9h10M7 12h10M7 15h6"/></svg>Rasmdan matn</a>
+        <a class="nav" href="RagChat.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; background: #F1F5F9; text-decoration: none; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Bilim chati<span style="margin-left: auto; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a>
+        <a class="nav" href="#tarjimon" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg>Tarjimon</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Boshqaruv<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Glossary.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0 0 4h14M8 7h8"/></svg>Glossariy</a>
+        <a class="nav" href="Admin.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Administrator</a>
+        <a class="nav" href="Settings.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Sozlamalar</a>
+      </div>
+    </details>
+  </nav>
+  <div style="margin-top: auto; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #F1F5F9">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0F172A; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 3px; background: #15803D"></span>Oflayn rejim</div><div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #E2E8F0"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center"><who-ini></who-ini></span><span style="min-width: 0; display: flex; flex-direction: column"><b style="font-size: 12px; font-weight: 600; color: #0F172A"><who-name></who-name></b><span style="font-size: 11px; color: #64748B">Tahlilchi</span></span><details data-x="help" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Yordam: Bilim chati" style="list-style: none; width: 28px; height: 28px; border-radius: 14px; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer; box-sizing: border-box"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg></summary><div role="region" aria-label="Yordam" style="position: absolute; left: calc(100% + 26px); bottom: -14px; z-index: 1000; width: 340px; box-sizing: border-box; padding: 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">YORDAM</span><b style="font-size: 15px; font-weight: 600">Bilim chati</b></div><ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; color: #475467"><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><span>Istalgan tilda soʻrang</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><span>Javob manbalar bilan</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span>Manba tuzatilsa — qayta javob</span></li></ol><div style="display: flex; gap: 14px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 12px; font-weight: 600"><a href="Main.dc.html" style="text-decoration: none">Qisqa tanishtiruv</a><a href="Settings.dc.html" style="text-decoration: none">Tezkor tugmalar</a></div></div></details></div>
+  </div>
+</div>
+</aside>
+
+<main class="pane-fill" style="flex: 999 1 560px; min-width: 0; min-height: 0; height: 100%; padding: 20px 28px; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: nowrap; flex: 1; min-height: 0; height: 100%; width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden">
+
+  <aside aria-label="Chatlar va loyihalar" style="flex: 1 1 250px; max-width: 290px; min-width: 0; height: 100%; box-sizing: border-box; border-right: 1px solid #E2E8F0; background: #EEF2F6; display: flex; flex-direction: column">
+    <div style="padding: 14px 12px 10px; display: flex; flex-direction: column; gap: 8px">
+      <button onClick="{{newChat}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Yangi chat</button>
+      <label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #64748B"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Chatlarda qidirish</span><input value="{{q}}" onChange="{{setQ}}" placeholder="Chatlarda qidirish" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 13px; color: #0F172A"></label>
+    </div>
+
+    <div class="scrl" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px; display: flex; flex-direction: column; gap: 14px">
+      <section aria-labelledby="lp" style="display: flex; flex-direction: column; gap: 2px">
+        <div style="display: flex; align-items: center; padding: 0 6px 4px"><h2 id="lp" style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">LOYIHALAR</h2><button onClick="{{projStart}}" aria-label="Yangi loyiha" title="Yangi loyiha" style="margin-left: auto; width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <sc-if value="{{projAdding}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 6px; padding: 2px 4px 6px"><label style="flex: 1; min-width: 0"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Loyiha nomi</span><input value="{{projDraft}}" onChange="{{setProjDraft}}" onKeyDown="{{projKey}}" placeholder="Loyiha nomi" style="width: 100%; box-sizing: border-box; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #1E3A5F; font: inherit; font-size: 13px; color: #0F172A"></label><button onClick="{{projCreate}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Yaratish</button></div>
+        </sc-if>
+        <sc-for list="{{projects}}" as="p" hint-placeholder-count="3">
+          <button onClick="{{p.pick}}" aria-current="{{p.cur}}" style="{{p.style}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span><span style="font-size: 12px; color: #64748B">{{p.n}}</span></button>
+        </sc-for>
+      </section>
+
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <section style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; padding: 0 6px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">{{g.label}}</h2>
+          <sc-for list="{{g.items}}" as="c" hint-placeholder-count="3">
+            <div class="chi" style="{{c.rowStyle}}">
+              <sc-if value="{{c.renaming}}" hint-placeholder-val="{{ false }}">
+                <label style="flex: 1; min-width: 0; padding: 2px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Chat nomi</span><input value="{{renameVal}}" onChange="{{setRename}}" onKeyDown="{{c.renameKey}}" onBlur="{{c.renameSave}}" style="width: 100%; box-sizing: border-box; height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid #1E3A5F; font: inherit; font-size: 13px; color: #0F172A"></label>
+              </sc-if>
+              <sc-if value="{{c.notRenaming}}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{c.pick}}" aria-current="{{c.cur}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 4px 8px 8px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">
+                  <sc-if value="{{c.pinned}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Mahkamlangan" width="12" height="12" viewBox="0 0 24 24" fill="#B45309" style="flex: none"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg></sc-if>
+                  <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.title}}</span>
+                  <sc-if value="{{c.hasProj}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="{{c.projName}}" title="{{c.projName}}" style="flex: none; width: 7px; height: 7px; border-radius: 4px; background:  {{c.projColor}}"></span></sc-if>
+                </button>
+                <button class="more" onClick="{{c.menu}}" aria-label="{{c.menuAria}}" aria-expanded="{{c.menuExp}}" style="flex: none; width: 28px; height: 28px; margin-right: 4px; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 16px; font-weight: 700; line-height: 1">⋯</button>
+              </sc-if>
+              <sc-if value="{{c.menuOpen}}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{closeMenus}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 29"></div>
+                <div role="menu" aria-label="Chat amallari" style="position: absolute; right: 4px; top: calc(100% + 2px); z-index: 30; width: 220px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 1px">
+                  <button role="menuitem" class="mi" onClick="{{c.togglePin}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">{{c.pinLabel}}</button>
+                  <button role="menuitem" class="mi" onClick="{{c.startRename}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">Nomini oʻzgartirish</button>
+                  <span style="padding: 8px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748B">LOYIHAGA KOʻCHIRISH</span>
+                  <sc-for list="{{c.moves}}" as="mv" hint-placeholder-count="3"><button role="menuitem" class="mi" onClick="{{mv.go}}" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #475467"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 4px; background:  {{mv.color}}"></span>{{mv.name}}<sc-if value="{{mv.on}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; color: #1E3A5F">✓</span></sc-if></button></sc-for>
+                  <span style="height: 1px; margin: 4px 0; background: #E2E8F0"></span>
+                  <button role="menuitem" class="mi" onClick="{{c.del}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #991B1B">Oʻchirish</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+      <sc-if value="{{noChats}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 8px; font-size: 13px; color: #64748B">Hech narsa topilmadi</p></sc-if>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid #E2E8F0; font-size: 12px; line-height: 1.4; color: #64748B"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Chatlar lokal serverda saqlanadi va faqat sizga koʻrinadi</div>
+  </aside>
+
+  <section aria-label="Suhbat" style="flex: 999 1 520px; min-width: 0; height: 100%; display: flex; flex-direction: column; position: relative">
+    <header style="flex: none; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; border-bottom: 1px solid #E2E8F0">
+      <sc-if value="{{hasProjCrumb}}" hint-placeholder-val="{{ false }}"><button onClick="{{openCrumbProj}}" style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; color: #475467"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 4px; background:  {{crumbColor}}"></span>{{crumbName}}</button><span aria-hidden="true" style="color: #94A3B8">/</span></sc-if>
+      <h1 style="margin: 0; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{headTitle}}</h1>
+      <span style="margin-left: auto"></span>
+      <sc-if value="{{hasChat}}" hint-placeholder-val="{{ true }}">
+        <span style="position: relative">
+          <button onClick="{{toggleChatMenu}}" aria-label="Chat amallari" aria-expanded="{{chatMenuExp}}" style="width: 34px; height: 34px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; font: inherit; font-size: 16px; font-weight: 700; line-height: 1">⋯</button>
+          <sc-if value="{{chatMenu}}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{closeMenus}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 29"></div>
+            <div role="menu" aria-label="Chat amallari" style="position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 230px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 1px">
+              <button role="menuitem" class="mi" onClick="{{exportDoc}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">Hujjat sifatida saqlash (DOCX)</button>
+              <a role="menuitem" class="mi" href="Reports.dc.html" style="display: flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; font-size: 13px; text-decoration: none; color: #0F172A">Hisobot qoralamasiga qoʻshish</a>
+              <button role="menuitem" class="mi" onClick="{{renameActive}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">Nomini oʻzgartirish</button>
+              <button role="menuitem" class="mi" onClick="{{delActive}}" style="height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #991B1B">Chatni oʻchirish</button>
+            </div>
+          </sc-if>
+        </span>
+      </sc-if>
+    </header>
+
+    <div class="scrl chat-thread" ref="{{bodyRef}}" style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 18px">
+
+      <sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="width: 100%; max-width: none; margin: 48px 0 0; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center">
+          <div aria-hidden="true" style="width: 48px; height: 48px; border-radius: 6px; background: #111827; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Nimani bilmoqchisiz?</h2><p style="margin: 0; font-size: 15px; color: #475467">Javoblar bilim bazasidagi materiallardan, manbalar bilan beriladi.</p></div>
+          <div style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{suggest}}" as="sg" hint-placeholder-count="4"><button class="sg" onClick="{{sg.ask}}" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; text-align: left"><b style="font-size: 14px; font-weight: 600; color: #0F172A">{{sg.title}}</b><span style="font-size: 13px; color: #64748B">{{sg.sub}}</span></button></sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showProject}}" hint-placeholder-val="{{ false }}">
+        <div style="width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background:  {{pBg}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{pColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">{{pName}}</h2><span style="font-size: 13px; color: #64748B">{{pMeta}}</span></div></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <section aria-labelledby="pi" style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <h3 id="pi" style="margin: 0; font-size: 14px; font-weight: 600">Koʻrsatmalar</h3>
+              <span style="font-size: 12px; color: #64748B">Shu loyihadagi har bir chatda AI ularga amal qiladi</span>
+              <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Loyiha koʻrsatmalari</span><textarea rows="5" value="{{pInstr}}" onChange="{{setInstr}}" placeholder="Masalan: javobni qisqa yoz, raqamlarni jadvalda ber" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 13px; line-height: 1.5; color: #0F172A; resize: vertical"></textarea></label>
+            </section>
+            <section aria-labelledby="ps" style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; align-items: center"><h3 id="ps" style="margin: 0; font-size: 14px; font-weight: 600">Loyiha manbalari</h3><span style="margin-left: auto; font-size: 12px; color: #64748B">{{pFilesN}} ta</span></div>
+              <span style="font-size: 12px; color: #64748B">Chatda «Faqat loyiha manbalari» tanlansa, javob faqat shulardan olinadi</span>
+              <sc-for list="{{pFiles}}" as="f" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #E2E8F0; font-size: 13px"><b style="flex: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 4px; background: #E2E8F0; color: #475467">{{f.code}}</b><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0F172A">{{f.file}}</span><button onClick="{{f.remove}}" aria-label="{{f.removeAria}}" style="flex: none; width: 24px; height: 24px; border-radius: 6px; border: 0; background: transparent; color: #64748B; font: inherit; font-size: 15px; line-height: 1">×</button></div></sc-for>
+              <span style="position: relative; margin-top: 4px">
+                <button onClick="{{togglePAdd}}" aria-expanded="{{pAddExp}}" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 6px; border: 1px dashed #94A3B8; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: #475467">+ Material qoʻshish</button>
+                <sc-if value="{{pAdd}}" hint-placeholder-val="{{ false }}">
+                  <div onClick="{{closeMenus}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 29"></div>
+                  <div role="menu" aria-label="Material tanlash" style="position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: 300px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 1px">
+                    <sc-for list="{{pAddOpts}}" as="o" hint-placeholder-count="4"><button role="menuitem" class="mi" onClick="{{o.add}}" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A"><b style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #475467">{{o.code}}</b>{{o.file}}</button></sc-for>
+                  </div>
+                </sc-if>
+              </span>
+            </section>
+          </div>
+          <section aria-labelledby="pc" style="display: flex; flex-direction: column">
+            <h3 id="pc" style="margin: 0 0 6px; font-size: 14px; font-weight: 600">Loyihadagi chatlar</h3>
+            <sc-for list="{{pChats}}" as="c" hint-placeholder-count="2"><button class="nrow" onClick="{{c.pick}}" style="display: flex; align-items: center; gap: 10px; padding: 12px 6px; border: 0; border-top: 1px solid #E2E8F0; background: transparent; font: inherit; text-align: left; color: #0F172A"><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500">{{c.title}}</span><span style="font-size: 12px; color: #64748B">{{c.when}}</span></button></sc-for>
+            <sc-if value="{{pNoChats}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 6px; border-top: 1px solid #E2E8F0; font-size: 13px; color: #64748B">Hali chat yoʻq. Pastda savol yozing — chat shu loyihada saqlanadi.</p></sc-if>
+          </section>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showThread}}" hint-placeholder-val="{{ true }}">
+        <div style="width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 26px">
+          <sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+            <sc-if value="{{m.isUser}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; justify-content: flex-end"><p style="margin: 0; max-width: 78%; padding: 10px 14px; border-radius: 6px 18px 4px 18px; background: #E2E8F0; font-size: 15px; line-height: 1.5; color: #0F172A; white-space: pre-line">{{m.text}}</p></div>
+            </sc-if>
+            <sc-if value="{{m.isAi}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 12px; align-items: flex-start">
+                <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 6px; background: #111827; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span>
+                <div class="ai-rail" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding-left: 14px">
+                  <span class="ai-tag">Tarjima / tahlil moduli</span><span class="ai-tag">Tekshiruv ✓</span>
+                  <sc-for list="{{m.paras}}" as="pa" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 6px"><p style="margin: 0; font-size: 15px; line-height: 1.65; color: #0F172A">{{pa.text}}</p><sc-if value="{{pa.hasSrc}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="font-size: 12px; color: #64748B">Manbalar:</span><sc-for list="{{pa.chips}}" as="c" hint-placeholder-count="1"><button onClick="{{c.open}}" style="height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F8FAFC; font: inherit; font-size: 12px; color: #0F172A">{{c.file}}</button></sc-for></div></sc-if></div></sc-for>
+                  <div style="display: flex; align-items: center; gap: 2px; flex-wrap: wrap">
+                    <button onClick="{{m.toggleSrc}}" aria-expanded="{{m.srcExp}}" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; margin-right: 6px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: #475467"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>{{m.srcLabel}}</button>
+                    <button class="ib" onClick="{{m.copy}}" aria-label="Nusxalash" title="Nusxalash" style="width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
+                    <button class="ib" onClick="{{m.listen}}" aria-label="{{m.listenLabel}}" aria-pressed="{{m.listenOn}}" title="{{m.listenLabel}}" style="{{m.listenStyle}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+                    <sc-if value="{{m.isLast}}" hint-placeholder-val="{{ false }}"><button class="ib" onClick="{{regen}}" aria-label="Qayta yaratish" title="Qayta yaratish" style="width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></sc-if>
+                    <button class="ib" onClick="{{m.up}}" aria-label="Foydali javob" aria-pressed="{{m.upOn}}" title="Foydali" style="{{m.upStyle}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4V10zM7 10l4-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg></button>
+                    <button class="ib" onClick="{{m.down}}" aria-label="Javob notoʻgʻri" aria-pressed="{{m.downOn}}" title="Notoʻgʻri" style="{{m.downStyle}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3h3v11zM17 14l-4 7a2 2 0 0 1-3-2l1-5H5a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 6.4 3H17"/></svg></button>
+                    <sc-if value="{{m.hasNote}}" hint-placeholder-val="{{ false }}"><span role="status" style="margin-left: 6px; font-size: 12px; color: #334155">{{m.note}}</span></sc-if>
+                  </div>
+                  <sc-if value="{{m.srcOpen}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px">
+                      <sc-for list="{{m.srcs}}" as="s" hint-placeholder-count="3"><button class="sg" onClick="{{s.open}}" style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; text-align: left"><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748B"><b style="width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">{{s.n}}</b>{{s.country}} · {{s.where}}</span><span style="font-size: 13px; font-weight: 600; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.file}}</span></button></sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-if>
+          </sc-for>
+          <sc-if value="{{thinking}}" hint-placeholder-val="{{ false }}">
+            <div class="ai-think" role="status" style="display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 13px; color: #475467">{{thinkText}}</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="flex: none; padding: 0 18px 14px">
+      <div style="width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 6px">
+        <div style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; ">
+          <sc-if value="{{pinnedOn}}" hint-placeholder-val="{{ false }}">
+            <div style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border-radius: 8px; background: #E0E7FF; color: #1E3A5F; font-size: 13px; font-weight: 650">Faqat {{pinnedFile}} bo‘yicha<button type="button" onClick="{{clearPin}}" aria-label="Biriktirilgan faylni bekor qilish" style="width: 24px; height: 24px; border: 0; border-radius: 12px; background: transparent; color: #1E3A5F; font: inherit; font-size: 16px; cursor: pointer">✕</button></div>
+          </sc-if>
+          <sc-if value="{{hasAtt}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{att}}" as="a" hint-placeholder-count="1"><span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 10px; border-radius: 6px; background: #E2E8F0; font-size: 12px; color: #475467"><b style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500">{{a.code}}</b>{{a.file}}<button onClick="{{a.remove}}" aria-label="{{a.removeAria}}" style="width: 22px; height: 22px; border-radius: 11px; border: 0; background: transparent; color: #64748B; font: inherit; font-size: 14px; line-height: 1">×</button></span></sc-for></div>
+          </sc-if>
+          <sc-if value="{{listening}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display: flex; align-items: center; gap: 10px; height: 44px; font-size: 14px; color: #991B1B"><span class="live" aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #B91C1C"></span>Tinglayapman… oʻzbek tilida gapiring</div>
+          </sc-if>
+          <sc-if value="{{notListening}}" hint-placeholder-val="{{ true }}">
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Savol</span><textarea rows="{{draftRows}}" value="{{draft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" placeholder="{{placeholder}}" style="width: 100%; box-sizing: border-box; border: 0; outline: none; padding: 4px 2px; font: inherit; font-size: 15px; line-height: 1.5; color: #0F172A; resize: none; background: transparent"></textarea></label>
+          </sc-if>
+          <div style="display: flex; align-items: center; gap: 6px">
+            <label style="position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #1E3A5F; background: #F8FAFC; color: #0F172A; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap"><span aria-hidden="true">📎</span> Fayl biriktirish<input class="file-hit" type="file" accept=".pdf,.docx,.txt,.xlsx,.png,.jpg,.jpeg,.mp3,.wav" onChange="{{pickIngest}}" aria-label="Fayl biriktirish" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label>
+            <sc-if value="{{ingestBusy}}" hint-placeholder-val="{{ false }}"><span class="ingest-spin" role="status" style="font-size: 12px; font-weight: 600; color: #1E3A5F">Yuklanmoqda…</span></sc-if>
+            <sc-if value="{{ingestDone}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #15803D">Fayl bilim bazasiga qoʻshildi</span></sc-if>
+            <sc-if value="{{ingestFail}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #991B1B">{{ingestFail}}</span></sc-if>
+            <sc-if value="{{micNote}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 600; color: #991B1B">{{micNote}}</span></sc-if>
+            <span style="position: relative">
+              <button onClick="{{toggleAttach}}" aria-label="Material biriktirish" aria-expanded="{{attachExp}}" title="Material biriktirish" style="width: 34px; height: 34px; border-radius: 17px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <sc-if value="{{attachOpen}}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{closeMenus}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 29"></div>
+                <div role="menu" aria-label="Material biriktirish" style="position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 30; width: 310px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 1px">
+                  <button role="menuitem" class="mi" onClick="{{uploadLocal}}" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; text-align: left; color: #0F172A"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Kompyuterdan fayl yuklash</button>
+                  <span style="padding: 0 10px 6px 33px; font-size: 11px; line-height: 1.4; color: #64748B">Faqat shu chat uchun · bilim bazasiga qoʻshilmaydi</span>
+                  <span style="height: 1px; margin: 2px 0 4px; background: #E2E8F0"></span>
+                  <span style="padding: 6px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: #64748B">BILIM BAZASIDAN</span>
+                  <sc-for list="{{attachOpts}}" as="o" hint-placeholder-count="5"><button role="menuitem" class="mi" onClick="{{o.add}}" style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A"><b style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #475467">{{o.code}}</b>{{o.file}}</button></sc-for>
+                </div>
+              </sc-if>
+            </span>
+            <span style="position: relative">
+              <button onClick="{{toggleScope}}" aria-expanded="{{scopeExp}}" title="Javob qaysi materiallardan olinadi" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg>{{scopeLabel}}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+              <sc-if value="{{scopeOpen}}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{closeMenus}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 29"></div>
+                <div role="menu" aria-label="Manbalar doirasi" style="position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 30; width: 250px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 1px">
+                  <sc-for list="{{scopeOpts}}" as="o" hint-placeholder-count="6"><button role="menuitemradio" aria-checked="{{o.on}}" class="mi" onClick="{{o.pick}}" style="display: flex; align-items: center; height: 34px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 13px; text-align: left; color: #0F172A">{{o.label}}<sc-if value="{{o.sel}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; color: #1E3A5F">✓</span></sc-if></button></sc-for>
+                </div>
+              </sc-if>
+            </span>
+            <span style="margin-left: auto"></span>
+            <voice-wave active="{{listening}}"></voice-wave>
+            <button onClick="{{toggleMic}}" aria-label="{{micLabel}}" aria-pressed="{{micOn}}" title="{{micLabel}}" style="{{micStyle}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <voice-agent></voice-agent>
+            <button class="{{sendClass}}" onClick="{{send}}" disabled="{{sendOff}}" aria-label="Yuborish" title="Yuborish (Enter)" style="{{sendStyle}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <sc-if value="{{srcPanel}}" hint-placeholder-val="{{ false }}">
+    <aside aria-labelledby="sp" style="flex: 1 1 300px; max-width: 340px; min-width: 0; height: 100%; box-sizing: border-box; border-left: 1px solid #E2E8F0; background: #EEF2F6; display: flex; flex-direction: column">
+      <div style="flex: none; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 14px; border-bottom: 1px solid #E2E8F0"><h2 id="sp" style="margin: 0; font-size: 14px; font-weight: 600">Manba</h2><button onClick="{{closeSrc}}" aria-label="Manba panelini yopish" style="margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 18px; line-height: 1">×</button></div>
+      <div class="scrl" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px; font-weight: 600; word-break: break-word">{{spFile}}</b><span style="font-size: 12px; color: #64748B">{{spMeta}}</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">ASL · {{spLang}}</span><p lang="{{spLangCode}}" dir="{{spDir}}" style="margin: 0; font-family: 'Source Serif 4', 'Noto Naskh Arabic', Georgia, serif; font-size: 15px; line-height: 1.65; color: #475467">{{spOrig}}</p></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0"><div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">TARJIMA · OʻZBEKCHA</span><button onClick="{{spRead}}" style="margin-left: auto; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #1E3A5F; background: #F8FAFC; font: inherit; font-size: 12px; font-weight: 600; color: #0F172A">Zilola o‘qisin</button></div><p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.65; color: #0F172A">{{spUz}}</p></div>
+        <span style="font-size: 12px; color:  {{spStInk}}">{{spSt}}</span>
+        <a href="Material.dc.html" onClick="{{spOpen}}" style="display: inline-flex; align-items: center; justify-content: center; height: 36px; border-radius: 6px; background: #0F172A; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Material oynasida ochish</a>
+      </div>
+    </aside>
+  </sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // Bilim bazasidagi materiallar (manbalar katalogi).
+    this.SRC = {
+      1: { file: "Qaror_chegara_23-11.pdf", cc: "KG", where: "1-bet, 1-band", lang: "ky", langName: "qirgʻizcha", dir: "ltr", ok: true, orig: "Чек ара өткөөл пункттарынын иш убактысы 2026-жылдын 1-декабрынан тартып суткасына 24 саатка чейин узартылсын.", uz: "Chegara oʻtish punktlarining ish vaqti 2026-yil 1-dekabrdan boshlab sutkasiga 24 soatgacha uzaytirilsin." },
+      2: { file: "Tahlil_ab_Amu_fa.pdf", cc: "AF", where: "2-bet", lang: "fa", langName: "forscha", dir: "rtl", ok: true, orig: "کارشناسان هشدار می‌دهند که ساخت کانال قوش‌تپه بر جریان آب آمودریا تأثیر می‌گذارد.", uz: "Ekspertlar Qoʻshtepa kanali qurilishi Amudaryo suv oqimiga taʼsir qilishidan ogohlantirmoqda." },
+      3: { file: "Kabul_radio_22-11.mp3", cc: "AF", where: "00:51", lang: "ps", langName: "pushtu", dir: "rtl", ok: true, orig: "سوداګر وايي چې د حیرتان بندر له لارې د توکو لېږد زیات شوی دی.", uz: "Savdogarlarning aytishicha, Hayraton porti orqali yuk tashish koʻpaygan." },
+      4: { file: "Gozaresh_Hairatan.docx", cc: "AF", where: "1-bet", lang: "prs", langName: "dariy", dir: "rtl", ok: true, orig: "حجم ترانزیت کالا از طریق بندر حیرتان در ماه گذشته افزایش یافته است.", uz: "Oʻtgan oyda Hayraton porti orqali tranzit yuk hajmi oshdi." },
+      5: { file: "Elon_Dushanbe_skan.jpg", cc: "TJ", where: "skan, rasmdan matn", lang: "tg", langName: "tojikcha", dir: "ltr", ok: true, orig: "Ҷаласаи навбатии комиссияи муштараки хоҷагии об 5 декабр дар шаҳри Душанбе баргузор мегардад.", uz: "Suv xoʻjaligi boʻyicha qoʻshma komissiyaning navbatdagi yigʻilishi 5-dekabr kuni Dushanbe shahrida oʻtkaziladi." },
+      6: { file: "Radio_Almaty_24-11.mp3", cc: "KZ", where: "00:06", lang: "kk", langName: "qozoqcha", dir: "ltr", ok: false, orig: "Өңірлік энергия жүйесіне қосылу бойынша келіссөздер желтоқсанда жалғасады.", uz: "Mintaqaviy energetika tizimiga ulanish boʻyicha muzokaralar dekabrda davom etadi." },
+      7: { file: "Akhbar_jaeza_ur.txt", cc: "AF", where: "1-qator", lang: "ur", langName: "urdu", dir: "rtl", ok: false, orig: "ٹرانس افغان ریلوے منصوبے پر سہ فریقی اجلاس آئندہ ماہ اسلام آباد میں ہوگا۔", uz: "Trans-Afgʻon temir yoʻli loyihasi boʻyicha uch tomonlama yigʻilish kelgusi oy Islomobodda boʻlib oʻtadi." },
+      8: { file: "Birinchi_radio_suu.mp3", cc: "KG", where: "00:40", lang: "ky", langName: "qirgʻizcha", dir: "ltr", ok: true, orig: "Суу сактагычтагы суунун көлөмү былтыркыга караганда аз.", uz: "Suv omboridagi suv hajmi oʻtgan yilgidan kam." },
+      9: { file: "Eksport_2026_Q3.xlsx", cc: "TM", where: "«Eksport» varagʻi", lang: "tk", langName: "turkmancha", dir: "ltr", ok: false, orig: "Elektrik energiýasy, mln kWt·sag — 610 (II çärýek: 520, +17%)", uz: "Elektr energiyasi, mln kVt·soat — 610 (II chorak: 520, +17%)" }
+    };
+    // Javob shablonlari: matn boʻlaklari va manba havolalari [manba id].
+    this.A = {
+      transit: [["Afgʻoniston papkasidagi materiallarga koʻra, Hayraton porti orqali tranzit oʻsmoqda: oʻtgan oyda tranzit yuk hajmi oshgan, yuklarning asosiy qismi yoqilgʻi va qurilish materiallari ", 4, "."],
+        ["Kobul radiosi ham savdogarlarga tayanib yuk tashish koʻpayganini aytgan ", 3, ". Aniq foiz yoki tonna koʻrsatilmagan — raqam kerak boʻlsa, bojxona statistikasi bilan solishtirish lozim."],
+        ["Bundan tashqari, Mozori Sharif – Kobul temir yoʻli tadqiqoti yanvarda boshlanadi ", 3, ", loyiha boʻyicha uch tomonlama yigʻilish esa kelgusi oy Islomobodda oʻtadi ", 7, "."]],
+      water: [["Fors tilidagi ekspert tahlilida Qoʻshtepa kanali qurilishi Amudaryo oqimiga taʼsir qilishi, quyi oqimdagi davlatlar esa sugʻorish mavsumida suv tanqisligiga duch kelishi mumkinligi aytilgan ", 2, "."],
+        ["Shu bilan birga Toʻxtagʻul suv omborida suv hajmi oʻtgan yilgidan kam ", 8, ". Bu qishki energiya va bahorgi suv taqsimotiga bosim qoʻshadi."],
+        ["Masala 5-dekabr kuni Dushanbeda boʻladigan suv xoʻjaligi qoʻshma komissiyasi yigʻilishida koʻrilishi mumkin ", 5, ". Tayyorgarlik uchun Amudaryo boʻyicha raqamli maʼlumotlarni alohida yigʻish tavsiya etiladi."]],
+      border: [["Qirgʻiziston hukumati qaroriga koʻra, 2026-yil 1-dekabrdan chegara oʻtish punktlari sutkasiga 24 soat ishlaydi ", 1, "."],
+        ["Qarorda yuk avtomobillari uchun alohida yoʻlak va «yagona darcha» bojxona tekshiruvi ham nazarda tutilgan ", 1, ". 24 soat ishlaydigan punktlar: Doʻstlik, Qorasuv, Qizilqiya va Madaniyat."],
+        ["Bu Hayraton yoʻnalishidagi tranzit oʻsishi bilan birga mintaqaviy yuk oqimini tezlashtiradi ", 4, "."]],
+      energy: [["Olmaota radiosi efirida mintaqaviy energetika tizimiga ulanish boʻyicha muzokaralar dekabrda davom etishi aytilgan ", 6, ". Qish mavsumida elektr energiyasi almashinuvini oshirish rejalashtirilgan."],
+        ["Bu yozuvning tarjimasi hali tahlilchi tomonidan tekshirilmagan — rasmiy xulosada ishlatishdan oldin tekshirtiring."]],
+      export: [["Turkmaniston jadvaliga koʻra, III chorakda elektr energiyasi eksporti 610 mln kVt·soatga yetgan, bu II chorakdan 17% koʻp ", 9, "."],
+        ["Paxta tolasi va polietilen eksporti ham 14% oshgan, bugʻdoy importi esa 9% kamaygan ", 9, ". Jadval tarjimasi avtomatik — raqamlar oʻzgarmaydi, sarlavhalar tekshirilmagan."]],
+      general: [["Bu hafta chegaradosh davlatlardan kelgan materiallarda uchta asosiy mavzu bor."],
+        ["Chegara va tranzit: Qirgʻiziston punktlari 1-dekabrdan 24 soat ishlaydi ", 1, ", Hayraton orqali tranzit oʻsmoqda ", 4, "."],
+        ["Suv: Qoʻshtepa kanali boʻyicha ogohlantirish bor ", 2, ", suv xoʻjaligi komissiyasi 5-dekabrda yigʻiladi ", 5, "."],
+        ["Energetika: Qozogʻiston bilan mintaqaviy tizim boʻyicha muzokaralar dekabrda davom etadi ", 6, "."]],
+      table: [["Manbalarda tranzit hajmi boʻyicha aniq raqam yoʻq, shuning uchun jadval tuzib boʻlmaydi: hisobotda faqat oshgani aytilgan ", 4, "."],
+        ["Agar raqamli qiyos kerak boʻlsa, Turkmaniston jadvalidan foydalanish mumkin — masalan, elektr energiyasi eksporti 610 mln kVt·soat (+17%) ", 9, "."]]
+    };
+    const ai = (k) => ({ role: "ai", k: k });
+    const user = (t) => ({ role: "user", text: t });
+    this.state = {
+      q: "", active: "c1", proj: null, draft: "", scope: "all", att: [],
+      projects: [
+        { id: "p1", name: "Amudaryo va suv resurslari", color: "#111827", bg: "#F1F5F9", instr: "Javoblarni qisqa yoz. Suv hajmi va muddatlarni alohida qatorda ber. Fors va dariy manbalarni ustun qoʻy.", files: [2, 5, 8] },
+        { id: "p2", name: "Chegara va tranzit", color: "#64748B", bg: "#F1F5F9", instr: "Har bir javobda qaysi chegara punkti yoki port haqida ekanini koʻrsat.", files: [1, 3, 4] },
+        { id: "p3", name: "Haftalik sharh tayyorlash", color: "#1E3A5F", bg: "#F1F5F9", instr: "", files: [] }
+      ],
+      chats: [
+        { id: "c1", title: "Hayraton orqali tranzit qancha oshdi?", proj: "p2", day: 0, when: "12:40", pinned: false, msgs: [user("Hayraton orqali tranzit qancha oshdi?"), ai("transit"), user("Raqamlarni jadval qilib ber"), ai("table")] },
+        { id: "c2", title: "Qoʻshtepa kanali qanday xavf tugʻdiradi?", proj: "p1", day: 0, when: "11:20", pinned: true, msgs: [user("Qoʻshtepa kanali Oʻzbekiston uchun qanday xavf tugʻdiradi?"), ai("water")] },
+        { id: "c3", title: "Qirgʻiziston chegara punktlari yangi tartibi", proj: "p2", day: 0, when: "10:05", pinned: false, msgs: [user("Qirgʻiziston chegara punktlarida nima oʻzgaradi?"), ai("border")] },
+        { id: "c4", title: "Toʻxtagʻul suv omboridagi vaziyat", proj: "p1", day: 1, when: "kecha", pinned: false, msgs: [user("Toʻxtagʻul suv omboridagi vaziyat qanday?"), ai("water")] },
+        { id: "c5", title: "Turkmaniston III chorak eksporti", proj: null, day: 1, when: "kecha", pinned: false, msgs: [user("Turkmaniston III chorakda nimani koʻp eksport qildi?"), ai("export")] },
+        { id: "c6", title: "Qozogʻiston bilan energetika muzokaralari", proj: null, day: 5, when: "20-noyabr", pinned: false, msgs: [user("Qozogʻiston bilan energetika muzokaralari qayerga yetdi?"), ai("energy")] },
+        { id: "c7", title: "Bu haftadagi asosiy voqealar", proj: null, day: 6, when: "19-noyabr", pinned: false, msgs: [user("Bu haftadagi asosiy voqealarni qisqa aytib ber"), ai("general")] }
+      ],
+      menu: null, renaming: null, renameVal: "", chatMenu: false, projAdding: false, projDraft: "", pAdd: false,
+      attachOpen: false, scopeOpen: false, listening: false, thinking: null, src: null, srcOpenMsg: {}, listen: null, fb: {}, notes:  {}
+    };
+    this.timers = [];
+    this.bodyRef = (el) => { this.body = el; };
+  }
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  scrollEnd() { this.later(30, () => { if (this.body) this.body.scrollTop = this.body.scrollHeight; }); }
+  pickAnswer(q) {
+    const t = q.toLowerCase();
+    if (/jadval|raqam/.test(t)) return "table";
+    if (/amu|suv|qoʻshtepa|qo'shtepa|qoshtepa|toʻxtagʻul|toxtagul/.test(t)) return "water";
+    if (/chegara|punkt|qirgʻiz|qirg'iz/.test(t)) return "border";
+    if (/hayraton|tranzit|temir/.test(t)) return "transit";
+    if (/energ|elektr|qozogʻ|qozog'/.test(t)) return "energy";
+    if (/eksport|turkman|savdo/.test(t)) return "export";
+    return "general";
+  }
+  ask(text) {
+    const s = this.state; const q = text.trim(); if (!q || s.thinking) return;
+    let chats = s.chats; let id = s.active;
+    if (!id) {
+      this.seq = (this.seq || 0) + 1; id = "c" + Date.now() + "-" + this.seq;
+      const title = q.split(/\s+/).slice(0, 7).join(" ").replace(/[?.!,]$/, "");
+      chats = [{ id: id, title: title, proj: s.proj, day: 0, when: "hozir", pinned: false, msgs: [] }].concat(chats);
+    }
+    chats = chats.map((c) => c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "user", text: q }]) } : c);
+    this.setState({ chats: chats, active: id, proj: null, draft: "", att: [], thinking: { id: id, step: 0 }, menu: null, chatMenu: false });
+    this.scrollEnd();
+    const k = this.pickAnswer(q);
+    this.later(700, () => this.setState({ thinking:  { id: id, step: 1 } }));
+    this.later(1600, () => { this.setState({ thinking: null, chats: this.state.chats.map((c) => c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "ai", k: k }]) } : c) }); this.scrollEnd(); });
+  }
+  regen() {
+    const s = this.state; const C = s.chats.find((c) => c.id === s.active); if (!C || s.thinking) return;
+    const last = C.msgs[C.msgs.length - 1]; if (!last || last.role !== "ai") return;
+    const id = C.id;
+    this.setState({ chats: s.chats.map((c) => c.id === id ? { ...c, msgs: c.msgs.slice(0, -1) } : c), thinking:  { id: id, step: 0 } });
+    this.later(700, () => this.setState({ thinking:  { id: id, step: 1 } }));
+    this.later(1500, () => this.setState({ thinking: null, chats: this.state.chats.map((c) => c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "ai", k: last.k }]) } : c) }));
+  }
+  renderVals() {
+    const s = this.state;
+    const CN = { KZ: "Qozogʻiston", KG: "Qirgʻiziston", TJ: "Tojikiston", TM: "Turkmaniston", AF: "Afgʻoniston" };
+    const P = (id) => s.projects.find((p) => p.id === id) || null;
+    const C = s.chats.find((c) => c.id === s.active) || null;
+    const PR = !C && s.proj ? P(s.proj) : null;
+    const close = () => this.setState({ menu: null, chatMenu: false, pAdd: false, attachOpen: false, scopeOpen: false });
+    const setChats = (f) => this.setState({ chats: f(this.state.chats) });
+    const openChat = (id) => this.setState({ active: id, proj: null, menu: null, chatMenu: false, src: null, renaming: null });
+
+    // Chap panel: loyihalar va sana boʻyicha guruhlangan chatlar.
+    const projects = s.projects.map((p) => { const on = PR && PR.id === p.id; return { name: p.name, color: p.color, n: String(s.chats.filter((c) => c.proj === p.id).length), cur: on ? "page" : "false",
+      pick: () => this.setState({ proj: p.id, active: null, menu: null, src: null }),
+      style: "display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 8px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; text-align: left; color: #0F172A; " + (on ? "background: #F1F5F9; font-weight: 600;" : "background: transparent;") }; });
+    const q = s.q.trim().toLowerCase();
+    const list = s.chats.filter((c) => !q || c.title.toLowerCase().indexOf(q) >= 0);
+    const saveRename = (id) => { const v = this.state.renameVal.trim(); this.setState({ renaming: null, chats: this.state.chats.map((c) => c.id === id && v ? { ...c, title: v } : c) }); };
+    const item = (c) => { const on = C && C.id === c.id; const pj = P(c.proj); const mOpen = s.menu === c.id; return {
+      title: c.title, cur: on ? "page" : "false", pinned: !!c.pinned, hasProj: !!pj, projName: pj ? "Loyiha: " + pj.name : "", projColor: pj ? pj.color : "transparent",
+      renaming: s.renaming === c.id, notRenaming: s.renaming !== c.id, menuOpen: mOpen, menuExp: mOpen ? "true" : "false", menuAria: "«" + c.title + "» chati amallari",
+      rowStyle: "position: relative; display: flex; align-items: center; border-radius: 8px; " + (on ? "background: #F1F5F9;" : mOpen ? "background: #E2E8F0;" : ""),
+      pick: () => openChat(c.id), menu: () => this.setState({ menu: mOpen ? null : c.id }),
+      pinLabel: c.pinned ? "Mahkamlashni olib tashlash" : "Yuqoriga mahkamlash",
+      togglePin: () => { setChats((cs) => cs.map((x) => x.id === c.id ? { ...x, pinned: !x.pinned } : x)); close(); },
+      startRename: () => this.setState({ renaming: c.id, renameVal: c.title, menu: null }),
+      renameKey: (e) => { if (e.key === "Enter") { e.preventDefault(); saveRename(c.id); } if (e.key === "Escape") { e.preventDefault(); this.setState({ renaming: null }); } },
+      renameSave: () => saveRename(c.id),
+      moves: [{ id: null, name: "Loyihasiz", color: "#CBD5E1" }].concat(s.projects).map((p) => ({ name: p.name, color: p.color, on: c.proj === p.id, go: () => { setChats((cs) => cs.map((x) => x.id === c.id ? { ...x, proj: p.id } : x)); close(); } })),
+      del: () => { this.setState({ chats: s.chats.filter((x) => x.id !== c.id), active: s.active === c.id ? null : s.active, menu: null }); } }; };
+    const G = [["Mahkamlangan", (c) => c.pinned], ["Bugun", (c) => !c.pinned && c.day === 0], ["Kecha", (c) => !c.pinned && c.day === 1], ["Oxirgi 7 kun", (c) => !c.pinned && c.day > 1]];
+    const groups = G.map(([label, f]) => ({ label: label.toUpperCase(), items: list.filter(f).map(item) })).filter((g) => g.items.length);
+
+    // Suhbat: xabarlar va manba havolalari.
+    let msgs = [];
+    if (C) {
+      const lastAi = C.msgs.map((m) => m.role).lastIndexOf("ai");
+      msgs = C.msgs.map((m, i) => {
+        if (m.role === "user") return { isUser: true, isAi: false, text: m.text, paras: [], srcs: [] };
+        const paras = this.A[m.k]; const ids = [];
+        paras.forEach((p) => p.forEach((x) => { if (typeof x === "number" && ids.indexOf(x) < 0) ids.push(x); }));
+        const key = C.id + ":" + i; const srcOn = !!s.srcOpenMsg[key]; const fb = s.fb[key]; const lis = s.listen === key;
+        const ib = (on) => "width: 30px; height: 30px; border-radius: 6px; border: 0; display: flex; align-items: center; justify-content: center; " + (on ? "background: #F1F5F9; color: #0F172A;" : "background: transparent; color: #475467;");
+        return { isUser: false, isAi: true, text: "", isLast: i === lastAi && i === C.msgs.length - 1,
+          paras: paras.map((p) => {
+            const idsIn = p.filter((x) => typeof x === "number");
+            const text = p.filter((x) => typeof x !== "number").join("");
+            return {
+              text,
+              hasSrc: idsIn.length > 0,
+              chips: idsIn.map((id) => ({ file: (this.SRC[id] && this.SRC[id].file) || "manba", open: () => this.setState({ src: id }) })),
+              parts: [{ isT: true, isC: false, t: text }],
+            };
+          }),
+          srcs: ids.map((id, k) => ({ n: String(k + 1), file: this.SRC[id].file, country: CN[this.SRC[id].cc], where: this.SRC[id].where, open: () => this.setState({ src: id }) })),
+          srcLabel: ids.length + " ta manba", srcOpen: srcOn, srcExp: srcOn ? "true" : "false", toggleSrc: () => this.setState({ srcOpenMsg:  { ...s.srcOpenMsg, [key]: !srcOn } }),
+          copy: () => this.setState({ notes:  { ...s.notes, [key]: "Nusxalandi" } }),
+          listen: () => this.setState({ listen: lis ? null : key }), listenOn: lis ? "true" : "false", listenLabel: lis ? "Oʻqishni toʻxtatish" : "Ovozda tinglash", listenStyle: ib(lis),
+          up: () => this.setState({ fb:  { ...s.fb, [key]: fb === "up" ? null: "up" }, notes:  { ...s.notes, [key]: fb === "up" ? "" : "Rahmat, baho saqlandi" } }), upOn: fb === "up" ? "true" : "false", upStyle: ib(fb === "up"),
+          down: () => this.setState({ fb:  { ...s.fb, [key]: fb === "down" ? null: "down" }, notes:  { ...s.notes, [key]: fb === "down" ? "" : "Tahlilchiga xabar berildi" } }), downOn: fb === "down" ? "true" : "false", downStyle: ib(fb === "down"),
+          hasNote: !!s.notes[key] || lis, note: lis ? "Ovozda oʻqilmoqda…" : (s.notes[key] || "") };
+      });
+    }
+    const thinking = !!(s.thinking && C && s.thinking.id === C.id);
+    const thinkText = s.thinking && s.thinking.step ? "12 ta hujjat topildi · javob yozilmoqda…" : "Bilim bazasidan qidirilmoqda…";
+
+    // Loyiha sahifasi.
+    const pv = PR ? { pName: PR.name, pColor: PR.color, pBg: PR.bg, pInstr: PR.instr, pMeta: s.chats.filter((c) => c.proj === PR.id).length + " ta chat · " + PR.files.length + " ta manba",
+      setInstr: (e) => { const v = e.target.value; this.setState({ projects: this.state.projects.map((p) => p.id === PR.id ? { ...p, instr: v } : p) }); },
+      pFilesN: String(PR.files.length), pFiles: PR.files.map((id) => ({ code: this.SRC[id].cc, file: this.SRC[id].file, removeAria: this.SRC[id].file + " manbasini olib tashlash", remove: () => this.setState({ projects: this.state.projects.map((p) => p.id === PR.id ? { ...p, files: p.files.filter((x) => x !== id) } : p) }) })),
+      pAddOpts: Object.keys(this.SRC).map(Number).filter((id) => PR.files.indexOf(id) < 0).map((id) => ({ code: this.SRC[id].cc, file: this.SRC[id].file, add: () => this.setState({ pAdd: false, projects: this.state.projects.map((p) => p.id === PR.id ? { ...p, files: p.files.concat([id]) } : p) }) })),
+      pChats: s.chats.filter((c) => c.proj === PR.id).map((c) => ({ title: c.title, when: c.when, pick: () => openChat(c.id) })) }
+      : { pName: "", pColor: "", pBg: "", pInstr: "", pMeta: "", setInstr: () => {}, pFilesN: "0", pFiles: [], pAddOpts: [], pChats: [] };
+
+    // Yozish maydoni.
+    const inProj = PR || (C && C.proj ? P(C.proj) : null);
+    const SC = [["all", "Barcha materiallar"]].concat(inProj ? [["proj", "Faqat loyiha manbalari"]] : []).concat(Object.keys(CN).map((k) => [k, CN[k]]));
+    const scope = SC.some((o) => o[0] === s.scope) ? s.scope: "all";
+    const canSend = !!s.draft.trim() && !s.thinking;
+    const SG = [["Bu haftadagi asosiy voqealar", "Barcha davlatlar boʻyicha qisqa sharh"], ["Qoʻshtepa kanali qanday xavf tugʻdiradi?", "Amudaryo va suv resurslari"], ["Qirgʻiziston chegara punktlarida nima oʻzgaradi?", "Hukumat qarori asosida"], ["Turkmaniston III chorakda nimani koʻp eksport qildi?", "Excel jadvalidan"]];
+    const sp = s.src ? this.SRC[s.src] : null;
+    return {
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }), newChat: () => this.setState({ active: null, proj: null, src: null, menu: null, draft: "" }),
+      projects, groups, noChats: groups.length === 0, closeMenus: close,
+      renameVal: s.renameVal, setRename: (e) => this.setState({ renameVal: e.target.value }),
+      projAdding: s.projAdding, projDraft: s.projDraft, setProjDraft: (e) => this.setState({ projDraft: e.target.value }), projStart: () => this.setState({ projAdding: !s.projAdding, projDraft: "" }),
+      projCreate: () => this.createProj(), projKey: (e) => { if (e.key === "Enter") { e.preventDefault(); this.createProj(); } if (e.key === "Escape") this.setState({ projAdding: false }); },
+      hasProjCrumb: !!(C && C.proj), crumbName: C && C.proj ? P(C.proj).name : "", crumbColor: C && C.proj ? P(C.proj).color : "", openCrumbProj: () => this.setState({ proj: C.proj, active: null }),
+      headTitle: C ? C.title : PR ? "Loyiha" : "Yangi chat",
+      hasChat: !!C, chatMenu: s.chatMenu, chatMenuExp: s.chatMenu ? "true" : "false", toggleChatMenu: () => this.setState({ chatMenu: !s.chatMenu }),
+      exportDoc: () => { const k = C.id + ":" + (C.msgs.length - 1); this.setState({ chatMenu: false, notes: { ...s.notes, [k]: "Chat DOCX faylga saqlandi" } }); },
+      renameActive: () => this.setState({ renaming: C.id, renameVal: C.title, chatMenu: false }),
+      delActive: () => this.setState({ chats: s.chats.filter((x) => x.id !== C.id), active: null, chatMenu: false }),
+      bodyRef: this.bodyRef,
+      showEmpty: !C && !PR, showProject: !!PR, showThread: !!C,
+      suggest: SG.map((x) => ({ title: x[0], sub: x[1], ask: () => this.ask(x[0]) })),
+      ...pv, pNoChats: !!PR && pv.pChats.length === 0, pAdd: s.pAdd, pAddExp: s.pAdd ? "true" : "false", togglePAdd: () => this.setState({ pAdd: !s.pAdd }),
+      msgs, thinking, thinkText, regen: () => this.regen(),
+      att: s.att.map((id) => id === "local" ? { code: "PDF", file: "Mening_faylim.pdf · faqat shu chat", removeAria: "Yuklangan faylni olib tashlash", remove: () => this.setState({ att: this.state.att.filter((x) => x !== id) }) } : ({ code: this.SRC[id].cc, file: this.SRC[id].file, removeAria: this.SRC[id].file + " ni olib tashlash", remove: () => this.setState({ att: this.state.att.filter((x) => x !== id) }) })), hasAtt: s.att.length > 0,
+      attachOpen: s.attachOpen, attachExp: s.attachOpen ? "true" : "false", toggleAttach: () => this.setState({ attachOpen: !s.attachOpen, scopeOpen: false }),
+      uploadLocal: () => this.setState({ att: this.state.att.indexOf("local") >= 0 ? this.state.att : this.state.att.concat(["local"]), attachOpen: false }),
+      attachOpts: Object.keys(this.SRC).map(Number).filter((id) => s.att.indexOf(id) < 0).map((id) => ({ code: this.SRC[id].cc, file: this.SRC[id].file, add: () => this.setState({ att: this.state.att.concat([id]), attachOpen: false }) })),
+      scopeOpen: s.scopeOpen, scopeExp: s.scopeOpen ? "true" : "false", toggleScope: () => this.setState({ scopeOpen: !s.scopeOpen, attachOpen: false }),
+      scopeLabel: SC.find((o) => o[0] === scope)[1],
+      scopeOpts: SC.map(([id, label]) => ({ label: label, sel: scope === id, on: scope === id ? "true" : "false", pick: () => this.setState({ scope: id, scopeOpen: false }) })),
+      listening: s.listening, notListening: !s.listening, micOn: s.listening ? "true" : "false", micLabel: s.listening ? "Tinglashni toʻxtatish" : "Ovoz bilan soʻrash",
+      toggleMic: () => this.setState({ listening: !s.listening }),
+      micNote: s.micNote || "",
+      micStyle: "width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; " + (s.listening ? "border: 0; background: #B91C1C; color: #FFFFFF;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;"),
+      draft: s.draft, setDraft: (e) => this.setState({ draft: e.target.value }), draftRows: String(Math.min(6, Math.max(1, s.draft.split("\n").length))),
+      draftKey: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.ask(this.state.draft); } },
+      placeholder: PR ? "«" + PR.name + "» loyihasida savol bering" : C ? "Davom ettiring…" : "Savolingizni yozing yoki ovoz bilan soʻrang",
+      send: () => this.ask(s.draft), sendOff: !canSend, sendClass: canSend ? "btn-ai round" : "round",
+      sendStyle: "width: 34px; height: 34px; border-radius: 17px; border: 0; display: flex; align-items: center; justify-content: center; " + (canSend ? "background: #0F172A; color: #FFFFFF;" : "background: #E2E8F0; color: #94A3B8;"),
+      srcPanel: !!sp, closeSrc: () => this.setState({ src: null }),
+      spFile: sp ? sp.file : "", spMeta: sp ? (CN[sp.cc] || sp.cc || "") + " · " + (sp.where || "") + " · " + (sp.langName || "") : "", spLang: sp ? String(sp.langName || "oʻzbekcha").toUpperCase() : "", spLangCode: sp ? (sp.lang || "uz") : "", spDir: sp ? (sp.dir || "ltr") : "ltr",
+      spOpen: () => { if (sp) this.lsSet("lingvo.open", sp.file); }, spOrig: sp ? sp.orig : "", spUz: sp ? sp.uz : "", spSt: sp ? (sp.ok ? "✓ Tarjima tahlilchi tomonidan tekshirilgan" : "AI tarjima · hali tekshirilmagan") : "", spStInk: sp && sp.ok ? "#334155" : "#334155"
+    };
+  }
+  lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  createProj() {
+    const s = this.state; const n = s.projDraft.trim(); if (!n) return;
+    this.seq = (this.seq || 0) + 1; const id = "p" + Date.now() + "-" + this.seq;
+    this.setState({ projects: s.projects.concat([{ id: id, name: n, color: "#334155", bg: "#F1F5F9", instr: "", files: [] }]), projAdding: false, projDraft: "", proj: id, active: null });
+  }
+}
+</script>
+</body>
+</html>

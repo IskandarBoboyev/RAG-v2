@@ -1,0 +1,33 @@
+{
+  "collection_name": "rag_chunks",
+  "vectors": {
+    "dense": {
+      "size": 1024,
+      "distance": "Cosine",
+      "on_disk": true
+    }
+  },
+  "sparse_vectors": {
+    "sparse": {
+      "modifier": "idf",
+      "index": {
+        "on_disk": true
+      }
+    }
+  },
+  "hnsw_config": {
+    "m": 16,
+    "ef_construct": 128,
+    "on_disk": true
+  },
+  "on_disk_payload": true,
+  "payload_schema": {
+    "acl_principals": "keyword",
+    "acl_groups": "keyword",
+    "tenant_id": "keyword",
+    "doc_id": "keyword",
+    "lang": "keyword",
+    "source": "keyword"
+  },
+  "notes": "dense = rag/embed-v1 (Snowflake arctic-embed-l-v2, 1024, CLS). sparse = gibrid qidiruv. ACL filtri acl_principals / acl_groups bo'yicha. Server ko'tarilgach PUT /collections/rag_chunks."
+}

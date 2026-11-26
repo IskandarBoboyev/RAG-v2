@@ -1,0 +1,9 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+sentence-transformers==2.7.0
+transformers==4.39.3
+
+# Asosiy image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime (torch cu124 shu yerdan).
+# embed-v1  Snowflake/snowflake-arctic-embed-l-v2.0  1024-d CLS
+# rerank-v1 BAAI/bge-reranker-v2-m3

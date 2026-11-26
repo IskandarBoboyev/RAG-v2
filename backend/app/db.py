@@ -1,0 +1,637 @@
+"""SQLite: davlat papkalari, hujjat xeshlari va audit."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from app.config import COUNTRIES, DEFAULT_CLASSIFICATION, db_path, default_folder
+
+_lock = threading.Lock()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def connect() -> sqlite3.Connection:
+    path = db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db() -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS country_folders (
+                    country_code TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    folder_path TEXT NOT NULL,
+                    auto_enabled INTEGER NOT NULL DEFAULT 1,
+                    default_classification TEXT NOT NULL DEFAULT 'xizmat_uchun',
+                    last_scan_at TEXT,
+                    last_file_name TEXT,
+                    files_count INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE IF NOT EXISTS documents (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    file_name TEXT NOT NULL,
+                    file_path TEXT NOT NULL,
+                    file_hash TEXT NOT NULL,
+                    country_code TEXT NOT NULL,
+                    classification TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_documents_file_hash ON documents(file_hash);
+                CREATE TABLE IF NOT EXISTS document_chunks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    document_id INTEGER NOT NULL,
+                    position INTEGER NOT NULL,
+                    text TEXT NOT NULL,
+                    country_code TEXT NOT NULL,
+                    classification TEXT NOT NULL,
+                    topic TEXT
+                );
+                CREATE TABLE IF NOT EXISTS ingest_batches (
+                    id TEXT PRIMARY KEY,
+                    total INTEGER NOT NULL,
+                    done INTEGER NOT NULL DEFAULT 0,
+                    failed INTEGER NOT NULL DEFAULT 0,
+                    skipped INTEGER NOT NULL DEFAULT 0,
+                    current_file TEXT,
+                    status TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS audit_log (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    at TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    country_code TEXT,
+                    file_name TEXT,
+                    detail TEXT
+                );
+                CREATE TABLE IF NOT EXISTS pipeline_jobs (
+                    doc_id INTEGER PRIMARY KEY,
+                    filename TEXT NOT NULL,
+                    file_path TEXT NOT NULL,
+                    file_type TEXT NOT NULL,
+                    country_code TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    overall_pct INTEGER NOT NULL DEFAULT 0,
+                    file_hash TEXT NOT NULL,
+                    chunk_count INTEGER NOT NULL DEFAULT 0,
+                    error TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS pipeline_stages (
+                    doc_id INTEGER NOT NULL,
+                    stage_id TEXT NOT NULL,
+                    position INTEGER NOT NULL,
+                    label TEXT NOT NULL,
+                    target_server TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    progress_pct INTEGER NOT NULL DEFAULT 0,
+                    started_at TEXT,
+                    finished_at TEXT,
+                    duration_ms INTEGER,
+                    detail TEXT,
+                    error TEXT,
+                    PRIMARY KEY (doc_id, stage_id)
+                );
+                """
+            )
+            _ensure_column(conn, "country_folders", "last_error", "TEXT")
+            _ensure_column(conn, "country_folders", "last_result_json", "TEXT")
+            _ensure_column(conn, "documents", "topic", "TEXT")
+            _ensure_column(conn, "documents", "headline", "TEXT")
+            _ensure_column(conn, "documents", "summary", "TEXT")
+            _ensure_column(conn, "documents", "category", "TEXT")
+            _ensure_column(conn, "documents", "full_text", "TEXT")
+            _ensure_column(conn, "documents", "rag_indexed", "INTEGER NOT NULL DEFAULT 0")
+            _ensure_column(conn, "documents", "rag_chunks_count", "INTEGER NOT NULL DEFAULT 0")
+            conn.commit()
+        finally:
+            conn.close()
+    seed_folders()
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
+    found = {row[1] for row in conn.execute("PRAGMA table_info(" + table + ")")}
+    if column not in found:
+        conn.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + ddl)
+
+
+def seed_folders() -> None:
+    with _lock:
+        conn = connect()
+        try:
+            for code, name in COUNTRIES:
+                conn.execute(
+                    """
+                    INSERT INTO country_folders
+                        (country_code, name, folder_path, auto_enabled, default_classification, files_count)
+                    VALUES (?, ?, ?, 1, ?, 0)
+                    ON CONFLICT(country_code) DO NOTHING
+                    """,
+                    (code, name, default_folder(code), DEFAULT_CLASSIFICATION),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def _supported_count(path: str) -> int:
+    from app.config import WATCH_EXTENSIONS
+    root = Path(path)
+    if not root.is_dir():
+        return 0
+    total = 0
+    for item in root.rglob("*"):
+        if any(part.startswith(".") for part in item.relative_to(root).parts):
+            continue
+        if item.is_file() and item.suffix.lower() in WATCH_EXTENSIONS:
+            total += 1
+    return total
+
+
+def _row_folder(row: sqlite3.Row) -> dict[str, Any]:
+    path = row["folder_path"] or ""
+    keys = row.keys()
+    raw_result = row["last_result_json"] if "last_result_json" in keys else ""
+    try:
+        result = json.loads(raw_result) if raw_result else {}
+    except json.JSONDecodeError:
+        result = {}
+    return {
+        "country_code": row["country_code"],
+        "name": row["name"],
+        "folder_path": path,
+        "auto_enabled": bool(row["auto_enabled"]),
+        "default_classification": row["default_classification"],
+        "path_exists": Path(path).is_dir(),
+        "files_count": row["files_count"] or 0,
+        "supported_count": _supported_count(path),
+        "last_scan_at": row["last_scan_at"],
+        "last_file_name": row["last_file_name"],
+        "last_error": (row["last_error"] if "last_error" in keys else "") or "",
+        "last_result": result if isinstance(result, dict) else {},
+    }
+
+
+def list_folders() -> list[dict[str, Any]]:
+    order = {code: i for i, (code, _) in enumerate(COUNTRIES)}
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT * FROM country_folders").fetchall()
+        finally:
+            conn.close()
+    items = [_row_folder(row) for row in rows]
+    items.sort(key=lambda item: order.get(item["country_code"], 99))
+    return items
+
+
+def get_folder(country_code: str) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT * FROM country_folders WHERE country_code = ?",
+                (country_code,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return _row_folder(row) if row else None
+
+
+def update_folder(
+    country_code: str,
+    *,
+    folder_path: str | None = None,
+    auto_enabled: bool | None = None,
+    default_classification: str | None = None,
+) -> dict[str, Any] | None:
+    current = get_folder(country_code)
+    if not current:
+        return None
+    path = folder_path if folder_path is not None else current["folder_path"]
+    enabled = current["auto_enabled"] if auto_enabled is None else auto_enabled
+    classification = default_classification or current["default_classification"]
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE country_folders
+                SET folder_path = ?, auto_enabled = ?, default_classification = ?
+                WHERE country_code = ?
+                """,
+                (path, 1 if enabled else 0, classification, country_code),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return get_folder(country_code)
+
+
+def document_id_by_hash(file_hash: str) -> int | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT id FROM documents WHERE file_hash = ? ORDER BY id DESC LIMIT 1",
+                (file_hash,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return int(row["id"]) if row else None
+
+
+def hash_exists(file_hash: str) -> bool:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT 1 FROM documents WHERE file_hash = ? LIMIT 1",
+                (file_hash,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return row is not None
+
+
+def insert_document(
+    *,
+    file_name: str,
+    file_path: str,
+    file_hash: str,
+    country_code: str,
+    classification: str,
+) -> int:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute(
+                """
+                INSERT INTO documents
+                    (file_name, file_path, file_hash, country_code, classification, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (file_name, file_path, file_hash, country_code, classification, _now()),
+            )
+            count = conn.execute(
+                "SELECT COUNT(*) AS n FROM documents WHERE country_code = ?",
+                (country_code,),
+            ).fetchone()["n"]
+            conn.execute(
+                """
+                UPDATE country_folders
+                SET files_count = ?, last_file_name = ?, last_scan_at = ?
+                WHERE country_code = ?
+                """,
+                (count, file_name, _now(), country_code),
+            )
+            conn.commit()
+            return int(cur.lastrowid)
+        finally:
+            conn.close()
+
+
+def touch_scan(
+    country_code: str,
+    *,
+    last_file_name: str | None = None,
+    clear_last_file: bool = False,
+    last_error: str = "",
+    last_result: dict | None = None,
+) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            count = conn.execute(
+                "SELECT COUNT(*) AS n FROM documents WHERE country_code = ?",
+                (country_code,),
+            ).fetchone()["n"]
+            fields = ["last_scan_at = ?", "files_count = ?", "last_error = ?", "last_result_json = ?"]
+            values: list[Any] = [_now(), count, last_error or "", json.dumps(last_result or {}, ensure_ascii=False)]
+            if clear_last_file:
+                fields.append("last_file_name = NULL")
+            elif last_file_name:
+                fields.append("last_file_name = ?")
+                values.append(last_file_name)
+            values.append(country_code)
+            conn.execute(
+                "UPDATE country_folders SET " + ", ".join(fields) + " WHERE country_code = ?",
+                values,
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def document_index_meta(document_id: int) -> dict[str, str]:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT classification, topic FROM documents WHERE id = ?",
+                (document_id,),
+            ).fetchone()
+        finally:
+            conn.close()
+    if not row:
+        return {"classification": "", "topic": ""}
+    return {
+        "classification": row["classification"] or "",
+        "topic": (row["topic"] or "") if "topic" in row.keys() else "",
+    }
+
+
+def audit(action: str, country_code: str | None, file_name: str | None, detail: str) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                "INSERT INTO audit_log (at, action, country_code, file_name, detail) VALUES (?, ?, ?, ?, ?)",
+                (_now(), action, country_code, file_name, detail),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def document_catalog() -> list[dict[str, str]]:
+    """Bilim bazasidagi hujjatlar: fayl nomi, davlat kodi, qabul vaqti."""
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT file_name, country_code, created_at FROM documents ORDER BY id DESC"
+            ).fetchall()
+        finally:
+            conn.close()
+    return [
+        {
+            "file_name": row["file_name"] or "",
+            "country_code": (row["country_code"] or "").upper(),
+            "created_at": row["created_at"] or "",
+        }
+        for row in rows
+    ]
+
+
+def save_digest(document_id: int, headline: str, summary: str, category: str, full_text: str) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents
+                SET headline = ?, summary = ?, category = ?, full_text = ?
+                WHERE id = ?
+                """,
+                (headline[:240], summary[:1200], category[:40], full_text[:20000], document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def mark_rag(document_id: int, chunks: int) -> None:
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                "UPDATE documents SET rag_indexed = 1, rag_chunks_count = ? WHERE id = ?",
+                (int(chunks), document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def feed_items() -> list[dict[str, Any]]:
+    """Papkadan qabul qilingan hujjatlarni bosh sahifa lentasiga mos shaklda qaytaradi."""
+    from app.services.pipeline import CLASS_LABEL, KIND
+
+    try:
+        with _lock:
+            conn = connect()
+            try:
+                rows = conn.execute(
+                    """
+                    SELECT documents.*, pipeline_jobs.status AS job_status, pipeline_jobs.source AS job_source,
+                           pipeline_jobs.file_type AS job_type, pipeline_jobs.error AS job_error
+                    FROM documents
+                    LEFT JOIN pipeline_jobs ON pipeline_jobs.doc_id = documents.id
+                    ORDER BY documents.id DESC
+                    """
+                ).fetchall()
+            finally:
+                conn.close()
+    except sqlite3.OperationalError:
+        return []
+    items = []
+    for row in rows:
+        suffix = Path(row["file_name"]).suffix.lower()
+        created = row["created_at"] or ""
+        clock = created[11:16] if len(created) >= 16 else ""
+        label = CLASS_LABEL.get(row["classification"], row["classification"])
+        job_status = row["job_status"] or ""
+        items.append({
+            "id": "in-" + str(row["id"]),
+            "t": clock,
+            "day": "Bugun",
+            "cc": row["country_code"],
+            "kind": KIND.get(suffix, "txt"),
+            "st": "ver" if job_status == "done" else "edit" if job_status == "failed" else "ai",
+            "file": row["file_name"],
+            "file_hash": row["file_hash"],
+            "head": row["headline"] or row["file_name"],
+            "headline": row["headline"] or "",
+            "summary": row["summary"] or "",
+            "category": row["category"] or "",
+            "full_text": row["full_text"] or "",
+            "rag_indexed": bool(row["rag_indexed"]),
+            "rag_chunks_count": int(row["rag_chunks_count"] or 0),
+            "sum": row["summary"] or label,
+            "classification": row["classification"],
+            "status": row["job_status"] or "",
+            "source": row["job_source"] or "",
+            "file_type": row["job_type"] or "",
+            "error": row["job_error"] or "",
+            "created_at": created,
+        })
+    return items
+
+
+def insert_chunks(document_id: int, chunks: list[str], country_code: str, classification: str, topic: str) -> None:
+    if not chunks:
+        return
+    with _lock:
+        conn = connect()
+        try:
+            conn.executemany(
+                """
+                INSERT INTO document_chunks
+                    (document_id, position, text, country_code, classification, topic)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (document_id, index, text, country_code, classification, topic)
+                    for index, text in enumerate(chunks)
+                ],
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def create_batch(batch_id: str, total: int, skipped: int) -> None:
+    status = "done" if total == skipped else "queued"
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO ingest_batches
+                    (id, total, done, failed, skipped, current_file, status, created_at)
+                VALUES (?, ?, 0, 0, ?, '', ?, ?)
+                """,
+                (batch_id, total, skipped, status, _now()),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def update_batch(batch_id: str, **fields: Any) -> None:
+    allowed = {"done", "failed", "skipped", "current_file", "status"}
+    pairs = [(key, value) for key, value in fields.items() if key in allowed]
+    if not pairs:
+        return
+    sets = ", ".join(f"{key} = ?" for key, _ in pairs)
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                f"UPDATE ingest_batches SET {sets} WHERE id = ?",
+                [value for _, value in pairs] + [batch_id],
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def bump_batch(batch_id: str, field: str) -> None:
+    if field not in {"done", "failed", "skipped"}:
+        return
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                f"UPDATE ingest_batches SET {field} = {field} + 1 WHERE id = ?",
+                (batch_id,),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def get_batch(batch_id: str) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute("SELECT * FROM ingest_batches WHERE id = ?", (batch_id,)).fetchone()
+        finally:
+            conn.close()
+    if not row:
+        return None
+    return {
+        "batch_id": row["id"],
+        "total": row["total"],
+        "done": row["done"],
+        "failed": row["failed"],
+        "skipped": row["skipped"],
+        "current_file": row["current_file"] or "",
+        "status": row["status"],
+    }
+
+
+def document_count() -> int:
+    with _lock:
+        conn = connect()
+        try:
+            return int(conn.execute("SELECT COUNT(*) AS n FROM documents").fetchone()["n"])
+        finally:
+            conn.close()
+
+
+def done_report_rows() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            docs = conn.execute(
+                """
+                SELECT d.id, d.file_name, d.file_path, d.country_code, d.classification,
+                       d.created_at, d.topic, j.file_type
+                FROM documents d
+                INNER JOIN pipeline_jobs j ON j.doc_id = d.id
+                WHERE j.status = 'done'
+                ORDER BY d.created_at, d.id
+                """
+            ).fetchall()
+            chunks = conn.execute(
+                "SELECT document_id, text FROM document_chunks ORDER BY document_id, position"
+            ).fetchall()
+        finally:
+            conn.close()
+    grouped: dict[int, list[str]] = {}
+    for row in chunks:
+        grouped.setdefault(int(row["document_id"]), []).append(row["text"] or "")
+    items = []
+    for row in docs:
+        item = dict(row)
+        item["chunks"] = grouped.get(int(row["id"]), [])
+        items.append(item)
+    return items
+
+
+def set_document_country(document_id: int, country_code: str) -> None:
+    code = (country_code or "").strip().upper()
+    if not code:
+        return
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute("UPDATE documents SET country_code = ? WHERE id = ?", (code, document_id))
+            conn.execute("UPDATE pipeline_jobs SET country_code = ? WHERE doc_id = ?", (code, document_id))
+            conn.execute("UPDATE document_chunks SET country_code = ? WHERE document_id = ?", (code, document_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def audit_count(action: str) -> int:
+    with _lock:
+        conn = connect()
+        try:
+            return int(
+                conn.execute(
+                    "SELECT COUNT(*) AS n FROM audit_log WHERE action = ?",
+                    (action,),
+                ).fetchone()["n"]
+            )
+        finally:
+            conn.close()

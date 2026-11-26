@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Maxsus AI — Tahlilchi ish joyi</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin: 0;background: #EEF2F6}
+a{color: #1E3A5F}a: hover{color: #0F172A}
+.nav: hover{background: #E2E8F0;color: #0F172A}
+button{cursor: pointer}
+button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}
+.x-side{}details[data-x]>summary{list-style: none}details[data-x]>summary: :-webkit-details-marker{display: none}details[data-x][open]>summary: :before{content: "";position: fixed;inset: 0;z-index: 999;cursor: default}.sbx: hover,details[open]>summary.sbx{background: #E2E8F0;color: #0F172A}.nti: hover{background: #F1F5F9}.ng>summary{list-style: none}.ng>summary: :-webkit-details-marker{display: none}.ngs: hover{background: #E2E8F0}.ng[open]>summary .chev{transform: rotate(90deg)}.ngdot{display: none}.ng: not([open]) .ngdot{display: block}summary: focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}@media (min-width: 840px){.xs-panel{position: sticky;top: 0;height: 100vh;z-index: 40}.xs-nav{flex: 0 1 auto;min-height: 0;overflow-y: auto;margin: -4px;padding: 4px;scrollbar-width: thin}}
+.scrl{overflow-y: auto;scrollbar-width: thin;scrollbar-color: transparent transparent}
+.scrl: hover,.scrl:focus-within{scrollbar-color: #CBD5E1 transparent}
+.scrl: :-webkit-scrollbar{width: 8px;height: 8px}
+.scrl: :-webkit-scrollbar-track{background: transparent}
+.scrl: :-webkit-scrollbar-thumb{background: transparent;border-radius: 4px}
+.scrl: hover::-webkit-scrollbar-thumb{background: #CBD5E1}
+.row,.mi{background: transparent}
+.row: hover{background: #F1F5F9}
+.mi: hover{background: #E2E8F0}
+.seg{cursor: text}
+.seg: hover{background: #F1F5F9 !important}
+.seg .pen{position: absolute;top: 3px;right: 2px;opacity: 0;color: #1E3A5F;transition: opacity .12s}
+.seg: hover .pen,.seg:focus-visible .pen{opacity: 1}
+.ts: hover{background: #F1F5F9 !important}
+.live{animation: livep 1.6s ease-in-out infinite}
+@keyframes livep{0%,100%{opacity: 1}50%{opacity: .3}}
+.spin{animation: spin 1s linear infinite;transform-origin: 50% 50%}
+@keyframes spin{to{transform: rotate(360deg)}}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+
+<aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
+<div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+    <div style="width: 34px; height: 34px; border-radius: 6px; background: #111827; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg></div>
+    <div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; color: #0F172A">Maxsus AI</span><span style="font-size: 11px; color: #64748B">Lokal platforma · v1.0</span></div><details data-x="ntf" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Bildirishnomalar, 3 ta yangi" style="list-style: none; position: relative; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span aria-hidden="true" style="position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; border: 2px solid #FFFFFF; background: #B91C1C; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></summary><div role="region" aria-label="Bildirishnomalar" style="position: absolute; left: calc(100% + 22px); top: -8px; z-index: 1000; width: 384px; box-sizing: border-box; padding: 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px"><b style="font-size: 15px; font-weight: 600">Bildirishnomalar</b><span style="font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: #F1F5F9; color: #0F172A">3 ta yangi</span><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #334155"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Faqat sizga</span></div><a class="nti" href="Main.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #0F172A"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Yangi materiallar keldi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Afgʻoniston papkasi · 5 ta fayl, 2 tasi audio</span><span style="font-size: 11px; color: #64748B">Bugun 12:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #991B1B"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">AI: muhim material</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Amudaryo suvi boʻyicha tahlil · fors tilida</span><span style="font-size: 11px; color: #64748B">Bugun 11:58</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Audio tayyor</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Kobul radiosi · tozalandi, transkripsiya va tarjima tayyor</span><span style="font-size: 11px; color: #64748B">Bugun 11:20</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Tarjima tuzatildi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Hayraton hisoboti · siz ochgan material yangilandi</span><span style="font-size: 11px; color: #64748B">Bugun 11:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><div style="display: flex; justify-content: flex-end; padding: 8px 4px 2px; border-top: 1px solid #E2E8F0; margin-top: 4px; font-size: 12px"><a href="Settings.dc.html" style="font-weight: 600; text-decoration: none">Sozlash →</a></div></div></details>
+  </div>
+  <nav aria-label="Asosiy menyu" class="xs-nav" style="display: flex; flex-direction: column; gap: 2px">
+    <details class="ng" name="navgrp" open="{{ true }}">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Ish joylari<span class="ngdot" aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #111827"></span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Main.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</a>
+        <a class="nav" href="Analyst.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; background: #F1F5F9; text-decoration: none; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/></svg>Tahlilchi oynasi<span style="margin-left: auto; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a>
+        <a class="nav" href="Reports.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>Hisobotlar</a>
+        <a class="nav" href="Inbox.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7"/></svg>Tahliliy monitoring</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI xizmatlar<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="AIStudio.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>AI studiya</a>
+        <a class="nav" href="Denoise.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg>Shovqin tozalash</a>
+        <a class="nav" href="OCR.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9h10M7 12h10M7 15h6"/></svg>Rasmdan matn</a>
+        <a class="nav" href="RagChat.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Bilim chati</a>
+        <a class="nav" href="#tarjimon" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg>Tarjimon</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Boshqaruv<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Glossary.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0 0 4h14M8 7h8"/></svg>Glossariy</a>
+        <a class="nav" href="Admin.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Administrator</a>
+        <a class="nav" href="Settings.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Sozlamalar</a>
+      </div>
+    </details>
+  </nav>
+  <div style="margin-top: auto; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #F1F5F9">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0F172A; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 3px; background: #15803D"></span>Oflayn rejim</div><div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #E2E8F0"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center"><who-ini></who-ini></span><span style="min-width: 0; display: flex; flex-direction: column"><b style="font-size: 12px; font-weight: 600; color: #0F172A"><who-name></who-name></b><span style="font-size: 11px; color: #64748B">Tahlilchi</span></span><details data-x="help" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Yordam: Tahlilchi ish joyi" style="list-style: none; width: 28px; height: 28px; border-radius: 14px; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer; box-sizing: border-box"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg></summary><div role="region" aria-label="Yordam" style="position: absolute; left: calc(100% + 26px); bottom: -14px; z-index: 1000; width: 340px; box-sizing: border-box; padding: 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">YORDAM</span><b style="font-size: 15px; font-weight: 600">Tahlilchi ish joyi</b></div><ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; color: #475467"><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><span>Segmentni bosing va tuzating</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><span>Ctrl+Enter — saqlash, Esc — bekor</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span>Alt+K — ijro/pauza</span></li></ol><div style="display: flex; gap: 14px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 12px; font-weight: 600"><a href="Main.dc.html" style="text-decoration: none">Qisqa tanishtiruv</a><a href="Settings.dc.html" style="text-decoration: none">Tezkor tugmalar</a></div></div></details></div>
+  </div>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<live-jobs></live-jobs>
+<incoming-table></incoming-table>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+      <nav aria-label="Joylashuv" style="display: flex; gap: 6px; font-size: 13px; color: #64748B; flex-wrap: wrap"><span>{{crumb}}</span><span>/</span><span>2026-11</span></nav>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere">{{docFile}}</h1>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; color: #475467">
+        <span>{{docMeta}}</span>
+        <span style="{{revChip}}">{{revText}}</span>
+        <sc-if value="{{dirty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background: #F1F5F9; color: #334155">Saqlanmagan tuzatishlar</span></sc-if>
+        <sc-if value="{{hasSaved}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 500; color: #334155">{{saved}}</span></sc-if>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <sc-if value="{{hasEnts}}" hint-placeholder-val="{{ true }}"><button onClick="{{openEnts}}" aria-pressed="{{entsAria}}" title="Ajratilgan nomlar" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Nomlar · {{entCount}}</button></sc-if>
+        <button onClick="{{toggleInfo}}" aria-pressed="{{infoAria}}" aria-label="Hujjat haqida maʼlumot" style="{{infoStyle}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+      <button onClick="{{toggleImp}}" aria-pressed="{{impAria}}" style="{{impStyle}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="{{starFill}}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>{{impLabel}}</button>
+      <a href="RagChat.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font-size: 14px; font-weight: 500; text-decoration: none">Hujjatdan soʻrash</a>
+      <button style="height: 38px; padding: 0 16px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Yuklab olish</button>
+    </div>
+  </header>
+
+  <sc-if value="{{imp}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #F1F5F9">
+    <b style="font-size: 13px; color: #334155">Bosh sahifada «Muhim» boʻlib chiqdi</b>
+    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155">Darajasi<select style="height: 34px; border-radius: 6px; border: 1px solid #B45309; background: #FFFFFF; font: inherit; font-size: 13px; padding: 0 8px; color: #0F172A"><option>Yuqori</option><option>Oʻrta</option></select></label>
+    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; flex: 1 1 320px">Izoh<input value="{{impNote}}" onChange="{{setImpNote}}" placeholder="Foydalanuvchilar uchun qisqa izoh" style="flex: 1; min-width: 0; height: 34px; border-radius: 6px; border: 1px solid #B45309; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+    <a href="Material.dc.html" style="font-size: 13px; font-weight: 600; text-decoration: none; color: #334155">Material oynasi →</a>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{closeMenu}}" tabindex="-1" aria-label="Menyuni yopish" style="position: fixed; inset: 0; z-index: 20; border: 0; padding: 0; margin: 0; background: transparent; cursor: default"></button>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px">
+    <button onClick="{{toggleList}}" aria-label="Hujjatlar lentasini koʻrsatish yoki yashirish" style="width: 36px; height: 36px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+    <div role="group" aria-label="Koʻrinish rejimi" style="display: flex; padding: 3px; border-radius: 6px; background: #E2E8F0; gap: 2px">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.style}}">{{m.label}}</button></sc-for>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467; padding: 0 4px">Tarjima tili<select style="height: 34px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; padding: 0 8px; color: #0F172A"><option>Oʻzbek (lotin)</option><option>Oʻzbek (kirill)</option><option>Rus</option><option>Ingliz</option></select></label>
+    <label title="Asl va tarjima birga aylanadi" style="{{syncLabel}}"><input type="checkbox" checked="{{sync}}" onChange="{{toggleSync}}" style="width: 16px; height: 16px; accent-color: #1E3A5F">Sinxron</label>
+    <button onClick="{{toggleEdit}}" aria-pressed="{{editAria}}" style="{{editStyle}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>{{editBtn}}</button>
+    <button onClick="{{toggleRev}}" aria-pressed="{{revAria}}" style="{{revStyle}}">{{revBtn}}</button>
+    <div onKeyDown="{{menuKey}}" style="position: relative; z-index: 21">
+      <button onClick="{{toggleMenu}}" aria-expanded="{{menuAria}}" aria-haspopup="menu" aria-label="Boshqa amallar" style="{{menuBtn}}">⋯</button>
+      <sc-if value="{{menu}}" hint-placeholder-val="{{ false }}">
+        <div role="menu" style="position: absolute; top: 40px; left: 0; width: 248px; padding: 6px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); display: flex; flex-direction: column">
+          <sc-for list="{{menuItems}}" as="mi" hint-placeholder-count="3">
+            <button class="mi" role="menuitem" onClick="{{mi.run}}" style="height: 38px; padding: 0 10px; border: 0; border-radius: 6px; font: inherit; font-size: 13px; text-align: left; color: #0F172A">{{mi.label}}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 13px; color: #475467">
+      <button onClick="{{zoomOut}}" aria-label="Kichraytirish" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit">−</button>
+      <span style="width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{zoomLabel}}</span>
+      <button onClick="{{zoomIn}}" aria-label="Kattalashtirish" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit">+</button>
+    </div>
+  </div>
+
+  <sc-if value="{{edit}}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #E2E8F0">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+    <span style="flex: 1 1 380px; font-size: 13px; line-height: 1.45; color: #0F172A"><b>Tuzatish rejimi.</b> {{editHint}}</span>
+    <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #0F172A">{{fixLabel}}</span>
+    <label title="Keyingi tarjimalarda hisobga olinadi" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475467; cursor: pointer"><input type="checkbox" checked="{{tm}}" onChange="{{toggleTm}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Tarjima xotirasiga qoʻshish</label>
+    <sc-if value="{{isAudio}}" hint-placeholder-val="{{ false }}"><label title="Nutqni matnga aylantirish toʻplamiga qoʻshiladi" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475467; cursor: pointer"><input type="checkbox" checked="{{ds}}" onChange="{{toggleDs}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Nutq datasetiga qoʻshish</label></sc-if>
+    <button onClick="{{toggleEdit}}" style="height: 34px; padding: 0 14px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">{{finishLabel}}</button>
+    <sc-if value="{{hasImpact}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; border-top: 1px solid #E2E8F0">
+        <span style="flex: 1 1 420px; font-size: 12px; line-height: 1.5; color: #475467"><b style="font-weight: 600; color: #0F172A">Saqlansa:</b> {{impact}}</span>
+        <label style="flex: 1 1 300px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #475467">Izoh<input value="{{chgNote}}" onChange="{{setChgNote}}" placeholder="Izoh (ixtiyoriy)" style="flex: 1; min-width: 0; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{hasResult}}" hint-placeholder-val="{{ false }}">
+  <section role="status" aria-label="Oʻzgarish tarqatildi" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #F1F5F9">
+    <div style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><b style="font-size: 13px; color: #334155">{{resultTitle}}</b><button onClick="{{closeResult}}" aria-label="Yopish" style="margin-left: auto; width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 16px">×</button></div>
+    <sc-for list="{{resultLines}}" as="r" hint-placeholder-count="4">
+      <div style="display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.45; color: #475467"><span aria-hidden="true" style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 3px; background:  {{r.dot}}; transform: translateY(-2px)"></span><span style="flex: 1">{{r.text}}</span><sc-if value="{{r.hasLink}}" hint-placeholder-val="{{ false }}"><a href="{{r.href}}" style="font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap">{{r.link}}</a></sc-if></div>
+    </sc-for>
+  </section>
+  </sc-if>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+    <sc-if value="{{listOpen}}" hint-placeholder-val="{{ true }}">
+    <section aria-label="Kelgan hujjatlar" style="flex: 1 1 290px; max-width: 100%; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div role="group" aria-label="Koʻrinish" style="display: flex; flex: 1; padding: 3px; border-radius: 6px; background: #E2E8F0; gap: 2px"><sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="{{v.style}}">{{v.label}}</button></sc-for></div>
+        <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #111827; color: #FFFFFF; white-space: nowrap">{{unreadCount}} yangi</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <label style="flex: 1; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #E2E8F0; color: #64748B; min-width: 0">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hujjatlarda qidirish</span>
+          <input placeholder="Qidirish" style="border: 0; outline: none; font: inherit; font-size: 13px; flex: 1; min-width: 0">
+        </label>
+        <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Davlat</span><select onChange="{{setCountry}}" value="{{country}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 13px; padding: 0 6px; background: #FFFFFF; color: #0F172A"><sc-for list="{{ctry}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+      </div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{flts}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 2px"><span style="font-size: 12px; font-weight: 600; color: #475467;">{{groupLabel}} <span style="font-weight: 400; color: #64748B">· {{groupCount}}</span></span><label style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 12px; color: #475467">Saralash<select value="{{sort}}" onChange="{{setSort}}" style="height: 26px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A; padding: 0 2px"><option value="prio">Muhimlik</option><option value="time">Vaqt</option></select></label></div>
+      <div class="scrl" style="max-height: 640px; display: flex; flex-direction: column; gap: 2px; margin-right: -6px; padding-right: 4px">
+      <sc-for list="{{files}}" as="f" hint-placeholder-count="8">
+        <sc-if value="{{f.isDay}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B; padding: 8px 4px 2px; text-transform: uppercase">{{f.day}}</span></sc-if>
+        <sc-if value="{{f.isDoc}}" hint-placeholder-val="{{ true }}">
+        <button class="row" onClick="{{f.pick}}" aria-current="{{f.cur}}" style="{{f.style}}">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; width: 36px; flex-shrink: 0; text-align: center; padding: 3px 0; border-radius: 5px; background:  {{f.tint}}; color:  {{f.ink}}">{{f.ext}}</span>
+          <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; text-align: left">
+            <span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span>
+            <span style="font-size: 11px; color: #64748B"><b style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #475467">{{f.code}}</b> {{f.time}} · {{f.status}}</span>
+            <sc-if value="{{f.hasWhy}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-wrap: wrap; gap: 3px"><sc-for list="{{f.why}}" as="w" hint-placeholder-count="2"><span style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background:  {{w.bg}}; color:  {{w.ink}}">{{w.t}}</span></sc-for></span></sc-if>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 14px"><sc-if value="{{f.unread}}" hint-placeholder-val="{{ false }}"><span aria-label="Oʻqilmagan" style="width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></sc-if><sc-if value="{{f.imp}}" hint-placeholder-val="{{ false }}"><span aria-label="Muhim" style="font-size: 12px; color: #B45309">★</span></sc-if></span>
+        </button>
+        </sc-if>
+      </sc-for>
+      </div>
+    </section>
+    </sc-if>
+
+    <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <sc-if value="{{isAudio}}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Audio yozuv" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #0F172A; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+            <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></sc-if>
+            <sc-if value="{{paused}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></sc-if>
+          </button>
+          <button onClick="{{skipBack}}" aria-label="5 soniya orqaga" title="5 soniya orqaga" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
+          <button onClick="{{skipFwd}}" aria-label="5 soniya oldinga" title="5 soniya oldinga" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button>
+          <div style="position: relative; flex: 1; min-width: 0">
+            <hybrid-wave mode="{{waveMode}}" height="88" duration="{{durNum}}" current="{{cur}}" seed="{{waveSeed}}" onseek="{{seekSec}}" markers="{{waveMarkers}}"></hybrid-wave>
+          </div>
+          <span style="flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #475467; white-space: nowrap">{{curText}} / {{durText}}</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; color: #475467">
+          <div role="group" aria-label="Qaysi yozuv tinglanadi" style="display: flex; padding: 3px; border-radius: 6px; background: #E2E8F0; gap: 2px"><sc-for list="{{audioOpts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" disabled="{{o.disabled}}" title="{{o.title}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+          <span style="{{audioNoteStyle}}">{{audioNote}}</span>
+          <label style="margin-left: auto; display: flex; align-items: center; gap: 6px">Tezlik<select value="{{speed}}" onChange="{{setSpeed}}" style="height: 28px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A; padding: 0 4px"><option value="0.75">0,75×</option><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
+          <label title="Ijro paytida joriy segment koʻrinib turadi" style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" checked="{{follow}}" onChange="{{toggleFollow}}" style="width: 15px; height: 15px; margin: 0; accent-color: #1E3A5F">Matn ovozga ergashsin</label>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 8px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #475467"><label title="Yozganda pauza, 2 s orqadan davom etadi" style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" checked="{{autoPause}}" onChange="{{toggleAutoPause}}" style="width: 15px; height: 15px; margin: 0; accent-color: #1E3A5F">Yozganda toʻxtatish</label><span title="Chap −5 s · oʻrta ijro · oʻng +5 s" style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: #F1F5F9; color: #334155; font-weight: 500"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #15803D"></span>Pedal</span><span title="Alt+K ijro · Alt+J/L ±5 s · Alt+↑↓ tezlik" style="display: inline-flex; align-items: center; color: #64748B"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tezkor tugmalar: Alt+K ijro, Alt+J va Alt+L 5 soniya, Alt+strelka tezlik</span></span><a href="Settings.dc.html" style="margin-left: auto; font-weight: 600; text-decoration: none">Sozlash</a></div>
+        <sc-if value="{{hasLow}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #334155">
+            <span title="Asl yozuvda tinglab tekshiring">Noaniq joylar:</span>
+            <sc-for list="{{lowList}}" as="m" hint-placeholder-count="2"><button onClick="{{m.listen}}" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; font: inherit; font-size: 12px; font-weight: 600; color: #334155"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>{{m.label}}</button></sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #E2E8F0">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+            <b style="font-size: 13px; font-weight: 600; color: #0F172A">Izohlar</b><span style="font-size: 12px; color: #475467">{{cmCount}} ta · shkalada belgi bilan</span>
+            <button onClick="{{cmStart}}" style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: #475467"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Izoh qoʻshish · {{curText}}</button>
+          </div>
+          <sc-if value="{{cmAdd}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 6px; background: #F1F5F9; border: 1px solid #F1F5F9">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #334155">Izoh · {{cmAt}} da<textarea rows="2" value="{{cmDraft}}" onChange="{{cmSetDraft}}" onKeyDown="{{cmKey}}" placeholder="Shu joy haqida izoh yozing" style="border-radius: 6px; border: 1px solid #B45309; padding: 8px 10px; font: inherit; font-size: 13px; color: #0F172A; resize: vertical"></textarea></label>
+              <div style="display: flex; gap: 6px; justify-content: flex-end"><button onClick="{{cmCancel}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #B45309; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Bekor qilish</button><button onClick="{{cmSave}}" disabled="{{cmSaveOff}}" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background:  {{cmSaveBg}}; font: inherit; font-size: 12px; font-weight: 600; color: #FFFFFF">Saqlash</button></div>
+            </div>
+          </sc-if>
+          <sc-for list="{{cmList}}" as="c" hint-placeholder-count="2">
+            <div style="{{c.style}}">
+              <button onClick="{{c.go}}" title="Shu joydan tinglash" style="flex: none; height: 24px; padding: 0 8px; border-radius: 6px; border: 0; background: #F1F5F9; color: #334155; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600">{{c.time}}</button>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.45"><b style="font-size: 12px; font-weight: 600; color: #475467">{{c.who}}</b><span style="color: #0F172A">{{c.text}}</span></span>
+              <button onClick="{{c.del}}" aria-label="{{c.delAria}}" title="Oʻchirish" style="flex: none; width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: #64748B; font: inherit; font-size: 16px; line-height: 1">×</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{cmEmpty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #64748B">Hali izoh yoʻq. Kerakli joyda toʻxtatib, «Izoh qoʻshish»ni bosing.</span></sc-if>
+        </div>
+      </section>
+      </sc-if>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+        <sc-if value="{{showL}}" hint-placeholder-val="{{ true }}">
+        <article aria-label="{{origAria}}" lang="{{docLang}}" dir="{{docDir}}" style="position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 4px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); min-width: 0">
+          <span style="position: absolute; top: 12px; right: 18px; z-index: 1; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B; background: #FFFFFF; padding: 2px 6px; border-radius: 4px">{{origLabel}}</span>
+          <div class="scrl" ref="{{refL}}" onScroll="{{scrollL}}" tabindex="0" aria-label="Asl matn, aylantiriladi" style="position: relative; height:  {{paneH}}; padding: 40px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; font-family: 'Source Serif 4', Georgia, serif; font-size:  {{fs}}">
+          <sc-for list="{{blocks}}" as="b" hint-placeholder-count="8">
+            <div data-b="{{b.i}}" data-pg="{{b.pg}}" onMouseEnter="{{b.enterL}}" style="{{b.wrapL}}">
+              <sc-if value="{{b.isTitle}}"><h2 style="margin: 0; font-size: 1.5em; line-height: 1.25; font-weight: 600; color: #0F172A">{{b.de}}</h2></sc-if>
+              <sc-if value="{{b.isMeta}}"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 0.8em; color: #64748B; letter-spacing: 0.02em">{{b.de}}</p></sc-if>
+              <sc-if value="{{b.isH}}"><h3 style="margin: 0; font-size: 1.07em; font-weight: 600; color: #0F172A">{{b.de}}</h3></sc-if>
+              <sc-if value="{{b.isP}}"><p style="margin: 0; line-height: 1.6; color: #0F172A">{{b.de}}</p></sc-if>
+              <sc-if value="{{b.isL}}"><ul style="margin: 0; padding-left: 20px; line-height: 1.6; color: #0F172A"><sc-for list="{{b.items}}" as="it" hint-placeholder-count="4"><li>{{it.de}}</li></sc-for></ul></sc-if>
+              <sc-if value="{{b.isPage}}"><div style="display: flex; align-items: center; gap: 10px; font-family: Inter, sans-serif; font-size: 11px; color: #94A3B8"><span style="flex: 1; height: 1px; background: #E2E8F0"></span>{{b.de}}<span style="flex: 1; height: 1px; background: #E2E8F0"></span></div></sc-if>
+              <sc-if value="{{b.editingT}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 0; font-family: Inter, sans-serif; font-size: 14px">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1E3A5F">{{b.time}}</span>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475467">Spiker<select value="{{draftWho}}" onChange="{{setDraftWho}}" style="height: 28px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A; padding: 0 4px"><sc-for list="{{speakers}}" as="o" hint-placeholder-count="3"><option value="{{o}}">{{o}}</option></sc-for></select></label>
+                    <span style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px">
+                      <button onClick="{{b.hearOrig}}" style="display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; color: #334155; font: inherit; font-size: 12px; font-weight: 600"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Asl yozuvda</button>
+                      <button onClick="{{b.hearClean}}" style="display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 12px; font-weight: 600"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Toza ovozda</button>
+                    </span>
+                  </div>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #1E3A5F">{{tLabel}}<textarea ref="{{taRef}}" lang="{{docLang}}" rows="{{b.taRowsT}}" value="{{draft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="width: 100%; box-sizing: border-box; border-radius: 6px; border: 1.5px solid #1E3A5F; padding: 8px 10px; font-family: 'Source Serif 4', Georgia, serif; font-size: 14.5px; font-weight: 400; letter-spacing: 0; line-height: 1.55; color: #0F172A; resize: vertical; box-shadow: 0 0 0 3px rgba(46,84,232,.12)"></textarea></label>
+                  <sc-if value="{{b.hasAlt}}" hint-placeholder-val="{{ false }}">
+                    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 10px; border-radius: 6px; background: #F1F5F9; font-size: 12px; line-height: 1.5; color: #475467">
+                      <span style="font-weight: 600; color: #475467">Nutqning muqobil varianti:</span>
+                      <span lang="{{docLang}}" style="flex: 1 1 220px; font-family: 'Source Serif 4', Georgia, serif; font-size: 13.5px; color: #0F172A">{{b.altDe}}</span>
+                      <button onClick="{{b.useAlt}}" style="height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; color: #475467">Qoʻllash</button>
+                    </div>
+                  </sc-if>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <button onClick="{{saveSeg}}" title="Ctrl+Enter" style="height: 32px; padding: 0 14px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Saqlash</button>
+                    <button onClick="{{cancelSeg}}" title="Esc" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 13px">Bekor</button>
+                    <sc-if value="{{b.fixedT}}" hint-placeholder-val="{{ false }}"><button onClick="{{b.revertT}}" style="height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #991B1B; font: inherit; font-size: 13px; font-weight: 500">Dastlabki matnni tiklash</button></sc-if>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{b.segBtnT}}" hint-placeholder-val="{{ false }}">
+                <button class="seg" onClick="{{b.editT}}" style="{{b.segStyle}}">
+                  <span style="display: block; margin-bottom: 2px; font-family: Inter, sans-serif; font-size: 12px; color: #64748B"><b style="font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #1E3A5F">{{b.time}}</b> · <span style="font-weight: 600; color:  {{b.ink}}">{{b.whoNow}}</span></span>
+                  <span style="display: block; line-height: 1.6; color: #0F172A">{{b.deNow}}</span>
+                  <sc-if value="{{b.lowT}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; color: #334155; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">Ishonch {{b.asr}}%</span></sc-if>
+                  <sc-if value="{{b.fixedT}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 12px; line-height: 1.45; color: #94A3B8"><span style="font-weight: 600; color: #334155">Tuzatildi · </span><s>{{b.wasT}}</s></span></sc-if>
+                  <span class="pen" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{b.plainSegL}}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 8px; align-items: start">
+                  <button class="ts" onClick="{{b.seek}}" aria-label="{{b.seekAria}}" style="height: 24px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1E3A5F; cursor: pointer; text-align: left">{{b.time}}</button>
+                  <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                    <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color:  {{b.ink}}">{{b.whoNow}}</span>
+                    <p style="margin: 0; line-height: 1.6; color: #0F172A">{{b.deNow}}</p>
+                    <sc-if value="{{b.asrLowNow}}" hint-placeholder-val="{{ false }}">
+                      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-family: Inter, sans-serif; font-size: 12px; line-height: 1.4">
+                        <span style="font-weight: 600; color: #334155; background: #F1F5F9; padding: 1px 7px; border-radius: 6px; white-space: nowrap">Noaniq · ishonch {{b.asr}}%</span>
+                        <span style="color: #334155">{{b.why}}</span>
+                        <button onClick="{{b.hearOrig}}" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; font: inherit; font-size: 12px; font-weight: 600; color: #334155"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Asl yozuvda tinglash</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{b.isWait}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; padding: 12px 14px; border-radius: 6px; background: #F1F5F9; border: 1px dashed #CBD5E1; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.5; color: #475467">{{b.de}}</p></sc-if>
+              <sc-if value="{{b.isT}}">
+                <table style="width: 100%; border-collapse: collapse; font-family: Inter, sans-serif; font-size: 0.85em">
+                  <thead><tr style="border-bottom: 1.5px solid #0F172A"><th style="text-align: left; padding: 6px 4px; font-weight: 600">Fraktion</th><th style="text-align: right; padding: 6px 4px; font-weight: 600">Ja</th><th style="text-align: right; padding: 6px 4px; font-weight: 600">Nein</th></tr></thead>
+                  <tbody><sc-for list="{{b.rows}}" as="r" hint-placeholder-count="4"><tr style="border-bottom: 1px solid #E2E8F0"><td style="padding: 6px 4px">{{r.de}}</td><td style="padding: 6px 4px; text-align: right; font-variant-numeric: tabular-nums">{{r.a}}</td><td style="padding: 6px 4px; text-align: right; font-variant-numeric: tabular-nums">{{r.b}}</td></tr></sc-for></tbody>
+                </table>
+              </sc-if>
+            </div>
+          </sc-for>
+          </div>
+        </article>
+        </sc-if>
+
+        <sc-if value="{{showR}}" hint-placeholder-val="{{ true }}">
+        <article aria-label="Tarjima, oʻzbek tilida" style="position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 4px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); min-width: 0">
+          <span style="position: absolute; top: 12px; right: 18px; z-index: 1; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #1E3A5F; background: #FFFFFF; padding: 2px 6px; border-radius: 4px">TARJIMA · UZ</span>
+          <div class="scrl" ref="{{refR}}" onScroll="{{scrollR}}" tabindex="0" aria-label="Tarjima matni, aylantiriladi" style="position: relative; height:  {{paneH}}; padding: 40px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; font-family: 'Source Serif 4', Georgia, serif; font-size:  {{fs}}">
+          <sc-for list="{{blocks}}" as="b" hint-placeholder-count="8">
+            <div data-b="{{b.i}}" data-pg="{{b.pg}}" onMouseEnter="{{b.enterR}}" title="{{b.fixTitle}}" style="{{b.wrapR}}">
+              <sc-if value="{{b.editing}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 2px 0; font-family: Inter, sans-serif; font-size: 14px">
+                  <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: #F1F5F9">
+                    <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">{{origShort}}</span>
+                    <span lang="{{docLang}}" style="font-family: 'Source Serif 4', Georgia, serif; font-size: 13.5px; line-height: 1.55; color: #475467">{{b.deText}}</span>
+                  </div>
+                  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #1E3A5F">{{b.editLabel}}<textarea ref="{{taRef}}" rows="{{b.taRows}}" value="{{draft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="width: 100%; box-sizing: border-box; border-radius: 6px; border: 1.5px solid #1E3A5F; padding: 8px 10px; font-family: 'Source Serif 4', Georgia, serif; font-size: 14.5px; font-weight: 400; letter-spacing: 0; line-height: 1.55; color: #0F172A; resize: vertical; box-shadow: 0 0 0 3px rgba(46,84,232,.12)"></textarea></label>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                    <button onClick="{{saveSeg}}" title="Ctrl+Enter" style="height: 32px; padding: 0 14px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Saqlash</button>
+                    <button onClick="{{cancelSeg}}" title="Esc" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 13px">Bekor</button>
+                    <sc-if value="{{b.isStale}}" hint-placeholder-val="{{ false }}"><button onClick="{{b.retrans}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; color: #334155; font: inherit; font-size: 13px; font-weight: 500">Qayta tarjima qilish</button></sc-if>
+                    <sc-if value="{{b.isSeg}}" hint-placeholder-val="{{ false }}"><button onClick="{{b.hear}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>{{b.time}} dan tinglash</button></sc-if>
+              <button onClick="{{b.clip}}" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Hisobotga qoʻshish</button>
+                    <sc-if value="{{b.fixed}}" hint-placeholder-val="{{ false }}"><button onClick="{{b.revert}}" style="height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #991B1B; font: inherit; font-size: 13px; font-weight: 500">Mashina tarjimasini tiklash</button></sc-if>
+                  </div>
+                  <sc-if value="{{hasTrNote}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 1.45; color: #334155">{{trNote}}</span></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{b.segBtn}}" hint-placeholder-val="{{ false }}">
+                <button class="seg" onClick="{{b.edit}}" style="{{b.segStyle}}">
+                  <sc-if value="{{b.isSeg}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-bottom: 2px; font-family: Inter, sans-serif; font-size: 12px; color: #64748B"><b style="font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #1E3A5F">{{b.time}}</b> · {{b.whoNow}}</span></sc-if>
+                  <sc-if value="{{b.isL}}"><sc-for list="{{b.itemsNow}}" as="it" hint-placeholder-count="4"><span style="display: block; position: relative; padding-left: 18px; line-height: 1.6; color: #0F172A"><span aria-hidden="true" style="position: absolute; left: 5px">•</span>{{it}}</span></sc-for></sc-if>
+                  <sc-if value="{{b.notL}}"><span style="{{b.segText}}">{{b.uzNow}}</span></sc-if>
+                  <sc-if value="{{b.low}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; color: #334155; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">AI ishonchi past · tekshiring</span></sc-if>
+                  <sc-if value="{{b.isStale}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; color: #334155; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">Asl matn oʻzgardi — tarjimani tekshiring</span></sc-if>
+                  <sc-if value="{{b.isRetr}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; color: #0F172A; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">Qayta tarjima qilindi</span></sc-if>
+                  <sc-if value="{{b.fixed}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 4px; font-family: Inter, sans-serif; font-size: 12px; line-height: 1.45; color: #94A3B8"><span style="font-weight: 600; color: #334155; text-decoration: none">Tuzatildi · </span><s>{{b.was}}</s></span></sc-if>
+                  <span class="pen" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{b.plain}}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{b.isTitle}}"><h2 style="margin: 0; font-size: 1.5em; line-height: 1.25; font-weight: 600; color: #0F172A">{{b.uzNow}}</h2></sc-if>
+              <sc-if value="{{b.isMeta}}"><p style="margin: 0; font-family: Inter, sans-serif; font-size: 0.8em; color: #64748B; letter-spacing: 0.02em">{{b.uzNow}}</p></sc-if>
+              <sc-if value="{{b.isH}}"><h3 style="margin: 0; font-size: 1.07em; font-weight: 600; color: #0F172A">{{b.uzNow}}</h3></sc-if>
+              <sc-if value="{{b.isP}}"><p style="margin: 0; line-height: 1.6; color: #0F172A">{{b.uzNow}}</p></sc-if>
+              <sc-if value="{{b.isL}}"><ul style="margin: 0; padding-left: 20px; line-height: 1.6; color: #0F172A"><sc-for list="{{b.itemsNow}}" as="it" hint-placeholder-count="4"><li>{{it}}</li></sc-for></ul></sc-if>
+              <sc-if value="{{b.isPage}}"><div style="display: flex; align-items: center; gap: 10px; font-family: Inter, sans-serif; font-size: 11px; color: #94A3B8"><span style="flex: 1; height: 1px; background: #E2E8F0"></span>{{b.uz}}<span style="flex: 1; height: 1px; background: #E2E8F0"></span></div></sc-if>
+              <sc-if value="{{b.isSeg}}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 8px; align-items: start">
+                  <button class="ts" onClick="{{b.seek}}" aria-label="{{b.seekAria}}" style="height: 24px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1E3A5F; cursor: pointer; text-align: left">{{b.time}}</button>
+                  <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                    <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color:  {{b.ink}}">{{b.whoNow}}</span>
+                    <p style="margin: 0; line-height: 1.6; color: #0F172A">{{b.uzNow}}</p>
+                    <sc-if value="{{b.isStale}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-family: Inter, sans-serif; font-size: 12px"><span style="font-weight: 600; color: #334155; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">Asl matn oʻzgardi — tarjimani tekshiring</span><button onClick="{{b.reviewTr}}" style="height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; font: inherit; font-size: 12px; font-weight: 600; color: #334155">Tekshirish</button></div></sc-if>
+                    <sc-if value="{{b.isRetr}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; margin-top: 2px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; color: #0F172A; background: #F1F5F9; padding: 1px 7px; border-radius: 6px">Qayta tarjima qilindi</span></sc-if>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{b.isWait}}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; padding: 12px 14px; border-radius: 6px; background: #F1F5F9; border: 1px dashed #CBD5E1; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.5; color: #475467">{{b.uz}}</p></sc-if>
+              <sc-if value="{{b.isT}}">
+                <table style="width: 100%; border-collapse: collapse; font-family: Inter, sans-serif; font-size: 0.85em">
+                  <thead><tr style="border-bottom: 1.5px solid #0F172A"><th style="text-align: left; padding: 6px 4px; font-weight: 600">Fraksiya</th><th style="text-align: right; padding: 6px 4px; font-weight: 600">Ha</th><th style="text-align: right; padding: 6px 4px; font-weight: 600">Yoʻq</th></tr></thead>
+                  <tbody><sc-for list="{{b.rows}}" as="r" hint-placeholder-count="4"><tr style="border-bottom: 1px solid #E2E8F0"><td style="padding: 6px 4px">{{r.uz}}</td><td style="padding: 6px 4px; text-align: right; font-variant-numeric: tabular-nums">{{r.a}}</td><td style="padding: 6px 4px; text-align: right; font-variant-numeric: tabular-nums">{{r.b}}</td></tr></sc-for></tbody>
+                </table>
+              </sc-if>
+              </sc-if>
+            </div>
+          </sc-for>
+          </div>
+        </article>
+        </sc-if>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; color: #475467">
+        <div style="display: flex; align-items: center; gap: 8px; min-height: 34px">
+          <sc-if value="{{notAudio}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{pagePrev}}" aria-label="Oldingi sahifa" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467">‹</button>
+          <span>Sahifa <b style="color: #0F172A">{{page}}</b> / {{pages}}</span>
+          <button onClick="{{pageNext}}" aria-label="Keyingi sahifa" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467">›</button>
+          </sc-if>
+          <sc-if value="{{isAudio}}" hint-placeholder-val="{{ false }}"><span>{{segInfo}}</span></sc-if>
+        <sc-if value="{{hasLowNav}}" hint-placeholder-val="{{ true }}"><button onClick="{{nextLow}}" title="Ishonchi past keyingi joy" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; font: inherit; font-size: 12px; font-weight: 600; color: #334155"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Keyingi shubhali joy<span style="font-weight: 500">· {{lowLeft}}</span></button></sc-if>
+          <span style="font-size: 12px; color:  {{syncInk}}">{{syncNote}}</span>
+        </div>
+        <button onClick="{{nextDoc}}" title="Klaviatura: J / K" style="height: 34px; padding: 0 14px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Keyingi hujjat →</button>
+      </div>
+    </div>
+
+    <sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+    <aside aria-label="Hujjat haqida" style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 14px; font-size: 13px">
+      <div style="display: flex; align-items: center"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Hujjat haqida</h2><button onClick="{{toggleInfo}}" aria-label="Yopish" style="margin-left: auto; width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 16px">×</button></div>
+      <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; color: #475467"><sc-for list="{{infoRows}}" as="r" hint-placeholder-count="4"><span>{{r.k}}</span><b style="color:  {{r.ink}}; text-align: right">{{r.v}}</b></sc-for></div>
+      <sc-if value="{{hasChips}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #E2E8F0"><span style="font-size: 12px; color: #475467">Avtomatik ajratilgan</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{infoChips}}" as="c" hint-placeholder-count="3"><span style="padding: 3px 9px; border-radius: 6px; background:  {{c.bg}}; color:  {{c.ink}}; font-size: 12px">{{c.t}}</span></sc-for></div></div></sc-if>
+      <sc-if value="{{hasEnts}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Nomlar va tashkilotlar" style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #E2E8F0">
+        <sc-for list="{{ents}}" as="en" hint-placeholder-count="3">
+          <button onClick="{{en.pick}}" aria-expanded="{{en.open}}" style="{{en.style}}"><span style="flex: none; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background:  {{en.tBg}}; color:  {{en.tInk}}">{{en.type}}</span><b style="font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{en.name}}</b><span style="margin-left: auto; flex: none; font-size: 11px; color: #64748B">{{en.here}}</span></button>
+          <sc-if value="{{en.isOpen}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-radius: 6px; background: #F1F5F9; font-size: 12px; color: #475467">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #475467">Turli tillarda</span><sc-for list="{{en.vars}}" as="v" hint-placeholder-count="4"><span style="display: flex; gap: 8px"><b style="flex: none; width: 22px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #64748B; padding-top: 1px">{{v.code}}</b><span lang="{{v.lang}}">{{v.t}}</span></span></sc-for></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #475467">Tarjimada yozilishi</span><b style="font-size: 13px; color: #0F172A">{{en.std}}</b><label style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" checked="{{en.lock}}" onChange="{{en.toggleLock}}" style="width: 14px; height: 14px; margin: 0; accent-color: #1E3A5F">Barcha tarjimalarda shunday yozilsin</label></div>
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #475467">Boshqa manbalarda · {{en.total}}</span><sc-for list="{{en.mentions}}" as="mn" hint-placeholder-count="3"><span style="display: flex; gap: 6px; align-items: baseline"><span style="flex: none; color: #64748B">{{mn.when}}</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{mn.file}}</span><span style="margin-left: auto; flex: none; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #64748B">{{mn.code}} · {{mn.at}}</span></span></sc-for></div>
+            <span style="display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Sizning hisobotlaringizda: {{en.mine}}</span>
+            <a href="Glossary.dc.html" style="font-weight: 600; text-decoration: none">Glossariyda ochish →</a>
+          </div>
+          </sc-if>
+        </sc-for>
+      </section>
+      </sc-if>
+      <a href="Admin.dc.html" style="padding-top: 12px; border-top: 1px solid #E2E8F0; font-weight: 500; text-decoration: none">Hujjat tarixi · 6 harakat →</a>
+    </aside>
+    </sc-if>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // Hujjatlar: matnli hujjat (PDF) va audio/video materiallar (toza ovozdan transkripsiya + tarjima).
+    this.DOCS = {
+      lage:  { ents: ["mk", "dost"], file: "Qaror_chegara_23-11.pdf", country: "Qirgʻiziston", code: "KG", lang: "ky", langName: "qirgʻiz", pages: 2,
+        meta: "PDF · 2 sahifa · 23-noyabr · bugun, 11:31 · qirgʻizcha → oʻzbek",
+        info: [["Tarjima ishonchi", "95%", "#334155"], ["Bilim bazasi", "Indekslangan", "#0F172A"]],
+        chips: [["1 tashkilot", "#F1F5F9", "#1E3A5F"], ["2 sana", "#F1F5F9", "#111827"], ["4 punkt", "#F1F5F9", "#334155"]],
+        pipe: [["Qabul", "ok", "11:31"], ["Matn ajratildi", "ok", "11:31"], ["Tarjima", "ok", "11:32"], ["Bilim bazasi", "ok", "11:32"], ["Tahlilchi tuzatishi · v2", "edit", "11:38"], ["Qayta indekslandi", "ok", "11:38"], ["Muhim deb belgilandi", "ok", "11:40"]],
+        use: [{ kind: "chat", who: "[Foydalanuvchi]", title: "Chegara punktlari ish vaqti", segs: [4, 5] }, { kind: "summary", title: "Bosh sahifa", segs: "all" }],
+        src: [
+        { k: "Title", de: "Кыргыз Республикасынын Министрлер Кабинетинин токтому", uz: "Qirgʻiziston Respublikasi Vazirlar Mahkamasining qarori" },
+        { k: "Meta", de: "БИШКЕК ШААРЫ · 2026-ЖЫЛДЫН 23-НОЯБРЫ · № 612", uz: "BISHKEK SHAHRI · 2026-YIL 23-NOYABR · № 612" },
+        { k: "H", de: "Чек ара өткөөл пункттарынын иштөө тартиби жөнүндө", uz: "Chegara oʻtish punktlarining ishlash tartibi toʻgʻrisida" },
+        { k: "P", de: "Кыргыз Республикасы менен Өзбекстан Республикасынын ортосундагы соода жана транзитти өнүктүрүү максатында Министрлер Кабинети токтом кылат:", uz: "Qirgʻiziston Respublikasi bilan Oʻzbekiston Respublikasi oʻrtasidagi savdo va tranzitni rivojlantirish maqsadida Vazirlar Mahkamasi qaror qiladi:" },
+        { k: "P", de: "1. Чек ара өткөөл пункттарынын иш убактысы 2026-жылдын 1-декабрынан тартып суткасына 24 саатка чейин узартылсын.", uz: "1. Chegara oʻtish punktlarining ish vaqti 2026-yil 1-dekabrdan boshlab kuniga 24 soatgacha choʻzilsin." },
+        { k: "P", low: true, de: "2. Жүк ташуучу унаалар үчүн өзүнчө тилке ачылсын жана бажы текшерүүсү «бир терезе» принциби боюнча жүргүзүлсүн.", uz: "2. Yuk tashuvchi avtomobillar uchun alohida yoʻlak ochilsin va bojxona tekshiruvi «yagona darcha» tamoyili asosida oʻtkazilsin." },
+        { k: "H", de: "Тиркеме: 24 саат иштей турган пункттар", uz: "Ilova: 24 soat ishlaydigan punktlar" },
+        { k: "L", items: [
+          { de: "«Достук» автожол өткөөлү", uz: "«Doʻstlik» avtomobil oʻtish punkti" },
+          { de: "«Кара-Суу» автожол өткөөлү", uz: "«Qorasuv» avtomobil oʻtish punkti" },
+          { de: "«Кызыл-Кыя» автожол өткөөлү", uz: "«Qizilqiya» avtomobil oʻtish punkti" },
+          { de: "«Маданият» темир жол өткөөлү", uz: "«Madaniyat» temir yoʻl oʻtish punkti" }
+        ] },
+        { k: "Page", pg: 2, de: "2-барак", uz: "2-sahifa" },
+        { k: "P", low: true, de: "3. Тиешелүү министрликтер жана ведомстволор бир айлык мөөнөттө ишке ашыруу планын даярдап, Министрлер Кабинетине киргизсин.", uz: "3. Tegishli vazirlik va idoralar bir oy muddatda amalga oshirish rejasini tayyorlab, Vazirlar Mahkamasiga kiritsin." },
+        { k: "P", de: "4. Бул токтом расмий жарыяланган күндөн тартып күчүнө кирет.", uz: "4. Ushbu qaror rasmiy eʼlon qilingan kundan boshlab kuchga kiradi." },
+        { k: "Meta", de: "КЫРГЫЗ РЕСПУБЛИКАСЫНЫН МИНИСТРЛЕР КАБИНЕТИ", uz: "QIRGʻIZISTON RESPUBLIKASI VAZIRLAR MAHKAMASI" }
+        ] },
+      kabul:  { ents: ["mzr", "hay"], file: "Kabul_radio_22-11.mp3", country: "Afgʻoniston", code: "AF", lang: "ps", langName: "pushtu", dir: "rtl",
+        meta: "MP3 · 03:41 (asl 05:18) · 2 spiker · bugun, 12:02 · pushtu → oʻzbek",
+        audio: { dur: 221, db: "−18 dB", noise: "radio shovqini, 1:37 sukunat kesildi" },
+        info: [["Transkripsiya ishonchi", "89%", "#334155"], ["Tarjima ishonchi", "92%", "#334155"], ["Bilim bazasi", "Indekslangan", "#0F172A"]],
+        chips: [["2 spiker", "#F1F5F9", "#111827"], ["3 joy nomi", "#F1F5F9", "#1E3A5F"]],
+        pipe: [["Qabul", "ok", "12:02"], ["Shovqin tozalandi", "ok", "12:03"], ["Avto-qisqartirish", "ok", "12:03"], ["Transkripsiya", "ok", "12:04"], ["Tarjima", "ok", "12:05"], ["Bilim bazasi", "ok", "12:05"]],
+        use: [{ kind: "summary", title: "Bosh sahifa", segs: "all" }],
+        src: [
+          { k: "Title", de: "د کابل راډیو خبرونه", uz: "Kobul radiosi yangiliklari — 22-noyabr" },
+          { k: "Meta", de: "AVTOMATIK TRANSKRIPSIYA · 2 SPIKER · 03:41", uz: "AVTOMATIK TRANSKRIPSIYA · 2 SPIKER · 03:41" },
+          { k: "Seg", t: 4, who: "Boshlovchi", de: "د مزار شریف – کابل د اورګاډي پټلۍ د سروې کار به د جنورۍ په میاشت کې پیل شي.", uz: "Mozori Sharif – Kobul temir yoʻlining tadqiqot ishlari yanvar oyida boshlanadi." },
+          { k: "Seg", t: 51, who: "Muxbir", asr: 63, why: "Fonda bozor shovqini — soʻzlar qisqargan", de: "سوداګر وايي چې د حیرتان بندر له لارې د توکو لېږد زیات شوی دی.", uz: "Savdogarlarning aytishicha, Hayraton porti orqali yuk tashish koʻpaygan.",
+            altDe: "سوداګر وايي چې په تېره میاشت کې د حیرتان بندر له لارې د توکو لېږد زیات شوی دی.", altUz: "Savdogarlarning aytishicha, oʻtgan oyda Hayraton porti orqali yuk tashish koʻpaygan." },
+          { k: "Seg", t: 136, who: "Boshlovchi", de: "چارواکي هیله لري چې دا پروژه به سیمه ییزې سوداګرۍ ته وده ورکړي.", uz: "Rasmiylar loyiha mintaqaviy savdoni rivojlantirishiga umid qilmoqda." },
+          { k: "Seg", t: 182, who: "Muxbir", de: "د پروژې د تمویل په اړه خبرې اترې لا روانې دي.", uz: "Loyihani moliyalashtirish boʻyicha muzokaralar hali davom etmoqda." }
+        ] },
+      intv:  { ents: ["toq"], file: "Birinchi_radio_suu.mp3", country: "Qirgʻiziston", code: "KG", lang: "ky", langName: "qirgʻiz",
+        meta: "MP3 · 04:52 (asl 06:10) · 2 spiker · kecha, 17:20 · qirgʻizcha → oʻzbek",
+        audio: { dur: 292, db: "−14 dB", noise: "telefon liniyasi xirillashi" },
+        info: [["Transkripsiya ishonchi", "91%", "#334155"], ["Tarjima ishonchi", "94%", "#334155"], ["Bilim bazasi", "Indekslangan", "#0F172A"]],
+        chips: [["2 spiker", "#F1F5F9", "#111827"], ["1 suv ombori", "#F1F5F9", "#1E3A5F"]],
+        pipe: [["Qabul", "ok", "kecha 17:20"], ["Shovqin tozalandi", "ok", "17:21"], ["Transkripsiya", "ok", "17:23"], ["Tarjima", "ok", "17:23"], ["Bilim bazasi", "ok", "17:24"]],
+        use: [{ kind: "summary", title: "Bosh sahifa", segs: "all" }],
+        src: [
+          { k: "Title", de: "Биринчи радио — суу ресурстары тууралуу маек", uz: "Birinchi radio — suv resurslari haqida suhbat" },
+          { k: "Meta", de: "AVTOMATIK TRANSKRIPSIYA · 2 SPIKER · 04:52", uz: "AVTOMATIK TRANSKRIPSIYA · 2 SPIKER · 04:52" },
+          { k: "Seg", t: 5, who: "Boshlovchi", de: "Бүгүн Токтогул суу сактагычындагы абал тууралуу сүйлөшөбүз.", uz: "Bugun Toʻxtagʻul suv omboridagi vaziyat haqida gaplashamiz." },
+          { k: "Seg", t: 40, who: "Mutaxassis", de: "Суу сактагычтагы суунун көлөмү былтыркыга караганда аз.", uz: "Suv omboridagi suv hajmi oʻtgan yilgidan kam." },
+          { k: "Seg", t: 125, who: "Mutaxassis", asr: 66, why: "Telefon orqali ulanish — ovoz boʻgʻiq", de: "Кышкы мезгилде электр энергиясын үнөмдөө чаралары көрүлөт.", uz: "Qish mavsumida elektr energiyasini tejash choralari koʻriladi.",
+            altDe: "Кышкы мезгилде электр энергиясын үнөмдөө боюнча кошумча чаралар көрүлөт.", altUz: "Qish mavsumida elektr energiyasini tejash boʻyicha qoʻshimcha choralar koʻriladi." },
+          { k: "Seg", t: 210, who: "Boshlovchi", de: "Кошуна өлкөлөр менен суу бөлүштүрүү боюнча сүйлөшүүлөр уланат.", uz: "Qoʻshni davlatlar bilan suv taqsimoti boʻyicha muzokaralar davom etadi." }
+        ] },
+      radio:  { file: "Radio_Dushanbe_24-11.mp3", country: "Tojikiston", code: "TJ", lang: "tg", langName: "tojik",
+        meta: "MP3 · 18:40 · radio efiri · bugun, 12:10 · tojikcha → oʻzbek",
+        audio: { dur: 1120, pending: 58, noise: "radio shovqini va musiqa" },
+        info: [["Shovqin tozalash", "58% · taxminan 3 daqiqa", "#334155"], ["Transkripsiya", "navbatda 2-oʻrin · taxminan 6 daqiqa", "#475467"], ["Tarjima", "transkripsiyadan keyin · ~2 daqiqa", "#475467"]],
+        chips: [],
+        pipe: [["Qabul", "ok", "12:10"], ["Shovqin tozalash", "run", "58% · ~3 daq"], ["Transkripsiya", "wait", "navbatda 2-oʻrin · ~6 daq"], ["Tarjima", "wait", "navbatda"], ["Bilim bazasi", "wait", "navbatda"]],
+        use: [],
+        src: [
+          { k: "Title", de: "Радиои Душанбе — 24 ноябр", uz: "Dushanbe radiosi — 24-noyabr" },
+          { k: "Wait", de: "Transkripsiya ~6 daqiqada tayyor boʻladi (navbatda 2-oʻrin).", uz: "Tarjima keyin avtomatik tayyorlanadi." }
+        ] },
+      pashto:  { file: "Habarlar_Ashgabat_23-11.mp3", country: "Turkmaniston", code: "TM", lang: "tk", langName: "turkman", meta: "MP3 · 12:05 · radio efiri · bugun, 10:55 · turkmancha → oʻzbek", audio: { dur: 725, noise: "radio shovqini" }, info: [["Shovqin tozalash", "tayyor · 10:58", "#334155"], ["Transkripsiya", "model yoʻq · qoʻlda, navbatda 1-oʻrin", "#334155"], ["Tarjima", "matn kiritilgach avtomatik", "#475467"]], chips: [], pipe: [["Qabul", "ok", "10:55"], ["Shovqin tozalash", "ok", "10:58"], ["Transkripsiya", "manual", "model yoʻq · qoʻlda"], ["Tarjima", "wait", "matndan keyin"], ["Bilim bazasi", "wait", "navbatda"]], use: [], src: [ { k: "Title", de: "Aşgabat radiosy — habarlar", uz: "Ashxobod radiosi — yangiliklar, 23-noyabr" }, { k: "Wait", de: "Turkman tili uchun avtomatik transkripsiya modeli hali ulanmagan — qoʻlda navbatda (1-oʻrin).", uz: "Matn kiritilgach, tarjima avtomatik davom etadi." } ] }
+    };
+    this.ENT = {
+      hay:  { name: "Hayraton", type: "Joy", std: "Hayraton (port, Afgʻoniston)", vars: [["AF", "حیرتان"], ["TJ", "Ҳайратон"], ["KZ", "Хайратон"], ["EN", "Hairatan"]], here: { kabul: "bu yozuvda 1 marta" }, total: "46 marta · 19 hujjat · 3 davlat papkasi", mine: 2,
+        mentions: [["bugun 12:02", "Kabul_radio_22-11.mp3", "AF", "00:51"], ["bugun 11:05", "Gozaresh_Hairatan.docx", "AF", "1-bet"]] },
+      mzr:  { name: "Mozori Sharif", type: "Joy", std: "Mozori Sharif", vars: [["AF", "مزار شریف"], ["TJ", "Мазори Шариф"], ["EN", "Mazar-i-Sharif"]], here: { kabul: "bu yozuvda 1 marta" }, total: "31 marta · 14 hujjat · 2 davlat papkasi", mine: 1,
+        mentions: [["bugun 12:02", "Kabul_radio_22-11.mp3", "AF", "00:04"], ["bugun 09:12", "Akhbar_jaeza_ur.txt", "AF", "1-qator"]] },
+      mk:  { name: "Vazirlar Mahkamasi (Qirgʻiziston)", type: "Tashkilot", std: "Qirgʻiziston Respublikasi Vazirlar Mahkamasi", vars: [["KG", "Министрлер Кабинети"], ["KZ", "Министрлер Кабинеті"], ["TJ", "Девони вазирон"]], here: { lage: "bu hujjatda 3 marta" }, total: "28 marta · 11 hujjat · 1 davlat papkasi", mine: 0,
+        mentions: [["bugun 11:31", "Qaror_chegara_23-11.pdf", "KG", "1-bet"]] },
+      dost:  { name: "Doʻstlik oʻtish punkti", type: "Joy", std: "«Doʻstlik» chegara oʻtish punkti", vars: [["KG", "Достук"], ["KZ", "Достық"], ["EN", "Dostuk"]], here: { lage: "bu hujjatda 1 marta" }, total: "12 marta · 6 hujjat · 1 davlat papkasi", mine: 1,
+        mentions: [["bugun 11:31", "Qaror_chegara_23-11.pdf", "KG", "1-bet"]] },
+      toq:  { name: "Toʻxtagʻul suv ombori", type: "Joy", std: "Toʻxtagʻul suv ombori", vars: [["KG", "Токтогул суу сактагычы"], ["TJ", "Обанбори Токтогул"], ["KZ", "Тоқтағұл су қоймасы"]], here: { intv: "bu yozuvda 1 marta" }, total: "19 marta · 8 hujjat · 2 davlat papkasi", mine: 1,
+        mentions: [["kecha 17:20", "Birinchi_radio_suu.mp3", "KG", "00:05"]] }
+    };
+    this.FEED = [
+      { day: "Bugun" },
+      { ext: "MP3", code: "TJ", time: "12:10", name: "Radio_Dushanbe_24-11.mp3", status: "Shovqin tozalanmoqda · 58% · ~3 daq", unread: true, run: true, doc: "radio" },
+      { ext: "MP3", code: "AF", time: "12:02", name: "Kabul_radio_22-11.mp3", status: "Tozalandi · transkripsiya qilindi", doc: "kabul" },
+      { ext: "PDF", code: "AF", time: "11:58", name: "Tahlil_ab_Amu_fa.pdf", status: "Tekshirildi", imp: true },
+      { ext: "PDF", code: "KG", time: "11:31", name: "Qaror_chegara_23-11.pdf", status: "Tekshirildi", doc: "lage" },
+      { ext: "DOCX", code: "AF", time: "11:05", name: "Gozaresh_Hairatan.docx", status: "Tarjima tahrirlandi" },
+      { ext: "MP3", code: "TM", time: "10:55", name: "Habarlar_Ashgabat_23-11.mp3", status: "Turkmancha · avtomatik transkripsiya yoʻq", unread: true, doc: "pashto", manual: true },
+      { ext: "MP3", code: "KZ", time: "10:47", name: "Radio_Almaty_24-11.mp3", status: "Tozalandi · transkripsiya qilindi", unread: true, imp: true, low: 1 },
+      { ext: "XLSX", code: "TM", time: "10:20", name: "Eksport_2026_Q3.xlsx", status: "Tarjima qilindi", unread: true },
+      { ext: "JPG", code: "TJ", time: "09:44", name: "Elon_Dushanbe_skan.jpg", status: "Rasmdan matn olindi · tekshirildi" },
+      { ext: "TXT", code: "AF", time: "09:12", name: "Akhbar_jaeza_ur.txt", status: "Tarjima qilindi", unread: true },
+      { ext: "DOCX", code: "KZ", time: "08:36", name: "Sholu_BAQ_KZ.docx", status: "Tarjima qilindi", unread: true },
+      { day: "Kecha" },
+      { ext: "MP3", code: "KG", time: "17:20", name: "Birinchi_radio_suu.mp3", status: "Tozalandi · transkripsiya qilindi", doc: "intv" },
+      { ext: "PDF", code: "TM", time: "15:05", name: "Habar_Ashgabat.pdf", status: "Tarjima qilindi" },
+      { ext: "DOCX", code: "TJ", time: "11:40", name: "Barnoma_energetika.docx", status: "Tarjima qilindi" },
+      { ext: "JPG", code: "KZ", time: "09:20", name: "Skan_kelishuv_KZ.jpg", status: "Rasmdan matn olinmoqda · ~1 daq", unread: true, run: true, low: 2 }
+    ];
+    this.state = { hover: -1, side: "L", mode: "side", listOpen: true, info: false, menu: false, sync: true, zoom: 100, page: 1, view: "feed", country: "ALL", flt: "all", sel: 2, read: {},
+      imps:  { lage: true }, revs:  { lage: true }, notes:  { lage: "Chegara savdosi tezlashadi — tranzit va yuk tashish rejasiga taʼsir qiladi" },
+      edit: false, seg: null, draft: "", fixes: { lage:  { 4: "1. Chegara oʻtish punktlarining ish vaqti 2026-yil 1-dekabrdan boshlab sutkasiga 24 soatgacha uzaytirilsin." } },
+      vers:  { lage: 2 }, dirty: false, saved: "", tm: false,
+      tfix: {}, retr:  {},
+      stale:  {}, segSide: null, draftWho: "", trNote: "", ds: false, touched: {}, chgNote: "", result: null, events: {},
+      comments:  {
+        kabul: [{ id: "c1", t: 51, who: "[Tahlilchi]", text: "Hayraton boʻyicha raqamni bojxona maʼlumoti bilan solishtirish kerak." }, { id: "c2", t: 182, who: "[Tahlilchi 2]", text: "Moliyalashtirish manbasi aytilmagan — keyingi efirlarni kuzatamiz." }],
+        intv: [{ id: "c3", t: 40, who: "[Tahlilchi]", text: "Suv hajmi boʻyicha aniq raqam aytilmagan." }]
+      },
+      cmOpen: null, cmAdd: false, cmDraft: "",
+      audio: "clean", cur: 0, playing: false, speed: "1", follow: true, ent: null, entLock: { mzr: true, hay: true }, sort: "prio", autoPause: true, apWas: false };
+    const want = this.lsGet("lingvo.open"); const wi = want ? this.FEED.findIndex((f) => f.name === want) : -1;
+    if (wi >= 0) { const wd = this.DOCS[this.FEED[wi].doc || "lage"]; this.state.sel = wi; this.state.audio = wd.audio && wd.audio.pending ? "orig" : "clean"; }
+    // Tuzatish maydoni ochilganda kursor darhol matn oxiriga qoʻyiladi.
+    this.taRef = (el) => { if (el && el !== this.ta) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } this.ta = el; };
+    this.refL = (el) => { this.paneL = el; };
+    this.refR = (el) => { this.paneR = el; };
+    this.skip = { L: false, R: false };
+    this.scrollL = () => this.onPane("L");
+    this.scrollR = () => this.onPane("R");
+  }
+  lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  componentDidMount() { this.iv = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.apT); }
+  lowCount(key, st) { const d = this.DOCS[key]; const T = st.tfix[key] || {}, F = st.fixes[key] || {}; return d.src.filter((b, i) => (b.k === "Seg" && b.asr && T[i] == null) || (b.low && F[i] == null)).length; }
+  docKey(st) { const f = this.FEED[st.sel]; return (f && f.doc) || "lage"; }
+  fmt(sec) { const m = Math.floor(sec / 60), x = Math.floor(sec % 60); return (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+  segIndex(d, cur) { let k = -1; d.src.forEach((b, i) => { if (b.k === "Seg" && b.t <= cur) k = i; }); return k; }
+  tick() {
+    const st = this.state; if (!st.playing) return;
+    const d = this.DOCS[this.docKey(st)]; if (!d.audio) { this.setState({ playing: false }); return; }
+    const n = Math.min(d.audio.dur, st.cur + Number(st.speed));
+    const before = this.segIndex(d, st.cur), after = this.segIndex(d, n);
+    this.setState({ cur: n, playing: n < d.audio.dur });
+    if (st.follow && after !== before && after >= 0) this.reveal(after);
+  }
+  reveal(i) {
+    const pane = this.state.mode === "orig" ? this.paneL: this.paneR;
+    if (!pane) return;
+    const el = pane.querySelector('[data-b="' + i + '"]');
+    if (el) pane.scrollTop = Math.max(0, el.offsetTop - 60);
+  }
+  align(from) {
+    const a = from === "L" ? this.paneL: this.paneR, b = from === "L" ? this.paneR : this.paneL;
+    if (!a || !b) return;
+    const ba = a.querySelectorAll("[data-b]"), bb = b.querySelectorAll("[data-b]");
+    if (!ba.length || ba.length !== bb.length) return;
+    let target;
+    if (a.scrollTop + a.clientHeight >= a.scrollHeight - 2) target = b.scrollHeight;
+    else {
+      let k = 0;
+      for (let i = 0; i < ba.length; i++) { if (ba[i].offsetTop <= a.scrollTop + 4) k = i; else break; }
+      const frac = ba[k].offsetHeight ? (a.scrollTop - ba[k].offsetTop) / ba[k].offsetHeight: 0;
+      target = bb[k].offsetTop + Math.max(0, frac) * bb[k].offsetHeight;
+    }
+    if (Math.abs(b.scrollTop - target) < 1) return;
+    this.skip[from === "L" ? "R" : "L"] = true;
+    b.scrollTop = target;
+  }
+  pageOf(pane) {
+    if (!pane) return 1;
+    const els = pane.querySelectorAll("[data-pg]");
+    let p = 1;
+    for (let i = 0; i < els.length; i++) { if (els[i].offsetTop <= pane.scrollTop + pane.clientHeight / 3) p = Number(els[i].getAttribute("data-pg")); }
+    return p;
+  }
+  onPane(side) {
+    if (this.skip[side]) { this.skip[side] = false; return; }
+    if (this.state.sync) this.align(side);
+    const p = this.pageOf(side === "L" ? this.paneL: this.paneR);
+    if (p !== this.state.page) this.setState({ page: p });
+  }
+  goPage(d) {
+    const pane = this.state.mode === "tr" ? this.paneR: this.paneL;
+    if (!pane) return;
+    const n = Math.max(1, Math.min(3, this.state.page + d));
+    const el = pane.querySelector('[data-pg="' + n + '"]');
+    pane.scrollTop = el && n > 1 ? el.offsetTop - 8 : 0;
+  }
+  // Segment matnlari: tahlilchi tuzatishlari (transkripsiya, tarjima) va qayta tarjima hisobga olinadi.
+  textsOf(key, i, maps) {
+    const b = this.DOCS[key].src[i];
+    const F = maps.fixes || {}, T = maps.tfix || {}, R = maps.retr || {};
+    const mtItems = b.k === "L" ? b.items.map((x) => x.uz) : [];
+    const itemsNow = b.k === "L" ? (F[i] != null ? F[i] : mtItems) : [];
+    const uzNow = b.k === "L" ? "" : (F[i] != null ? F[i] : (R[i] != null ? R[i] : (b.uz || "")));
+    return { deNow: T[i] ? T[i].text : (b.de || ""), whoNow: T[i] ? T[i].who : (b.who || ""), mtItems: mtItems, itemsNow: itemsNow, uzNow: uzNow, trText: b.k === "L" ? itemsNow.join("\n") : uzNow };
+  }
+  // Ochiq tahrir maydonini saqlash. Chap — transkripsiya: matn oʻzgarsa tarjima qayta tekshirishga belgilanadi
+  // (Nutqning muqobil varianti tanlangan va tarjima qoʻlda tuzatilmagan boʻlsa — qayta tarjima qoʻyiladi). Oʻng — tarjima.
+  commit(st) {
+    const key = this.docKey(st); const src = this.DOCS[key].src; const i = st.seg;
+    const out = { key: key, fixes: st.fixes[key] || {}, tfix: st.tfix[key] || {}, retr: st.retr[key] || {}, stale: st.stale[key] || {}, touched: st.touched[key] || {}, changed: false };
+    if (i == null) return out;
+    const b = src[i];
+    if (st.segSide === "L") {
+      const T = { ...out.tfix }, R = { ...out.retr }, S = { ...out.stale };
+      const prev = T[i] ? T[i].text: b.de;
+      const t = st.draft.replace(/\s+/g, " ").trim() || b.de;
+      const who = st.draftWho || b.who;
+      if (t === b.de && who === b.who) delete T[i]; else T[i] = { text: t, who: who };
+      if (t !== prev) {
+        if (t === b.de) { delete R[i]; delete S[i]; }
+        else if (out.fixes[i] == null && b.altDe && t === b.altDe) { R[i] = b.altUz; delete S[i]; }
+        else { delete R[i]; S[i] = true; }
+      }
+      out.changed = JSON.stringify(T[i]) !== JSON.stringify(out.tfix[i]);
+      out.tfix = T; out.retr = R; out.stale = S;
+      if (out.changed) out.touched = { ...out.touched, [i]: true };
+    } else {
+      const F = { ...out.fixes }, S = { ...out.stale };
+      if (b.k === "L") {
+        const items = st.draft.split("\n").map((x) => x.trim()).filter((x) => x);
+        const mt = b.items.map((x) => x.uz);
+        if (!items.length || items.join("\n") === mt.join("\n")) delete F[i]; else F[i] = items;
+      } else {
+        const base = out.retr[i] != null ? out.retr[i] : b.uz;
+        const t = st.draft.replace(/\s+/g, " ").trim();
+        if (!t || t === base) delete F[i]; else F[i] = t;
+      }
+      const wasStale = !!S[i]; delete S[i];
+      out.changed = JSON.stringify(F[i]) !== JSON.stringify(out.fixes[i]) || wasStale;
+      out.fixes = F; out.stale = S;
+      if (out.changed) out.touched = { ...out.touched, [i]: true };
+    }
+    return out;
+  }
+  merge(st, o) { return { fixes:  { ...st.fixes, [o.key]: o.fixes }, tfix:  { ...st.tfix, [o.key]: o.tfix }, retr:  { ...st.retr, [o.key]: o.retr }, stale:  { ...st.stale, [o.key]: o.stale }, touched:  { ...st.touched, [o.key]: o.touched } }; }
+  // Kim bu joylardan foydalangan: hisobot, bilim chati javobi, AI xulosa.
+  affected(key, idx) {
+    const d = this.DOCS[key]; const set = Object.keys(idx).map(Number);
+    return (d.use || []).filter((u) => u.segs === "all" || u.segs.some((i) => set.indexOf(i) >= 0)).map((u) => {
+      const hit = u.segs === "all" ? [] : u.segs.filter((i) => set.indexOf(i) >= 0);
+      const times = hit.map((i) => d.src[i]).filter((b) => b.k === "Seg").map((b) => this.fmt(b.t));
+      return { ...u, at: times.join(", ") };
+    });
+  }
+  // Yakunlash: yangi versiya, oʻzgargan boʻlaklar qayta indekslanadi, foydalanganlarga xabar boradi.
+  finishPatch(st) {
+    const o = this.commit(st);
+    const base = { ...this.merge(st, o), edit: false, seg: null, segSide: null, trNote: "" };
+    if (!(st.dirty || o.changed)) return base;
+    const v = (st.vers[o.key] || 1) + 1; const nT = Object.keys(o.tfix).length, nF = Object.keys(o.fixes).length;
+    const nTouch = Object.keys(o.touched).length;
+    const aff = this.affected(o.key, o.touched); const ppl = aff.filter((u) => u.kind !== "summary");
+    const L = [["v" + v + " saqlandi · oldingisi tarixda", "", ""],
+      ["Bilim bazasi: " + nTouch + " boʻlak qayta indekslandi", "", ""]];
+    if (st.imps[o.key]) L.push(["Material oynasidagi tarjima yangilandi.", "Material.dc.html", "Material oynasi →"]);
+    aff.forEach((u) => {
+      if (u.kind === "report") L.push(["Xabar: hisobot muallifiga" + (u.at ? " (" + u.at + ")" : ""), "Reports.dc.html", "Hisobot →"]);
+      if (u.kind === "chat") L.push(["Xabar: suhbat egasiga" + (u.at ? " (" + u.at + ")" : ""), "RagChat.dc.html", "Egasi koʻrinishi →"]);
+      if (u.kind === "summary") L.push(["Bosh sahifadagi AI xulosasi yangilandi", "Main.dc.html", "Bosh sahifa →"]);
+    });
+    if (!ppl.length) L.push(["Hech kimga xabar kerak emas", "", ""]);
+    if (st.tm && nF) L.push(["Tarjima xotirasiga qoʻshildi.", "", ""]);
+    if (st.ds && nT) L.push(["Nutq datasetiga qoʻshildi (nutqni matnga aylantirish toʻplami).", "", ""]);
+    if (st.chgNote.trim()) L.push(["Xabarlarga qoʻshilgan izoh: «" + st.chgNote.trim() + "»", "", ""]);
+    const ev = (st.events[o.key] || []).concat([["Tahlilchi tuzatishi · v" + v, "edit", "hozir"], ["Qayta indekslandi" + (ppl.length ? " · " + ppl.length + " xabar" : ""), "ok", "hozir"]]);
+    return { ...base, touched:  { ...st.touched, [o.key]: {} }, vers:  { ...st.vers, [o.key]: v }, dirty: false, chgNote: "", saved: "v" + v + " saqlandi",
+      events: { ...st.events, [o.key]: ev }, result:  { key: o.key, ver: v, lines: L } };
+  }
+  openEditor(i, side) {
+    const st = this.state; const key = this.docKey(st);
+    let patch = {}; let maps = { fixes: st.fixes[key], tfix: st.tfix[key], retr: st.retr[key] };
+    if (st.seg != null && !(st.seg === i && st.segSide === side)) { const o = this.commit(st); patch = { ...this.merge(st, o), dirty: st.dirty || o.changed }; maps = { fixes: o.fixes, tfix: o.tfix, retr: o.retr }; }
+    const x = this.textsOf(key, i, maps);
+    this.setState({ ...patch, seg: i, segSide: side, draft: side === "L" ? x.deNow : x.trText, draftWho: x.whoNow, trNote: "", hover: i, side: side });
+  }
+  switchDoc(i) {
+    const st = this.state;
+    const patch = st.edit ? this.finishPatch(st) : {};
+    const f = this.FEED[i]; const d = this.DOCS[(f && f.doc) || "lage"];
+    this.setState({ ...patch, sel: i, read: { ...st.read, [i]: true }, playing: false, cur: 0, cmAdd: false, cmOpen: null, page: 1, hover: -1,
+      saved: patch.saved ? "Oldingi hujjat: " + patch.saved : "", audio: d.audio && d.audio.pending ? "orig" : "clean" });
+    if (this.paneL) this.paneL.scrollTop = 0;
+    if (this.paneR) this.paneR.scrollTop = 0;
+  }
+  renderVals() {
+    const s = this.state;
+    const key = this.docKey(s); const D = this.DOCS[key]; const src = D.src;
+    const A = D.audio || null; const isAudio = !!A; const pending = !!(A && A.pending);
+    const F = s.fixes[key] || {};
+    const hl = "background: #F1F5F9; box-shadow: inset 3px 0 0 #B45309;";
+    const CUR = "background: #F1F5F9; box-shadow: inset 3px 0 0 #1E3A5F;";
+    const ST = { Title: "display: block; font-size: 1.5em; line-height: 1.25; font-weight: 600; color: #0F172A;", Meta: "display: block; font-family: Inter, sans-serif; font-size: 0.8em; color: #64748B; letter-spacing: 0.02em;", H: "display: block; font-size: 1.07em; font-weight: 600; color: #0F172A;", P: "display: block; line-height: 1.6; color: #0F172A;" };
+    const SEG = "position: relative; display: block; width: 100%; margin: 0; padding: 2px 26px 2px 4px; border: 0; border-radius: 6px; background: transparent; font: inherit; text-align: left; color: inherit;";
+    const EDITABLE = { Title: 1, Meta: 1, H: 1, P: 1, L: 1, Seg: 1 };
+    const C3 = { "Spiker 1": "#111827", "Spiker 2": "#334155", "Spiker 3": "#1E3A5F" };
+    const act = isAudio ? this.segIndex(D, s.cur) : -1;
+    const T0 = s.tfix[key] || {}, R0 = s.retr[key] || {}, S0 = s.stale[key] || {};
+    const FIX = "background: transparent; box-shadow: inset 2px 0 0 #15803D;", EDT = "background: #FFFFFF; box-shadow: inset 3px 0 0 #1E3A5F;";
+    const blocks = src.map((b, i) => {
+      const onL = s.hover === i && (s.sync || s.side === "L");
+      const onR = s.hover === i && (s.sync || s.side === "R");
+      const base = "padding: 6px 8px; margin: 0 -8px; border-radius: 6px; transition: background .15s; " + (b.k === "H" ? "margin-top: 12px; " : "") + (b.k === "Meta" ? "margin-bottom: 14px; " : "") + (b.k === "Page" ? "margin: 18px -8px 6px; " : "");
+      const noHl = b.k === "Page" || b.k === "Title" || b.k === "Meta" || b.k === "Wait";
+      const isAct = i === act; const isSeg = b.k === "Seg";
+      const x = this.textsOf(key, i, { fixes: F, tfix: T0, retr: R0 });
+      const fixed = F[i] != null; const fixedT = T0[i] != null;
+      const editable = !!EDITABLE[b.k];
+      const editing = s.edit && s.seg === i && s.segSide === "R";
+      const editingT = s.edit && s.seg === i && s.segSide === "L";
+      const was = !fixed ? "" : (b.k === "L" ? x.mtItems.join(" · ") : (R0[i] != null ? R0[i] : b.uz));
+      const time = isSeg ? this.fmt(b.t) : "";
+      return { ...b, i: i, isTitle: b.k === "Title", isMeta: b.k === "Meta", isH: b.k === "H", isP: b.k === "P", isT: b.k === "T", isL: b.k === "L", isPage: b.k === "Page", isSeg: isSeg, isWait: b.k === "Wait", notL: b.k !== "L",
+        enterL: () => { if (s.hover !== i || s.side !== "L") this.setState({ hover: i, side: "L" }); },
+        enterR: () => { if (s.hover !== i || s.side !== "R") this.setState({ hover: i, side: "R" }); },
+        wrapL: base + (editingT ? EDT : onL && !noHl ? hl : isAct ? CUR : fixedT ? FIX : "background: transparent;"),
+        wrapR: base + (editing ? EDT : onR && !noHl ? hl : isAct ? CUR : fixed ? FIX : "background: transparent;"),
+        fixed: fixed, fixedT: fixedT, was: was, wasT: fixedT ? "Dastlabki: " + b.de + (T0[i].who !== b.who ? " (" + b.who + ")" : "") : "",
+        uzNow: x.uzNow, itemsNow: x.itemsNow, deNow: x.deNow, whoNow: x.whoNow,
+        fixTitle: fixed && !s.edit ? "Tahlilchi tuzatgan. Avvalgi mashina tarjimasi: " + was : "",
+        editing: editing, editingT: editingT, segBtn: s.edit && editable && !editing, plain: !s.edit || !editable,
+        segBtnT: s.edit && isSeg && !editingT, plainSegL: isSeg && !s.edit,
+        low: s.edit && !!b.low && !fixed, lowT: s.edit && !!b.asr && !fixedT, asrLowNow: !!b.asr && !fixedT,
+        isStale: !!S0[i], isRetr: R0[i] != null && !fixed,
+        segStyle: SEG, segText: ST[b.k] || ST.P,
+        deText: b.k === "L" ? b.items.map((y) => y.de).join(" · ") : x.deNow,
+        editLabel: b.k === "L" ? "TARJIMA — HAR BIR BAND ALOHIDA QATORDA" : "TARJIMA — TUZATING",
+        taRows: Math.min(9, Math.max(2, b.k === "L" ? x.itemsNow.length + 1 : Math.ceil(x.trText.length / 58) + 1)),
+        taRowsT: Math.min(8, Math.max(2, Math.ceil(x.deNow.length / 58) + 1)),
+        edit: () => this.openEditor(i, "R"), editT: () => this.openEditor(i, "L"),
+        revert: () => { const st = this.state; const f = { ...(st.fixes[key] || {}) }; delete f[i]; this.setState({ fixes:  { ...st.fixes, [key]: f }, touched:  { ...st.touched, [key]: { ...(st.touched[key] || {}), [i]: true } }, seg: null, segSide: null, dirty: true }); },
+        revertT: () => { const st = this.state; const T = { ...(st.tfix[key] || {}) }, R = { ...(st.retr[key] || {}) }, S = { ...(st.stale[key] || {}) }; delete T[i]; delete R[i]; delete S[i];
+          this.setState({ tfix:  { ...st.tfix, [key]: T }, retr:  { ...st.retr, [key]: R }, stale:  { ...st.stale, [key]: S }, touched:  { ...st.touched, [key]: { ...(st.touched[key] || {}), [i]: true } }, seg: null, segSide: null, dirty: true }); },
+        hasAlt: !!b.altDe, altDe: b.altDe || "", useAlt: () => this.setState({ draft: b.altDe }),
+        retrans: () => { const t = (this.state.tfix[key] || {})[i]; if (b.altDe && t && t.text === b.altDe) this.setState({ draft: b.altUz, trNote: "" }); else this.setState({ trNote: "Qayta tarjima tayyor emas" }); },
+        reviewTr: () => { if (!this.state.edit) this.setState({ edit: true, saved: "", menu: false }); this.openEditor(i, "R"); },
+        time: time, ink: C3[x.whoNow] || "#475467", seekAria: time + " dan tinglash",
+        seek: () => this.setState({ cur: b.t || 0, playing: true }),
+        hear: () => this.setState({ cur: b.t || 0, playing: true }), clip: () => this.setState({ trNote: "Yigʻilgan parchalarga qoʻshildi" + (time ? " (" + time + ")" : "") }),
+        hearClean: () => this.setState({ audio: "clean", cur: b.t || 0, playing: true }),
+        asrLow: !!b.asr, asr: b.asr || 0, why: b.why || "",
+        hearOrig: () => this.setState({ audio: "orig", cur: b.t || 0, playing: true, hover: i }) };
+    });
+    const saveSeg = () => { const st = this.state; const o = this.commit(st); this.setState({ ...this.merge(st, o), seg: null, segSide: null, trNote: "", dirty: st.dirty || o.changed }); };
+    const cancelSeg = () => this.setState({ seg: null, segSide: null, trNote: "" });
+    const toggleEdit = () => {
+      const st = this.state;
+      if (!st.edit) { this.setState({ edit: true, seg: null, segSide: null, saved: "", menu: false, mode: st.mode === "orig" ? "side" : st.mode }); return; }
+      this.setState(this.finishPatch(st));
+    };
+    const fixCount = Object.keys(F).length; const tCount = Object.keys(T0).length; const staleCount = Object.keys(S0).length;
+    const lowLeft = src.filter((b, i) => b.low && F[i] == null).length;
+    const speakers = []; src.forEach((b) => { if (b.k === "Seg" && speakers.indexOf(b.who) < 0) speakers.push(b.who); });
+    const pipeRows = (D.pipe || []).concat(s.events[key] || []);
+    const ext = (D.file || "").split(".").pop().toLowerCase();
+    const procKind = ["mp3", "wav", "ogg", "m4a"].includes(ext) ? "audio" : ["mp4", "mkv", "mov", "webm"].includes(ext) ? "video" : ["jpg", "jpeg", "png"].includes(ext) ? "image" : ext === "xlsx" ? "xlsx" : "document";
+    const pipeBoard = {};
+    const rank = { wait: 0, done: 1, run: 2, fail: 3 };
+    pipeRows.forEach((p) => {
+      const label = String(p[0] || "").toLowerCase();
+      let id = "";
+      if (label.includes("shovqin") || label.includes("tozal")) id = "denoise";
+      else if (label.includes("qisqart") || label.includes("pauza") || label.includes("vad")) id = "pause";
+      else if (label.includes("transkrip")) id = "stt";
+      else if (label.includes("tarjima") || label.includes("xulosa")) id = "tr";
+      else if (label.includes("bilim") || label.includes("indeks")) id = "db";
+      else if (label.includes("matn") || label.includes("ajrat")) id = procKind === "image" ? "ocr" : "parse";
+      else if (label.includes("jadval")) id = "sheet";
+      if (!id) return;
+      const status = p[1] === "ok" || p[1] === "edit" ? "done" : p[1] === "run" ? "run" : p[1] === "manual" ? "fail" : "wait";
+      const prev = pipeBoard[id];
+      if (prev && rank[prev.status] > rank[status]) return;
+      const note = String(p[2] || "").replace(/model yoʻq · qoʻlda/gi, "qoʻlda kiritiladi");
+      pipeBoard[id] = { status: status, note: note };
+    });
+    if (pipeBoard.denoise && !pipeBoard.pause) pipeBoard.pause = pipeBoard.denoise;
+    const TT = s.touched[key] || {}; const nTT = Object.keys(TT).length;
+    const affNow = nTT ? this.affected(key, TT) : []; const nRepNow = affNow.filter((u) => u.kind === "report").length, nChatNow = affNow.filter((u) => u.kind === "chat").length; const pplNow = [nRepNow ? nRepNow + " hisobot muallifi" : "", nChatNow ? nChatNow + " suhbat egasi" : ""].filter(Boolean);
+    const R = s.result && s.result.key === key ? s.result: null;
+    // Pleyer: toza ovoz (sukut boʻyicha) va asl yozuv bir xil vaqt shkalasida almashtiriladi.
+    const dur = A ? A.dur : 0;
+    const pct = (t) => (dur ? t / dur * 100 : 0).toFixed(2) + "%";
+    const orig = s.audio === "orig";
+    const wave = [];
+    if (A) for (let k = 0; k < 96; k++) {
+      const env = 0.3 + 0.7 * Math.abs(Math.sin(k * 0.83 + 0.4) * 0.65 + Math.sin(k * 0.21 + 1.3) * 0.35);
+      const clean = Math.max(0.05, env * (k % 17 === 0 || k % 23 === 0 ? 0.25 : 1));
+      const v = orig ? Math.max(clean, 0.34 + 0.14 * Math.abs(Math.sin(k * 2.7 + 0.5))) : clean;
+      const played = (k + 0.5) / 96 * dur <= s.cur;
+      wave.push({ h: Math.round(10 + v * 90) + "%", c: played ? (orig ? "#F59E0B" : "#38BDF8") : "#334155" });
+    }
+    const lows = src.map((b, i) => ({ b: b, i: i })).filter((x) => x.b.k === "Seg" && x.b.asr && T0[x.i] == null);
+    const lowMarks = lows.map((x) => ({ aria: "Noaniq joy " + this.fmt(x.b.t) + " · " + x.b.who,
+      go: () => { this.setState({ cur: x.b.t, hover: x.i }); this.reveal(x.i); },
+      style: "position: absolute; top: 0; left: " + pct(x.b.t) + "; transform: translateX(-50%); width: 14px; height: 14px; padding: 0; border-radius: 7px; border: 2px solid #FFFFFF; background: #B45309; box-shadow: 0 0 0 1px #B45309; cursor: pointer;" }));
+    const lowList = lows.map((x) => ({ label: this.fmt(x.b.t) + " · " + x.b.who,
+      listen: () => { this.setState({ audio: "orig", cur: x.b.t, playing: true, hover: x.i }); this.reveal(x.i); } }));
+    const audioOpts = [["clean", pending ? "Toza ovoz · " + A.pending + "%" : "Toza ovoz", pending ? "Shovqin hali tozalanmoqda" : "Shovqin tozalangan yozuv"], ["orig", "Asl", "Tozalanmagan asl yozuv — fon tovushlari bilan"], ["hybrid", "Gibrid", "Toza nutq va olib tashlangan shovqin"]].map((o) => {
+      const dis = o[0] === "clean" && pending; const on = s.audio === o[0];
+      return { label: o[1], title: o[2], on: on ? "true" : "false", disabled: dis, pick: () => { if (!dis) this.setState({ audio: o[0] }); },
+        style: "height: 28px; padding: 0 12px; border-radius: 6px; border: 0; font: inherit; font-size: 12px; " + (dis ? "background: transparent; color: #94A3B8; cursor: not-allowed;" : on ? "background: #FFFFFF; color: #0F172A; font-weight: 600;" : "background: transparent; color: #475467;") };
+    });
+    const audioNote = !A ? "" : pending ? "Shovqin tozalanmoqda — hozircha faqat asl yozuv. Transkripsiya tozalashdan keyin avtomatik boshlanadi."
+      : orig ? "Asl yozuv: tozalanmagan, fon tovushlari saqlangan. Transkripsiya toza ovozdan olingan." : "Shovqin tozalangan · " + A.db + " · " + A.noise + " olib tashlandi";
+    const segs = src.filter((b) => b.k === "Seg");
+    const segPos = act >= 0 ? segs.indexOf(src[act]) + 1 : 0;
+    const ghost = "display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 600; ";
+    const imp = !!s.imps[key]; const reviewed = !!s.revs[key];
+    const modes = [{ id: "side", label: "Yonma-yon" }, { id: "orig", label: "Asl" }, { id: "tr", label: "Tarjima" }].map((m) => ({ ...m, on: s.mode === m.id ? "true" : "false", pick: () => this.setState({ mode: m.id }),
+      style: "height: 30px; padding: 0 12px; border-radius: 6px; border: 0; font: inherit; font-size: 13px; " + (s.mode === m.id ? "background: #FFFFFF; color: #0F172A; font-weight: 600;" : "background: transparent; color: #475467;") }));
+    const tints = { PDF: ["#F1F5F9", "#991B1B"], DOCX: ["#F1F5F9", "#111827"], JPG: ["#F1F5F9", "#1E3A5F"], MP3: ["#F1F5F9", "#334155"], MP4: ["#F1F5F9", "#334155"], PPTX: ["#F1F5F9", "#334155"], XLSX: ["#F1F5F9", "#334155"], TXT: ["#E2E8F0", "#475467"] };
+    const CN = { ALL: "Barcha davlatlar", KZ: "Qozogʻiston", KG: "Qirgʻiziston", TJ: "Tojikiston", TM: "Turkmaniston", AF: "Afgʻoniston" };
+    const C = s.view === "folder" ? (s.country === "ALL" ? "AF" : s.country) : (s.country === "ALL" ? null: s.country);
+    const isRead = (f, i) => !f.unread || !!s.read[i];
+    const out = [], order = []; let pendingDay = null;
+    this.FEED.forEach((f, i) => {
+      if (f.day) { pendingDay = f.day; return; }
+      const rd = isRead(f, i);
+      const fImp = f.doc ? !!s.imps[f.doc] : !!f.imp;
+      const pass = (!C || f.code === C) && (s.flt === "all" || (s.flt === "unread" && !rd) || (s.flt === "imp" && fImp) || (s.flt === "run" && f.run));
+      if (!pass) return;
+      if (pendingDay && s.view === "feed") out.push({ isDay: true, isDoc: false, day: pendingDay });
+      pendingDay = null;
+      const on = s.sel === i; order.push(i); const U = (f.doc && this.DOCS[f.doc] && this.DOCS[f.doc].use) || []; const usedRep = U.some((u) => u.kind === "report"), usedChat = U.some((u) => u.kind === "chat"); const lowN = f.doc ? this.lowCount(f.doc, s) : (f.low || 0); const why = []; if (fImp) why.push({ t: "Muhim", bg: "#F1F5F9", ink: "#334155" }); if (usedRep) why.push({ t: "Hisobotda ishlatilgan", bg: "#F1F5F9", ink: "#1E3A5F" }); if (usedChat) why.push({ t: "Chatda ishlatilgan", bg: "#F1F5F9", ink: "#1E3A5F" }); if (lowN) why.push({ t: lowN + " ta shubhali joy", bg: "#F1F5F9", ink: "#991B1B" }); if (f.manual) why.push({ t: "Qoʻlda transkripsiya", bg: "#F1F5F9", ink: "#334155" }); if (f.run) why.push({ t: "Qayta ishlanmoqda", bg: "#E2E8F0", ink: "#475467" }); const score = (fImp ? 100 : 0) + (usedRep ? 40 : 0) + (usedChat ? 25 : 0) + Math.min(lowN, 5) * 6 + (f.manual ? 30 : 0) + (!rd ? 8 : 0) - (f.run ? 60 : 0); out.push({ day: "", ...f, fi: i, score: score, why: why, hasWhy: s.sort === "prio" && why.length > 0, isDay: false, isDoc: true, unread: !rd, imp: fImp, cur: on ? "true" : "false", tint: tints[f.ext][0], ink: tints[f.ext][1],
+        pick: () => this.switchDoc(i),
+        style: "display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 6px; font: inherit; color: #0F172A; cursor: pointer; " + (on ? "background: #F1F5F9; box-shadow: inset 0 0 0 1px #E2E8F0;" : "") });
+    });
+    if (s.sort === "prio") { const docsOnly = out.filter((o) => o.isDoc).sort((a, b) => b.score - a.score || a.fi - b.fi); out.length = 0; order.length = 0; docsOnly.forEach((o) => { out.push(o); order.push(o.fi); }); }
+    const unreadCount = this.FEED.filter((f, i) => !f.day && !isRead(f, i)).length;
+    const views = [{ id: "feed", label: "Lenta" }, { id: "folder", label: "Papkalar" }].map((v) => ({ ...v, on: s.view === v.id ? "true" : "false", pick: () => this.setState({ view: v.id }),
+      style: "flex: 1; height: 28px; border-radius: 6px; border: 0; font: inherit; font-size: 12px; " + (s.view === v.id ? "background: #FFFFFF; color: #0F172A; font-weight: 600;" : "background: transparent; color: #475467;") }));
+    const flts = [{ id: "all", label: "Hammasi" }, { id: "unread", label: "Oʻqilmagan" }, { id: "imp", label: "Muhim" }, { id: "run", label: "Jarayonda" }].map((c) => ({ ...c, on: s.flt === c.id ? "true" : "false", pick: () => this.setState({ flt: c.id }),
+      style: "height: 26px; padding: 0 10px; border-radius: 8px; border: 0; font: inherit; font-size: 12px; " + (s.flt === c.id ? "background: #0F172A; color: #FFFFFF;" : "background: #E2E8F0; color: #475467;") }));
+    const ctry = Object.keys(CN).map((k) => ({ v: k, l: CN[k] }));
+    const close = () => this.setState({ menu: false });
+    const menuItems = ["Versiyalarni solishtirish", "Atamalarni belgilash", "Ajratilgan maʼlumotlarni Excelga"].map((l) => ({ label: l, run: close }));
+    const lowIdx = src.map((b, i) => (((b.k === "Seg" && b.asr && T0[i] == null) || (b.low && (s.fixes[key] || {})[i] == null)) ? i: -1)).filter((i) => i >= 0); const nxt = lowIdx.find((i) => i > (s.hover == null ? -1 : s.hover)); const lowTgt = nxt != null ? nxt: lowIdx[0];
+    const TY = { Tashkilot: ["#F1F5F9", "#1E3A5F"], Mintaqa: ["#F1F5F9", "#334155"], Joy: ["#F1F5F9", "#1E3A5F"], Fraksiya: ["#F1F5F9", "#334155"] };
+    const ents = (D.ents || []).map((id) => { const E = this.ENT[id]; const open = s.ent === id; return { id: id, name: E.name, type: E.type, here: E.here[key] || "", isOpen: open, open: open ? "true" : "false", pick: () => this.setState({ ent: open ? null : id }), style: "display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; font: inherit; font-size: 13px; text-align: left; cursor: pointer; color: #0F172A; " + (open ? "border: 1px solid #E2E8F0; background: #F1F5F9;" : "border: 1px solid #E2E8F0; background: #FFFFFF;"), tBg: TY[E.type][0], tInk: TY[E.type][1], vars: E.vars.map((v) => ({ code: v[0], t: v[1], lang: v[0].toLowerCase() })), std: E.std, lock: !!s.entLock[id], toggleLock: () => this.setState({ entLock:  { ...s.entLock, [id]: !s.entLock[id] } }), total: E.total, mentions: E.mentions.map((m) => ({ when: m[0], file: m[1], code: m[2], at: m[3] })), mine: E.mine ? E.mine + " marta" : "hali yoʻq" }; });
+    // Audio izohlari: vaqt belgisi bilan, shkalada koʻrinadi (videodagi kabi).
+    const CMS = (s.comments || {})[key] || [];
+    const cmSetList = (list) => this.setState({ comments:  { ...s.comments, [key]: list } });
+    const cmVals = {
+      cmMarks: isAudio ? CMS.map((c) => { const on = s.cmOpen === c.id; return { aria: "Izoh " + this.fmt(c.t) + ": " + c.text, exp: on ? "true" : "false",
+        go: () => { this.setState({ cmOpen: on ? null : c.id, cur: c.t }); const k = this.segIndex(D, c.t); if (k >= 0) this.reveal(k); },
+        style: "position: absolute; bottom: 0; left: " + pct(c.t) + "; transform: translateX(-50%); width: 20px; height: 20px; padding: 0; border-radius: 10px; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; " + (on ? "background: #1E3A5F; color: #FFFFFF; box-shadow: 0 0 0 1px #1E3A5F;" : "background: #F1F5F9; color: #334155; box-shadow: 0 0 0 1px #E2E8F0;") }; }) : [],
+      cmList: CMS.slice().sort((a, b) => a.t - b.t).map((c) => ({ time: this.fmt(c.t), who: c.who, text: c.text, delAria: this.fmt(c.t) + " dagi izohni oʻchirish",
+        go: () => { this.setState({ cmOpen: c.id, cur: c.t }); const k = this.segIndex(D, c.t); if (k >= 0) this.reveal(k); },
+        del: () => cmSetList(CMS.filter((x) => x.id !== c.id)),
+        style: "display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 6px; " + (s.cmOpen === c.id ? "background: #F1F5F9; box-shadow: inset 0 0 0 1px #E2E8F0;" : "background: #F1F5F9;") })),
+      cmCount: String(CMS.length), cmEmpty: CMS.length === 0 && !s.cmAdd,
+      cmAdd: !!s.cmAdd, cmAt: this.fmt(s.cmAt != null ? s.cmAt : s.cur), cmDraft: s.cmDraft || "",
+      cmStart: () => this.setState({ cmAdd: true, cmAt: s.cur, playing: false, cmDraft: "" }),
+      cmCancel: () => this.setState({ cmAdd: false, cmDraft: "" }),
+      cmSetDraft: (e) => this.setState({ cmDraft: e.target.value }),
+      cmSaveOff: !(s.cmDraft || "").trim(), cmSaveBg: (s.cmDraft || "").trim() ? "#1E3A5F" : "#94A3B8",
+      cmSave: () => { const t = (s.cmDraft || "").trim(); if (!t) return; const id = "c" + Date.now(); cmSetList(CMS.concat([{ id: id, t: s.cmAt != null ? s.cmAt : s.cur, who: "[Siz]", text: t }])); this.setState({ cmAdd: false, cmDraft: "", cmOpen: id }); },
+      cmKey: (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const t = (s.cmDraft || "").trim(); if (!t) return; const id = "c" + Date.now(); cmSetList(CMS.concat([{ id: id, t: s.cmAt != null ? s.cmAt : s.cur, who: "[Siz]", text: t }])); this.setState({ cmAdd: false, cmDraft: "", cmOpen: id }); } if (e.key === "Escape") { e.preventDefault(); this.setState({ cmAdd: false, cmDraft: "" }); } }
+    };
+    const waveMarkers = [];
+    if (isAudio) {
+      lows.forEach((x) => waveMarkers.push({ id: "low-" + x.i, time: x.b.t, kind: "low", label: "Noaniq joy " + this.fmt(x.b.t) + " · " + x.b.who, open: () => { this.setState({ cur: x.b.t, hover: x.i }); this.reveal(x.i); } }));
+      CMS.forEach((c) => waveMarkers.push({ id: c.id, time: c.t, kind: "comment", label: "Izoh " + this.fmt(c.t) + ": " + c.text, open: () => { this.setState({ cmOpen: s.cmOpen === c.id ? null : c.id, cur: c.t }); const k = this.segIndex(D, c.t); if (k >= 0) this.reveal(k); } }));
+    }
+    return { ...cmVals, ents, hasEnts: ents.length > 0, entCount: String(ents.length), openEnts: () => this.setState({ info: true, ent: s.ent || (D.ents || [])[0] || null }), entsAria: s.info && s.ent ? "true" : "false", hasLowNav: lowIdx.length > 0, lowLeft: lowIdx.length + " ta", nextLow: () => { if (lowTgt == null) return; const b = src[lowTgt]; this.setState({ hover: lowTgt, side: isAudio ? "L" : "R", cur: b.k === "Seg" ? b.t : s.cur }); this.reveal(lowTgt); },
+      blocks, modes, files: out, views, flts, ctry, country: s.country, unreadCount, menuItems,
+      crumb: D.country, docFile: D.file, docMeta: D.meta, docLang: D.lang, docDir: ["ps", "prs", "fa", "ur"].indexOf(D.lang) >= 0 ? "rtl" : "ltr",
+      origLabel: isAudio ? "TRANSKRIPSIYA · " + D.code : "ASL · " + D.code, origShort: "ASL · " + D.code,
+      origAria: (isAudio ? "Transkripsiya, " : "Asl hujjat, ") + D.langName + " tilida", paneH: isAudio ? "640px" : "760px",
+      isAudio, notAudio: !isAudio, pages: D.pages || 1,
+      segInfo: segs.length ? "Segment " + (segPos || "—") + " / " + segs.length + " · " + this.fmt(s.cur) : "Transkripsiya hali tayyor emas",
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? "Pauza" : "Ijro etish",
+      togglePlay: () => this.setState({ playing: !s.playing, cur: s.cur >= dur ? 0 : s.cur }),
+      skipBack: () => this.setState({ cur: Math.max(0, s.cur - 5) }), skipFwd: () => this.setState({ cur: Math.min(dur, s.cur + 5) }),
+      seekTrack: (e) => { const r = e.currentTarget.getBoundingClientRect(); const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); const t = Math.round(x * dur); this.setState({ cur: t }); const k = this.segIndex(D, t); if (k >= 0 && s.follow) this.reveal(k); },
+      seekSec: (sec) => { const t = Math.round(sec); this.setState({ cur: t }); const k = this.segIndex(D, t); if (k >= 0 && s.follow) this.reveal(k); },
+      waveMode: s.audio === "orig" ? "noise" : s.audio === "hybrid" ? "hybrid" : "clean",
+      waveMarkers, durNum: dur, waveSeed: key || "analyst",
+      wave, curText: this.fmt(s.cur), durText: this.fmt(dur),
+      headStyle: "position: absolute; top: 10px; bottom: -3px; left: " + pct(s.cur) + "; width: 2px; margin-left: -1px; border-radius: 1px; background: #FFFFFF; box-shadow: 0 0 8px #FFFFFF; pointer-events: none;",
+      lowMarks, lowList, hasLow: lowList.length > 0, audioOpts, audioNote,
+      audioNoteStyle: "line-height: 1.4; " + (pending || orig ? "color: #334155;" : "color: #475467;"),
+      speed: s.speed, setSpeed: (e) => this.setState({ speed: e.target.value }),
+      follow: s.follow, toggleFollow: () => this.setState({ follow: !s.follow }),
+      edit: s.edit, toggleEdit, editAria: s.edit ? "true" : "false",
+      editStyle: "display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 13px; " + (s.edit ? "border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A; font-weight: 600;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; font-weight: 500;"),
+      finishLabel: s.dirty || (s.seg != null) ? "Saqlash va yakunlash" : "Yakunlash",
+      fixCount, ver: s.vers[key] || 1,
+      editBtn: isAudio ? "Matnni tuzatish" : "Tarjimani tuzatish",
+      editHint: isAudio ? "Xato segmentni bosing" + (staleCount ? " · " + staleCount + " ta tarjimani tekshiring" : "") : "Xato bandni bosing" + (lowLeft ? " · " + lowLeft + " ta bandda ishonch past" : ""),
+      fixLabel: isAudio ? tCount + " ta transkripsiya · " + fixCount + " ta tarjima" : fixCount + " ta tuzatish",
+      ds: s.ds, toggleDs: () => this.setState({ ds: !s.ds }), speakers, tLabel: "TRANSKRIPSIYA — TUZATING · " + D.code,
+      draftWho: s.draftWho, setDraftWho: (e) => this.setState({ draftWho: e.target.value }),
+      trNote: s.trNote, hasTrNote: !!s.trNote, procKind, pipeBoard,
+      hasImpact: s.edit && nTT > 0, chgNote: s.chgNote, setChgNote: (e) => this.setState({ chgNote: e.target.value }),
+      impact: "v" + ((s.vers[key] || 1) + 1) + " · " + nTT + " boʻlak qayta indekslanadi" + (s.imps[key] ? " · bosh sahifa yangilanadi" : "") + (pplNow.length ? " · xabar: " + pplNow.join(", ") : ""),
+      hasResult: !!R, resultTitle: R ? "v" + R.ver + " saqlandi va tarqatildi" : "", closeResult: () => this.setState({ result: null }),
+      resultLines: R ? R.lines.map((l) => ({ text: l[0], href: l[1] || "#", link: l[2], hasLink: !!l[1], dot: l[0].indexOf("Xabar") === 0 ? "#B45309" : "#15803D" })) : [],
+      tm: s.tm, toggleTm: () => this.setState({ tm: !s.tm }),
+      draft: s.draft, setDraft: (e) => { const v = e.target.value; const st = this.state; const patch = { draft: v }; if (st.autoPause && (st.playing || st.apWas)) { patch.playing = false; patch.apWas = true; clearTimeout(this.apT); this.apT = setTimeout(() => { const t = this.state; if (t.apWas) this.setState({ apWas: false, playing: true, cur: Math.max(0, t.cur - 2) }); }, 1500); } this.setState(patch); }, autoPause: s.autoPause, toggleAutoPause: () => this.setState({ autoPause: !s.autoPause }), sort: s.sort, setSort: (e) => this.setState({ sort: e.target.value }), taRef: this.taRef,
+      draftKey: (e) => { if (e.altKey && isAudio && ["KeyK", "KeyJ", "KeyL", "ArrowUp", "ArrowDown"].indexOf(e.code) >= 0) { e.preventDefault(); const SP = ["0.75", "1", "1.25", "1.5"]; const k = SP.indexOf(s.speed); if (e.code === "KeyK") this.setState({ playing: !s.playing, apWas: false }); if (e.code === "KeyJ") this.setState({ cur: Math.max(0, s.cur - 5) }); if (e.code === "KeyL") this.setState({ cur: Math.min(dur, s.cur + 5) }); if (e.code === "ArrowUp") this.setState({ speed: SP[Math.min(SP.length - 1, k + 1)] }); if (e.code === "ArrowDown") this.setState({ speed: SP[Math.max(0, k - 1)] }); return; } if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); saveSeg(); } else if (e.key === "Escape") { e.preventDefault(); cancelSeg(); } },
+      saveSeg, cancelSeg, dirty: s.dirty, hasSaved: !!s.saved, saved: s.saved,
+      infoRows: D.info.concat([["Versiya", "v" + (s.vers[key] || 1) + " · " + (fixCount + tCount) + " tuzatish", "#0F172A"]]).map((r) => ({ k: r[0], v: r[1], ink: r[2] })),
+      infoChips: D.chips.map((c) => ({ t: c[0], bg: c[1], ink: c[2] })), hasChips: D.chips.length > 0,
+      refL: this.refL, refR: this.refR, scrollL: this.scrollL, scrollR: this.scrollR,
+      setCountry: (e) => this.setState({ country: e.target.value }),
+      groupLabel: s.view === "folder" ? C + " · 2026-11" : (C ? CN[C] : "Barcha davlatlar"), groupCount: order.length + " ta",
+      nextDoc: () => { const k = order.indexOf(s.sel); const n = order[(k + 1) % Math.max(order.length, 1)]; if (n !== undefined) this.switchDoc(n); },
+      listOpen: s.listOpen, toggleList: () => this.setState({ listOpen: !s.listOpen }),
+      showL: s.mode !== "tr", showR: s.mode !== "orig",
+      sync: s.sync,
+      toggleSync: () => { const on = !s.sync; this.setState({ sync: on }); if (on) this.align("L"); },
+      syncLabel: "display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 6px; font-size: 13px; cursor: pointer; " + (s.sync ? "background: #F1F5F9; color: #0F172A; font-weight: 600;" : "color: #475467;"),
+      syncNote: s.mode !== "side" ? "" : (s.sync ? "Sinxron aylantirish yoqilgan" : "Sahifalar alohida aylantiriladi"),
+      syncInk: s.sync ? "#1E3A5F" : "#64748B",
+      page: s.page, pagePrev: () => this.goPage(-1), pageNext: () => this.goPage(1),
+      fs: (14 * s.zoom / 100).toFixed(1) + "px", zoomLabel: s.zoom + "%",
+      zoomIn: () => this.setState({ zoom: Math.min(150, s.zoom + 10) }), zoomOut: () => this.setState({ zoom: Math.max(70, s.zoom - 10) }),
+      info: s.info, toggleInfo: () => this.setState({ info: !s.info }), infoAria: s.info ? "true" : "false",
+      infoStyle: ghost + "width: 40px; padding: 0; " + (s.info ? "border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A;" : "border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467;"),
+      menu: s.menu, toggleMenu: () => this.setState({ menu: !s.menu }), closeMenu: close, menuAria: s.menu ? "true" : "false",
+      menuKey: (e) => { if (e.key === "Escape" && s.menu) { e.stopPropagation(); close(); } },
+      menuBtn: "width: 36px; height: 34px; border-radius: 6px; font: inherit; font-size: 16px; font-weight: 700; " + (s.menu ? "border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;"),
+      imp: imp, toggleImp: () => this.setState({ imps:  { ...s.imps, [key]: !imp } }), impAria: imp ? "true" : "false",
+      impLabel: imp ? "Muhim" : "Muhim deb belgilash", starFill: imp ? "#B45309" : "none",
+      impStyle: ghost + (imp ? "border: 1px solid #B45309; background: #F1F5F9; color: #334155;" : "border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467;"),
+      impNote: s.notes[key] || "", setImpNote: (e) => this.setState({ notes:  { ...s.notes, [key]: e.target.value } }),
+      toggleRev: () => this.setState({ revs:  { ...s.revs, [key]: !reviewed } }), revAria: reviewed ? "true" : "false",
+      revBtn: reviewed ? "✓ Tekshirildi" : "Tekshirildi",
+      revStyle: "height: 34px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; " + (reviewed ? "border: 1px solid #15803D; background: #F1F5F9; color: #334155;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;"),
+      revText: reviewed ? "Tekshirilgan" : "Tekshiruv kutilmoqda",
+      revChip: "font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; " + (reviewed ? "background: #F1F5F9; color: #334155;" : "background: #F1F5F9; color: #334155;")
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1800,
+      "title": "01 · Bosh sahifa — kelgan materiallar, AI xulosasi, qilgan ishlarimiz",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Material.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1500,
+      "title": "02 · Material oynasi — audio, rasm, PDF/Word/TXT, Excel",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Analyst.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1300,
+      "title": "03 · Tahlilchi — asl va tarjima, “Muhim” belgisi",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Reports.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 3000,
+      "title": "03a · Hisobot tayyorlash (davr, davlat, mavzu)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Inbox.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1820,
+      "title": "04 · Tahliliy monitoring — mavzular va signallar",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AIStudio.dc.html",
+      "x": 0,
+      "y": 2350,
+      "w": 1440,
+      "h": 1650,
+      "title": "05 · AI studiya — audio/video",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Denoise.dc.html",
+      "x": 1520,
+      "y": 2350,
+      "w": 1440,
+      "h": 2600,
+      "title": "06 · Shovqin tozalash, avto-qisqartirish, VAD padlari",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "OCR.dc.html",
+      "x": 3040,
+      "y": 2350,
+      "w": 1440,
+      "h": 1400,
+      "title": "07 · Rasmdan matn — fayl tushganda avtomatik",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RagChat.dc.html",
+      "x": 4560,
+      "y": 2350,
+      "w": 1440,
+      "h": 960,
+      "title": "08 · Bilim chati — loyihalar, saqlangan chatlar, manbali javoblar",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 0,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "09 · Kirish (2 bosqichli)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Glossary.dc.html",
+      "x": 1520,
+      "y": 5400,
+      "w": 1440,
+      "h": 1400,
+      "title": "10 · Glossariy — qoʻshish, tahrirlash, import (8 til)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin.dc.html",
+      "x": 3040,
+      "y": 5400,
+      "w": 1440,
+      "h": 1150,
+      "title": "11 · Administrator — 3 rol",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 4560,
+      "y": 5400,
+      "w": 1440,
+      "h": 1300,
+      "title": "12 · Sozlamalar",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 7520,
+      "text": "1-versiya — ish joylari: bosh sahifa, material oynasi, tahlilchi, hisobotlar, monitoring",
+      "kind": "title1"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 2050,
+      "w": 240,
+      "maxW": 6000,
+      "text": "1-versiya — AI xizmatlar: AI studiya, shovqin tozalash, rasmdan matn, bilim chati",
+      "kind": "title1"
+    },
+    {
+      "id": "t3",
+      "x": 0,
+      "y": 5100,
+      "w": 240,
+      "maxW": 6000,
+      "text": "1-versiya — boshqaruv: kirish, glossariy, administrator, sozlamalar",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

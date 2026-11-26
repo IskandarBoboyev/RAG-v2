@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Maxsus AI — Hisobotlar</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin: 0;background: #EEF2F6}
+a{color: #1E3A5F}a: hover{color: #0F172A}
+.nav: hover{background: #E2E8F0;color: #0F172A}
+button{cursor: pointer}
+button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}
+.x-side{}details[data-x]>summary{list-style: none}details[data-x]>summary: :-webkit-details-marker{display: none}details[data-x][open]>summary: :before{content: "";position: fixed;inset: 0;z-index: 999;cursor: default}.sbx: hover,details[open]>summary.sbx{background: #E2E8F0;color: #0F172A}.nti: hover{background: #F1F5F9}.ng>summary{list-style: none}.ng>summary: :-webkit-details-marker{display: none}.ngs: hover{background: #E2E8F0}.ng[open]>summary .chev{transform: rotate(90deg)}.ngdot{display: none}.ng: not([open]) .ngdot{display: block}summary: focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}@media (min-width: 840px){.xs-panel{position: sticky;top: 0;height: 100vh;z-index: 40}.xs-nav{flex: 0 1 auto;min-height: 0;overflow-y: auto;margin: -4px;padding: 4px;scrollbar-width: thin}}
+.scrl{overflow-y: auto;scrollbar-width: thin;scrollbar-color: transparent transparent}
+.scrl: hover,.scrl:focus-within{scrollbar-color: #CBD5E1 transparent}
+.scrl: :-webkit-scrollbar{width: 8px;height: 8px}
+.scrl: :-webkit-scrollbar-track{background: transparent}
+.scrl: :-webkit-scrollbar-thumb{background: transparent;border-radius: 4px}
+.scrl: hover::-webkit-scrollbar-thumb{background: #CBD5E1}
+.rb,.rbl,.ol{background: transparent}
+.rb: hover,.rbl:hover,.ol:hover{background: #E2E8F0}
+.tc: hover{background: #E2E8F0 !important}
+.rt{background: transparent;border-radius: 6px 6px 0 0}
+.rt: hover{background: #F1F5F9}
+.sty[aria-pressed="false"]:hover{border-color: #94A3B8 !important;background: #F1F5F9 !important}
+.car[aria-expanded="true"],.rbl[aria-expanded="true"]{background: #E2E8F0;color: #0F172A}
+.doc{outline: none;font-family: 'Source Serif 4',Georgia,serif;color: #0F172A;font-size: 15px;line-height: 1.65;caret-color: #1E3A5F}
+.doc h1{font-size: 27px;line-height: 1.2;font-weight: 600;color: #0F172A;margin: 4px 0 6px}
+.doc h2{font-size: 18px;font-weight: 600;color: #0F172A;margin: 26px 0 8px}
+.doc h3{font-size: 15.5px;font-weight: 600;color: #0F172A;margin: 16px 0 4px}
+.doc p{margin: 0 0 10px}
+.doc ul,.doc ol{margin: 0 0 10px;padding-left: 24px}
+.doc li{margin: 2px 0}
+.doc blockquote{margin: 10px 0 14px;padding: 10px 14px;border-left: 3px solid #E2E8F0;background: #F1F5F9;border-radius: 0 8px 8px 0}
+.doc blockquote p{margin: 0 0 6px}
+.doc blockquote .orig{font-style: italic;color: #475467}
+.doc .grif{font-family: Inter,sans-serif;font-size: 11px;font-weight: 600;letter-spacing: .08em;color: #991B1B;margin: 0}
+.doc .meta{font-family: Inter,sans-serif;font-size: 13px;color: #475467;padding-bottom: 16px;border-bottom: 2px solid #0F172A;margin-bottom: 6px}
+.doc table.tb{width: 100%;border-collapse: collapse;font-family: Inter,sans-serif;font-size: 13px;margin: 6px 0 14px}
+.doc table.tb th{text-align: left;font-weight: 600;padding: 7px 8px;border-bottom: 1.5px solid #0F172A}
+.doc table.tb td{padding: 7px 8px;border-bottom: 1px solid #E2E8F0;vertical-align: top;min-width: 24px}
+.doc .cite{font-family: Inter,sans-serif;font-size: 10.5px;font-weight: 700;color: #1E3A5F;background: #F1F5F9;border-radius: 4px;padding: 0 4px;cursor: pointer;user-select: none;margin-left: 1px}
+.doc .cite: hover{background: #E2E8F0}
+.doc .conf{font-family: Inter,sans-serif;font-size: 11px;font-weight: 600;color: #334155;background: #F1F5F9;border-radius: 10px;padding: 1px 8px;margin-left: 4px;white-space: nowrap;user-select: none}
+.doc .conf.warn{color: #334155;background: #F1F5F9}
+.doc .cnt{font-family: Inter,sans-serif;font-size: 11.5px;font-weight: 500;color: #475467;margin-left: 6px;user-select: none}
+.doc mark.cm{background: #F1F5F9;border-bottom: 2px solid #B45309;color: inherit;cursor: pointer;padding: 0 1px}
+.doc .pb{border-top: 2px dashed #CBD5E1;margin: 28px 0 18px;position: relative;height: 0}
+.doc .pb: :after{content: "Sahifa uzilishi";position: absolute;left: 50%;top: -10px;transform: translateX(-50%);background: #FFFFFF;padding: 0 8px;font-family: Inter,sans-serif;font-size: 11px;color: #94A3B8}
+.doc .toc{border: 1px solid #E2E8F0;border-radius: 8px;padding: 12px 16px;margin: 8px 0 14px;font-family: Inter,sans-serif;font-size: 13px;line-height: 1.9;user-select: none}
+.doc .toc .toc-h{font-weight: 700;margin-bottom: 4px}
+.doc figure{margin: 10px 0 16px;user-select: none}
+.doc figure .ph{height: 150px;border-radius: 8px;background: repeating-linear-gradient(135deg,#E2E8F0 0 8px,#FAFBFC 8px 16px);display: flex;align-items: center;justify-content: center;font-family: Inter,sans-serif;font-size: 13px;color: #64748B;border: 1px dashed #CBD5E1}
+.doc figure .bars{display: flex;align-items: flex-end;gap: 10px;height: 140px;padding: 8px 4px;border-bottom: 1px solid #CBD5E1}
+.doc figure .bars span{flex: 1;background: #111827;border-radius: 4px 4px 0 0;position: relative}
+.doc figure .lbl{display: flex;gap: 10px;padding: 4px}
+.doc figure .lbl span{flex: 1;text-align: center;font-family: Inter,sans-serif;font-size: 11px;color: #475467}
+.doc figcaption{font-family: Inter,sans-serif;font-size: 12px;color: #475467;margin-top: 6px}
+.doc a{color: #1E3A5F}
+.doc[contenteditable="true"]:focus{outline: none}
+</style>
+</helmet>
+<div class="report-shell" style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+
+<aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
+<div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px">
+    <div style="width: 34px; height: 34px; border-radius: 6px; background: #111827; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg></div>
+    <div style="display: flex; flex-direction: column"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; color: #0F172A">Maxsus AI</span><span style="font-size: 11px; color: #64748B">Lokal platforma · v1.0</span></div><details data-x="ntf" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Bildirishnomalar, 3 ta yangi" style="list-style: none; position: relative; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span aria-hidden="true" style="position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; border: 2px solid #FFFFFF; background: #B91C1C; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></summary><div role="region" aria-label="Bildirishnomalar" style="position: absolute; left: calc(100% + 22px); top: -8px; z-index: 1000; width: 384px; box-sizing: border-box; padding: 12px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px"><b style="font-size: 15px; font-weight: 600">Bildirishnomalar</b><span style="font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: #F1F5F9; color: #0F172A">3 ta yangi</span><span style="margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #334155"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Faqat sizga</span></div><a class="nti" href="Main.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #0F172A"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Yangi materiallar keldi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Afgʻoniston papkasi · 5 ta fayl, 2 tasi audio</span><span style="font-size: 11px; color: #64748B">Bugun 12:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #991B1B"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">AI: muhim material</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Amudaryo suvi boʻyicha tahlil · fors tilida</span><span style="font-size: 11px; color: #64748B">Bugun 11:58</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Audio tayyor</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Kobul radiosi · tozalandi, transkripsiya va tarjima tayyor</span><span style="font-size: 11px; color: #64748B">Bugun 11:20</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><a class="nti" href="Material.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: inherit; background: #F1F5F9"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: #F1F5F9; color: #334155"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 13px; font-weight: 600; color: #0F172A">Tarjima tuzatildi</b><span style="font-size: 12px; line-height: 1.45; color: #475467">Hayraton hisoboti · siz ochgan material yangilandi</span><span style="font-size: 11px; color: #64748B">Bugun 11:05</span></span><span role="img" aria-label="Oʻqilmagan" style="flex: none; margin-top: 6px; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a><div style="display: flex; justify-content: flex-end; padding: 8px 4px 2px; border-top: 1px solid #E2E8F0; margin-top: 4px; font-size: 12px"><a href="Settings.dc.html" style="font-weight: 600; text-decoration: none">Sozlash →</a></div></div></details>
+  </div>
+  <nav aria-label="Asosiy menyu" class="xs-nav" style="display: flex; flex-direction: column; gap: 2px">
+    <details class="ng" name="navgrp" open="{{ true }}">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Ish joylari<span class="ngdot" aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #111827"></span><svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Main.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bosh sahifa</a>
+        <a class="nav" href="Analyst.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9h3M6.5 12h3M14.5 9h3M14.5 12h3"/></svg>Tahlilchi oynasi</a>
+        <a class="nav" href="Reports.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; background: #F1F5F9; text-decoration: none; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg>Hisobotlar<span style="margin-left: auto; width: 6px; height: 6px; border-radius: 3px; background: #111827"></span></a>
+        <a class="nav" href="Inbox.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l7-7"/></svg>Tahliliy monitoring</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI xizmatlar<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="AIStudio.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1M7 8v8M11 5v14M15 9v6M19 7v10"/></svg>AI studiya</a>
+        <a class="nav" href="Denoise.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 11 3-14 3 12 2-4h4"/></svg>Shovqin tozalash</a>
+        <a class="nav" href="OCR.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9h10M7 12h10M7 15h6"/></svg>Rasmdan matn</a>
+        <a class="nav" href="RagChat.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Bilim chati</a>
+        <a class="nav" href="#tarjimon" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M5.5 5c.7 3 2.8 5.6 5.5 7M10.5 5c-.9 3.6-3.4 6.5-6.5 8"/><path d="m12 21 4.5-10L21 21M13.5 17.5h6"/></svg>Tarjimon</a>
+      </div>
+    </details>
+    <details class="ng" name="navgrp">
+      <summary class="ngs" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #0F172A; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Boshqaruv<svg class="chev" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: auto; color: #64748B; transition: transform 0.15s"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 18px; padding-left: 5px; border-left: 1px solid #E2E8F0">
+        <a class="nav" href="Glossary.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0 0 4h14M8 7h8"/></svg>Glossariy</a>
+        <a class="nav" href="Admin.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Administrator</a>
+        <a class="nav" href="Settings.dc.html" style="display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Sozlamalar</a>
+      </div>
+    </details>
+  </nav>
+  <div style="margin-top: auto; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #F1F5F9">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0F172A; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 3px; background: #15803D"></span>Oflayn rejim</div><div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #E2E8F0"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center"><who-ini></who-ini></span><span style="min-width: 0; display: flex; flex-direction: column"><b style="font-size: 12px; font-weight: 600; color: #0F172A"><who-name></who-name></b><span style="font-size: 11px; color: #64748B">Tahlilchi</span></span><details data-x="help" style="margin-left: auto; position: relative"><summary class="sbx" aria-label="Yordam: Hisobotlar" style="list-style: none; width: 28px; height: 28px; border-radius: 14px; border: 1px solid #CBD5E1; display: flex; align-items: center; justify-content: center; color: #475467; cursor: pointer; box-sizing: border-box"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg></summary><div role="region" aria-label="Yordam" style="position: absolute; left: calc(100% + 26px); bottom: -14px; z-index: 1000; width: 340px; box-sizing: border-box; padding: 14px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); color: #0F172A; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B">YORDAM</span><b style="font-size: 15px; font-weight: 600">Hisobotlar</b></div><ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.45; color: #475467"><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span><span>Shablon, davr va mavzuni tanlang</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span><span>Hisobotlaringizni faqat siz koʻrasiz</span></li><li style="display: flex; gap: 8px; align-items: flex-start"><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #F1F5F9; color: #0F172A; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span><span>Rahbariyatga faqat yuborgan nusxangiz</span></li></ol><div style="display: flex; gap: 14px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #E2E8F0; font-size: 12px; font-weight: 600"><a href="Main.dc.html" style="text-decoration: none">Qisqa tanishtiruv</a><a href="Settings.dc.html" style="text-decoration: none">Tezkor tugmalar</a></div></div></details></div>
+  </div>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 48px; box-sizing: border-box">
+<div style="width: 100%; max-width: none; display: flex; flex-direction: column; gap: 16px">
+
+  <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Hisobotlar</h1>
+      <span title="Faqat siz koʻrasiz" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 6px; background: #F1F5F9; color: #334155; font-size: 12px; font-weight: 600"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Shaxsiy</span>
+    </div>
+    <div role="tablist" aria-label="Boʻlim" style="display: flex; padding: 3px; border-radius: 6px; background: #FFFFFF; border: 1px solid #E2E8F0; gap: 2px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+    </div>
+  </header>
+
+  <div style="{{buildWrap}}">
+
+    <sc-if value="{{updOpen}}" hint-placeholder-val="{{ true }}">
+    <section role="status" aria-label="Manba yangilandi" style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 6px; background: #FFFFFF; border: 1px solid #B45309; box-shadow: inset 4px 0 0 #B45309">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        <b style="font-size: 14px; color: #0F172A">Hisobotingizdagi manba yangilandi</b>
+        <span style="font-size: 12px; color: #475467">[Tahlilchi] · bugun 11:52 · v2</span>
+        <button onClick="{{updLater}}" style="margin-left: auto; height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Keyinroq</button>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #475467"><b style="font-weight: 600">[3] Kabul_radio_22-11.mp3 · 00:51</b> · tahlilchi tuzatdi</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: #F1F5F9"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #991B1B">HISOBOTDA HOZIR</span><p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.55; color: #7A271A"><s>Savdogarlarning aytishicha, Hayraton porti orqali yuk tashish koʻpaygan.</s></p></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 6px; background: #F1F5F9"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #334155">YANGI MATN</span><p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 14px; line-height: 1.55; color: #334155">Uch davlat ishtirokini <mark style="background: #ABEFC6; color: inherit; padding: 0 2px; border-radius: 3px">yozma ravishda</mark> tasdiqladi, qolganlari kuzatuvchi sifatida taklif qilindi.</p></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+        <button onClick="{{updApply}}" title="Hisobot faqat siz tasdiqlasangiz oʻzgaradi" style="height: 36px; padding: 0 14px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Hisobotda yangilash</button>
+        <a href="Analyst.dc.html" style="display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font-size: 13px; text-decoration: none; box-sizing: border-box">Manbani ochish</a>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{updDone}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #F1F5F9; font-size: 13px; color: #334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span>Hisobot yangilandi · [3] v2</span><button onClick="{{updClose}}" aria-label="Yopish" style="margin-left: auto; width: 28px; height: 28px; border-radius: 6px; border: 0; background: transparent; color: #334155; font: inherit; font-size: 16px">×</button></div>
+    </sc-if>
+    <sc-if value="{{updLaterOn}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{updShow}}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid #B45309; background: #F1F5F9; font: inherit; font-size: 12px; font-weight: 600; color: #334155"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>1 ta manba yangilangan · koʻrish</button>
+    </sc-if>
+
+    <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+    <div style="position: sticky; top: 0; z-index: 31; background: #EEF2F6">
+      <sc-if value="{{popOpen}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{closePop}}" tabindex="-1" aria-label="Oynani yopish" style="position: fixed; inset: 0; z-index: 30; border: 0; padding: 0; background: transparent; cursor: default"></button>
+      </sc-if>
+
+      <section aria-label="Tahrirlash asboblari" style="position: relative; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; ">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px 6px">
+          <button onClick="{{stopEdit}}" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Sozlamalar</button>
+          <div role="toolbar" aria-label="Tezkor amallar" style="display: flex; align-items: center; gap: 2px; padding: 0 8px; border-left: 1px solid #E2E8F0; border-right: 1px solid #E2E8F0">
+            <button class="rb" title="Versiyani saqlash (Ctrl+S)" aria-label="Versiyani saqlash" onClick="{{saveVer}}" style="{{rbq}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+            <button class="rb" title="Bekor qilish (Ctrl+Z)" aria-label="Bekor qilish" onMouseDown="{{keep}}" onClick="{{c.undo}}" style="{{rbq}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button class="rb" title="Qaytarish (Ctrl+Y)" aria-label="Qaytarish" onMouseDown="{{keep}}" onClick="{{c.redo}}" style="{{rbq}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          </div>
+          <div style="display: flex; flex-direction: column; min-width: 0"><b style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span title="Shaxsiy qoralama — faqat siz koʻrasiz" style="display: inline-flex; vertical-align: -1px; margin-right: 5px; color: #334155"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Shaxsiy qoralama:</span></span>{{docName}}</b><span style="font-size: 12px; color:  {{saveInk}}">{{saveText}}</span></div>
+          <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <button onClick="{{downloadReport}}" style="height: 34px; padding: 0 12px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Yuklab olish</button>
+            <button onClick="{{copyDoc}}" style="height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467">Butun hisobotni nusxalash</button>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport formati</span><select style="width: 150px; height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467"><option>Eksport…</option><option>DOCX (Word)</option><option>PDF</option><option>ODT</option><option>PPTX — qisqa taqdimot</option></select></label>
+            <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 6px; background: #0F172A; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Rahbariyatga yuborish</a>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+          <div role="tablist" aria-label="Asboblar boʻlimlari" style="display: flex; gap: 2px; flex: 1; min-width: 0">
+            <sc-for list="{{rtabs}}" as="t" hint-placeholder-count="7"><button class="rt" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+          </div>
+          <button class="rb" onClick="{{toggleRibbon}}" aria-expanded="{{ribbonAria}}" title="{{ribbonLabel}}" aria-label="{{ribbonLabel}}" style="{{rbq}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ribbonIcon}}"/></svg></button>
+        </div>
+
+        <sc-if value="{{ribbonOpen}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: stretch; padding: 4px; border-top: 1px solid #E2E8F0">
+
+          <sc-if value="{{rHome}}" hint-placeholder-val="{{ true }}">
+            <div role="group" aria-label="Bufer" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <button class="rb" title="Kesish (Ctrl+X)" aria-label="Kesish" onMouseDown="{{keep}}" onClick="{{c.cut}}" style="{{rb}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button>
+                  <button class="rb" title="Nusxalash (Ctrl+C)" aria-label="Nusxalash" onMouseDown="{{keep}}" onClick="{{c.copy}}" style="{{rb}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+                </div>
+                <div style="{{row}}">
+                  <button class="rb" title="Formatni nusxalash" aria-pressed="{{painterAria}}" onMouseDown="{{keep}}" onClick="{{c.painter}}" style="{{st.painter}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="14" height="6" rx="1.5"/><path d="M18 6h2v5h-8v3M11 14h2v7h-2z"/></svg>Format</button>
+                </div>
+              </div>
+              <span style="{{gl}}">Bufer</span>
+            </div>
+
+            <div role="group" aria-label="Shrift" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Shrift</span><select value="{{font}}" onChange="{{setFont}}" style="{{selFont}}"><option value="Source Serif 4">Source Serif 4</option><option value="Inter">Inter</option><option value="Times New Roman">Times New Roman</option><option value="Arial">Arial</option><option value="JetBrains Mono">JetBrains Mono</option></select></label>
+                  <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Shrift oʻlchami</span><select value="{{size}}" onChange="{{setSize}}" style="{{selSize}}"><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option></select></label>
+                  <button class="rb" title="Shriftni kattalashtirish" aria-label="Shriftni kattalashtirish" onMouseDown="{{keep}}" onClick="{{c.grow}}" style="{{rb}}"><span style="font-size: 15px; font-weight: 600; line-height: 1">A<sup style="font-size: 9px">+</sup></span></button>
+                  <button class="rb" title="Shriftni kichraytirish" aria-label="Shriftni kichraytirish" onMouseDown="{{keep}}" onClick="{{c.shrink}}" style="{{rb}}"><span style="font-size: 12px; font-weight: 600; line-height: 1">A<sup style="font-size: 9px">−</sup></span></button>
+                  <span aria-hidden="true" style="{{sep}}"></span>
+                  <button class="rb" title="Formatlashni tozalash" aria-label="Formatlashni tozalash" onMouseDown="{{keep}}" onClick="{{c.clear}}" style="{{rb}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M5 20h6M13 4 8 20M15 15l5 5M20 15l-5 5"/></svg></button>
+                </div>
+                <div style="{{row}}">
+                  <button class="rb" title="Qalin (Ctrl+B)" aria-label="Qalin" aria-pressed="{{pr.bold}}" onMouseDown="{{keep}}" onClick="{{c.bold}}" style="{{st.bold}}"><b style="font-family: 'Source Serif 4', serif; font-size: 15px">Q</b></button>
+                  <button class="rb" title="Kursiv (Ctrl+I)" aria-label="Kursiv" aria-pressed="{{pr.italic}}" onMouseDown="{{keep}}" onClick="{{c.italic}}" style="{{st.italic}}"><i style="font-family: 'Source Serif 4', serif; font-size: 15px">K</i></button>
+                  <button class="rb" title="Tagiga chizish (Ctrl+U)" aria-label="Tagiga chizish" aria-pressed="{{pr.underline}}" onMouseDown="{{keep}}" onClick="{{c.underline}}" style="{{st.underline}}"><u style="font-family: 'Source Serif 4', serif; font-size: 15px">T</u></button>
+                  <button class="rb" title="Ustidan chizish" aria-label="Ustidan chizish" aria-pressed="{{pr.strike}}" onMouseDown="{{keep}}" onClick="{{c.strike}}" style="{{st.strike}}"><s style="font-family: 'Source Serif 4', serif; font-size: 13px">abc</s></button>
+                  <button class="rb" title="Pastki indeks" aria-label="Pastki indeks" aria-pressed="{{pr.sub}}" onMouseDown="{{keep}}" onClick="{{c.sub}}" style="{{st.sub}}"><span style="font-size: 13px">x<sub style="font-size: 9px">2</sub></span></button>
+                  <button class="rb" title="Yuqori indeks" aria-label="Yuqori indeks" aria-pressed="{{pr.sup}}" onMouseDown="{{keep}}" onClick="{{c.sup}}" style="{{st.sup}}"><span style="font-size: 13px">x<sup style="font-size: 9px">2</sup></span></button>
+                  <span aria-hidden="true" style="{{sep}}"></span>
+                  <span style="position: relative; display: inline-flex; flex-shrink: 0">
+                    <button class="rb" title="Matn rangi" aria-label="Matn rangini qoʻllash" onMouseDown="{{keep}}" onClick="{{c.color}}" style="{{rbSplit}}"><span style="display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1"><b style="font-family: 'Source Serif 4', serif; font-size: 14px">A</b><span style="width: 16px; height: 3px; border-radius: 1px; background:  {{curColor}}"></span></span></button>
+                    <button class="rb car" title="Matn rangini tanlash" aria-label="Matn rangini tanlash" aria-expanded="{{colorAria}}" onMouseDown="{{keep}}" onClick="{{toggleColor}}" style="{{rbCaret}}"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <sc-if value="{{colorOpen}}" hint-placeholder-val="{{ false }}">
+                      <div role="dialog" aria-label="Matn rangi" onKeyDown="{{popKey}}" style="{{pop}}">
+                        <span style="font-size: 12px; font-weight: 600; color: #475467">Matn rangi</span>
+                        <div style="display: grid; grid-template-columns: repeat(5, 24px); gap: 8px"><sc-for list="{{textColors}}" as="k" hint-placeholder-count="10"><button title="{{k.name}}" aria-label="{{k.aria}}" onMouseDown="{{keep}}" onClick="{{k.run}}" style="{{k.style}}"></button></sc-for></div>
+                      </div>
+                    </sc-if>
+                  </span>
+                  <span style="position: relative; display: inline-flex; flex-shrink: 0">
+                    <button class="rb" title="Ajratish rangi" aria-label="Ajratish rangini qoʻllash" onMouseDown="{{keep}}" onClick="{{c.hl}}" style="{{rbSplit}}"><span style="display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4z"/></svg><span style="width: 16px; height: 3px; border-radius: 1px; background:  {{curHl}}; box-shadow: 0 0 0 1px #CBD5E1"></span></span></button>
+                    <button class="rb car" title="Ajratish rangini tanlash" aria-label="Ajratish rangini tanlash" aria-expanded="{{hlAria}}" onMouseDown="{{keep}}" onClick="{{toggleHl}}" style="{{rbCaret}}"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                    <sc-if value="{{hlOpen}}" hint-placeholder-val="{{ false }}">
+                      <div role="dialog" aria-label="Ajratish rangi" onKeyDown="{{popKey}}" style="{{pop}}">
+                        <span style="font-size: 12px; font-weight: 600; color: #475467; white-space: nowrap">Ajratish rangi</span>
+                        <div style="display: grid; grid-template-columns: repeat(3, 24px); gap: 8px"><sc-for list="{{hlColors}}" as="k" hint-placeholder-count="6"><button title="{{k.name}}" aria-label="{{k.aria}}" onMouseDown="{{keep}}" onClick="{{k.run}}" style="{{k.style}}"></button></sc-for></div>
+                      </div>
+                    </sc-if>
+                  </span>
+                </div>
+              </div>
+              <span style="{{gl}}">Shrift</span>
+            </div>
+
+            <div role="group" aria-label="Paragraf" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <button class="rb" title="Belgili roʻyxat" aria-label="Belgili roʻyxat" aria-pressed="{{pr.ul}}" onMouseDown="{{keep}}" onClick="{{c.ul}}" style="{{st.ul}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+                  <button class="rb" title="Raqamli roʻyxat" aria-label="Raqamli roʻyxat" aria-pressed="{{pr.ol}}" onMouseDown="{{keep}}" onClick="{{c.ol}}" style="{{st.ol}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11M4 4h1v5M4 9h2M6 19H4c0-1.3 2-2 2-3.2 0-.6-.5-.8-1-.8s-1 .3-1 .8"/></svg></button>
+                  <span aria-hidden="true" style="{{sep}}"></span>
+                  <button class="rb" title="Chekinishni kamaytirish" aria-label="Chekinishni kamaytirish" onMouseDown="{{keep}}" onClick="{{c.outdent}}" style="{{rb}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H11M21 6H3M21 18H3M7 9l-3 3 3 3"/></svg></button>
+                  <button class="rb" title="Chekinishni oshirish" aria-label="Chekinishni oshirish" onMouseDown="{{keep}}" onClick="{{c.indent}}" style="{{rb}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H11M21 6H3M21 18H3M3 9l3 3-3 3"/></svg></button>
+                </div>
+                <div style="{{row}}">
+                  <button class="rb" title="Chapga tekislash" aria-label="Chapga tekislash" aria-pressed="{{pr.left}}" onMouseDown="{{keep}}" onClick="{{c.left}}" style="{{st.left}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h16"/></svg></button>
+                  <button class="rb" title="Markazga tekislash" aria-label="Markazga tekislash" aria-pressed="{{pr.center}}" onMouseDown="{{keep}}" onClick="{{c.center}}" style="{{st.center}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M6 12h12M4 18h16"/></svg></button>
+                  <button class="rb" title="Oʻngga tekislash" aria-label="Oʻngga tekislash" aria-pressed="{{pr.right}}" onMouseDown="{{keep}}" onClick="{{c.right}}" style="{{st.right}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M9 12h12M5 18h16"/></svg></button>
+                  <button class="rb" title="Ikki tomonga tekislash" aria-label="Ikki tomonga tekislash" aria-pressed="{{pr.full}}" onMouseDown="{{keep}}" onClick="{{c.full}}" style="{{st.full}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+                  <span aria-hidden="true" style="{{sep}}"></span>
+                  <label title="Qatorlar oraligʻi" style="display: flex; align-items: center; gap: 4px; padding-left: 2px; color: #475467"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h10M11 12h10M11 18h10M5 4v16M3 7l2-3 2 3M3 17l2 3 2-3"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Qatorlar oraligʻi</span><select value="{{ls}}" onChange="{{setLs}}" style="{{selLs}}"><option value="1">1,0</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="1.65">1,65</option><option value="2">2,0</option></select></label>
+                </div>
+              </div>
+              <span style="{{gl}}">Paragraf</span>
+            </div>
+
+            <div role="group" aria-label="Uslublar" style="{{gp}}">
+              <div style="{{g1}}">
+                <sc-for list="{{styles}}" as="y" hint-placeholder-count="4"><button class="sty" onMouseDown="{{keep}}" onClick="{{y.run}}" aria-pressed="{{y.on}}" title="{{y.label}}" style="{{y.style}}"><span style="{{y.prev}}">Aa</span><span style="font-size: 11px; line-height: 13px; color: #475467; white-space: nowrap">{{y.label}}</span></button></sc-for>
+              </div>
+              <span style="{{gl}}">Uslublar</span>
+            </div>
+
+            <div role="group" aria-label="Tahrirlash" style="{{gpL}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <button class="rb" title="Topish (Ctrl+F)" onClick="{{openFind}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Topish</button>
+                  <button class="rb" title="Hammasini belgilash (Ctrl+A)" aria-label="Hammasini belgilash" onMouseDown="{{keep}}" onClick="{{c.all}}" style="{{rb}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="3 3"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+                </div>
+                <div style="{{row}}">
+                  <button class="rb" title="Topish va almashtirish (Ctrl+H)" onClick="{{openRepl}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>Almashtirish</button>
+                </div>
+              </div>
+              <span style="{{gl}}">Tahrirlash</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rIns}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Sahifalar" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.pb}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6h14V3M5 21v-6h14v6M3 12h2M8 12h3M13 12h3M19 12h2"/></svg>Sahifa uzilishi</button>
+              </div>
+              <span style="{{gl}}">Sahifalar</span>
+            </div>
+            <div role="group" aria-label="Jadvallar" style="{{gp}}">
+              <div style="{{g1}}">
+                <span style="position: relative; display: inline-flex; flex-shrink: 0">
+                  <button class="rbl" onMouseDown="{{keep}}" onClick="{{toggleTable}}" aria-expanded="{{tableAria}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 10h18M3 15h18M9 5v14M15 5v14"/></svg>Jadval</button>
+                  <sc-if value="{{tableOpen}}" hint-placeholder-val="{{ false }}">
+                    <div role="dialog" aria-label="Jadval oʻlchami" onKeyDown="{{popKey}}" style="{{pop}}">
+                      <span style="font-size: 12px; font-weight: 600; color: #475467">{{tableLabel}}</span>
+                      <div style="display: grid; grid-template-columns: repeat(8, 20px); gap: 3px">
+                        <sc-for list="{{tcells}}" as="q" hint-placeholder-count="48"><button class="tc" aria-label="{{q.aria}}" onMouseDown="{{keep}}" onMouseEnter="{{q.hover}}" onClick="{{q.run}}" style="{{q.style}}"></button></sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </span>
+              </div>
+              <span style="{{gl}}">Jadvallar</span>
+            </div>
+            <div role="group" aria-label="Tasvirlar" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.image}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4-4 4 4 3-3 7 7M15 9h.01"/></svg>Rasm</button>
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.chart}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Diagramma</button>
+              </div>
+              <span style="{{gl}}">Tasvirlar</span>
+            </div>
+            <div role="group" aria-label="Havolalar" style="{{gp}}">
+              <div style="{{g1}}">
+                <span style="position: relative; display: inline-flex; flex-shrink: 0">
+                  <button class="rbl" onMouseDown="{{keep}}" onClick="{{toggleLink}}" aria-expanded="{{linkAria}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Havola</button>
+                  <sc-if value="{{linkOpen}}" hint-placeholder-val="{{ false }}">
+                    <div role="dialog" aria-label="Havola" onKeyDown="{{popKey}}" style="{{popLink}}">
+                      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Manzil yoki ichki hujjat<input value="{{link}}" onChange="{{setLink}}" placeholder="lingvo: //hujjat/Qaror_chegara_23-11" style="height: 34px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+                      <div style="display: flex; gap: 6px; justify-content: flex-end"><button onClick="{{closePop}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Bekor</button><button onClick="{{c.link}}" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Havola qoʻyish</button></div>
+                    </div>
+                  </sc-if>
+                </span>
+              </div>
+              <span style="{{gl}}">Havolalar</span>
+            </div>
+            <div role="group" aria-label="Izohlar" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.comment}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v6M9 11h6"/></svg>Izoh</button>
+              </div>
+              <span style="{{gl}}">Izohlar</span>
+            </div>
+            <div role="group" aria-label="Matn" style="{{gpL}}">
+              <div style="{{g2}}">
+                <div style="{{row}}"><button class="rb" onMouseDown="{{keep}}" onClick="{{c.date}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bugungi sana</button></div>
+                <div style="{{row}}"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Maxsus belgi qoʻyish</span><select value="" onChange="{{insSym}}" style="{{selSym}}"><option value="">Ω  Belgi qoʻyish…</option><option value="—">— tire</option><option value="«»">«» qoʻshtirnoq</option><option value="№">№ raqam</option><option value="§">§ paragraf</option><option value="°">° daraja</option><option value="±">± ortiq-kam</option><option value="→">→ strelka</option></select></label></div>
+              </div>
+              <span style="{{gl}}">Matn</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rLay}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Sahifa sozlamasi" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <label style="{{fieldLbl}}">Maydonlar<select value="{{margins}}" onChange="{{setMargins}}" style="{{selMid}}"><option value="normal">Oddiy · 2,5 sm</option><option value="narrow">Tor · 1,3 sm</option><option value="wide">Keng · 3,2 sm</option></select></label>
+                  <label style="{{fieldLbl}}">Oʻlcham<select value="{{paper}}" onChange="{{setPaper}}" style="{{selSmall}}"><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Letter</option></select></label>
+                </div>
+                <div style="{{row}}">
+                  <div role="group" aria-label="Sahifa yoʻnalishi" style="display: flex; gap: 2px">
+                    <sc-for list="{{orients}}" as="o" hint-placeholder-count="2"><button class="rb" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.icon}}"/></svg>{{o.label}}</button></sc-for>
+                  </div>
+                  <span aria-hidden="true" style="{{sep}}"></span>
+                  <div role="group" aria-label="Ustunlar soni" style="display: flex; gap: 2px">
+                    <sc-for list="{{colOpts}}" as="o" hint-placeholder-count="2"><button class="rb" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.icon}}"/></svg>{{o.label}}</button></sc-for>
+                  </div>
+                </div>
+              </div>
+              <span style="{{gl}}">Sahifa sozlamasi</span>
+            </div>
+            <div role="group" aria-label="Kolontitul" style="{{gpL}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <label style="{{chkLbl}}"><input type="checkbox" checked="{{hdr}}" onChange="{{toggleHdr}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Yuqori kolontitul</label>
+                  <label style="{{chkLbl}}"><input type="checkbox" checked="{{pnum}}" onChange="{{togglePnum}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Sahifa raqami</label>
+                </div>
+              </div>
+              <span style="{{gl}}">Kolontitul</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rRef}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Mundarija" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.toc}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h8"/></svg>Mundarija</button>
+              </div>
+              <span style="{{gl}}">Mundarija</span>
+            </div>
+            <div role="group" aria-label="Sahifa osti izohlari" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.foot}}" style="{{rbl}}"><span aria-hidden="true" style="display: block; height: 22px; font-family: 'Source Serif 4', serif; font-size: 17px; line-height: 19px">ab<sup style="font-size: 10px">1</sup></span>Sahifa osti izohi</button>
+              </div>
+              <span style="{{gl}}">Sahifa osti</span>
+            </div>
+            <div role="group" aria-label="Havola va iqtibos" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}"><label style="{{fieldLbl}}">Manba<select value="{{srcPick}}" onChange="{{setSrcPick}}" style="{{selSrc}}"><sc-for list="{{srcOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label></div>
+                <div style="{{row}}">
+                  <button class="rb" onMouseDown="{{keep}}" onClick="{{c.cite}}" style="{{rbw}}"><span aria-hidden="true" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #1E3A5F">[1]</span>Havola qoʻyish</button>
+                  <button class="rb" onMouseDown="{{keep}}" onClick="{{c.quote}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>Iqtibos qoʻyish</button>
+                </div>
+              </div>
+              <span style="{{gl}}">Havola va iqtibos</span>
+            </div>
+            <div role="group" aria-label="Manbalar roʻyxati" style="{{gpL}}">
+              <div style="{{g1}}">
+                <button class="rbl" onClick="{{showSrc}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0 0 4h14"/></svg>Manbalar paneli</button>
+              </div>
+              <span style="{{gl}}">Roʻyxat</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rRev}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Tekshiruv" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onClick="{{toggleSpell}}" aria-pressed="{{spellAria}}" style="{{st.spell}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 7 5l4 10M4.5 11h5M13 15l3 3 5-6"/></svg>Imlo</button>
+                <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 6px 0 2px; font-size: 12px; color: #475467; white-space: nowrap"><span><b style="color: #0F172A">{{words}}</b> soʻz</span><span>Oʻzbek (lotin)</span></div>
+              </div>
+              <span style="{{gl}}">Tekshiruv</span>
+            </div>
+            <div role="group" aria-label="Izohlar" style="{{gp}}">
+              <div style="{{g1}}">
+                <button class="rbl" onMouseDown="{{keep}}" onClick="{{c.comment}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v6M9 11h6"/></svg>Yangi izoh</button>
+                <div style="{{g2}}">
+                  <div style="{{row}}">
+                    <button class="rb" title="Oldingi izohga oʻtish" onClick="{{c.cmPrev}}" style="{{rbw}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Oldingi</button>
+                    <button class="rb" title="Keyingi izohga oʻtish" onClick="{{c.cmNext}}" style="{{rbw}}">Keyingi<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+                  </div>
+                  <div style="{{row}}"><button class="rb" onClick="{{showCm}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Izohlar paneli · {{cmCount}}</button></div>
+                </div>
+              </div>
+              <span style="{{gl}}">Izohlar</span>
+            </div>
+            <div role="group" aria-label="Versiyalar" style="{{gpL}}">
+              <div style="{{g1}}">
+                <button class="rbl" onClick="{{saveVer}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>Versiyani saqlash</button>
+                <button class="rbl" onClick="{{compare}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M12 2v20"/></svg>Solishtirish</button>
+                <button class="rbl" onClick="{{showVer}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-9-9"/></svg>Versiyalar tarixi</button>
+              </div>
+              <span style="{{gl}}">Versiyalar</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rView}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Rejim" style="{{gp}}">
+              <div style="{{g1}}">
+                <sc-for list="{{layouts}}" as="o" hint-placeholder-count="2"><button class="rbl" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.icon}}"/></svg>{{o.label}}</button></sc-for>
+              </div>
+              <span style="{{gl}}">Rejim</span>
+            </div>
+            <div role="group" aria-label="Koʻrsatish" style="{{gp}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <label style="{{chkLbl}}"><input type="checkbox" checked="{{nav}}" onChange="{{toggleNav}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Navigatsiya paneli</label>
+                  <label style="{{chkLbl}}"><input type="checkbox" checked="{{ruler}}" onChange="{{toggleRuler}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Chizgʻich</label>
+                </div>
+                <div style="{{row}}">
+                  <label style="{{chkLbl}}"><input type="checkbox" checked="{{focus}}" onChange="{{toggleFocus}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Fokus rejimi</label>
+                </div>
+              </div>
+              <span style="{{gl}}">Koʻrsatish</span>
+            </div>
+            <div role="group" aria-label="Masshtab" style="{{gpL}}">
+              <div style="{{g2}}">
+                <div style="{{row}}">
+                  <button class="rb" onClick="{{zoomOut}}" aria-label="Kichraytirish" style="{{rb}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                  <span style="width: 52px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #0F172A">{{zoomLabel}}</span>
+                  <button class="rb" onClick="{{zoomIn}}" aria-label="Kattalashtirish" style="{{rb}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>
+                </div>
+                <div style="{{row}}"><button class="rb" onClick="{{zoomReset}}" style="{{rbw}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>100% ga qaytarish</button></div>
+              </div>
+              <span style="{{gl}}">Masshtab</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{rAi}}" hint-placeholder-val="{{ false }}">
+            <div role="group" aria-label="Belgilangan matn" style="{{gp}}">
+              <div style="{{g1}}">
+                <sc-for list="{{aiSel}}" as="a" hint-placeholder-count="3"><button class="rbl btn-ai" onMouseDown="{{keep}}" onClick="{{a.run}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>{{a.label}}</button></sc-for>
+              </div>
+              <span style="{{gl}}">Belgilangan matn</span>
+            </div>
+            <div role="group" aria-label="Tarjima" style="{{gp}}">
+              <div style="{{g1}}">
+                <sc-for list="{{aiTr}}" as="a" hint-placeholder-count="2"><button class="rbl btn-ai" onMouseDown="{{keep}}" onClick="{{a.run}}" style="{{rbl}}"><span aria-hidden="true" style="font-size: 14px; font-weight: 700; line-height: 22px; color: #FFFFFF">{{a.code}}</span>{{a.label}}</button></sc-for>
+              </div>
+              <span style="{{gl}}">Tarjima</span>
+            </div>
+            <div role="group" aria-label="Butun hujjat" style="{{gpL}}">
+              <div style="{{g1}}">
+                <sc-for list="{{aiDoc}}" as="a" hint-placeholder-count="2"><button class="rbl btn-ai" onMouseDown="{{keep}}" onClick="{{a.run}}" style="{{rbl}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"/></svg>{{a.label}}</button></sc-for>
+              </div>
+              <span style="{{gl}}">Butun hujjat</span>
+            </div>
+          </sc-if>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{findOpen}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #E2E8F0; background: #F1F5F9; border-radius: 0 0 12px 12px">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475467">Topish<input value="{{find}}" onChange="{{setFind}}" onKeyDown="{{findKey}}" style="height: 32px; width: 200px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+            <button onClick="{{findNext}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Keyingisi</button>
+            <span style="font-size: 12px; color: #475467; min-width: 70px">{{foundText}}</span>
+            <sc-if value="{{replOpen}}" hint-placeholder-val="{{ false }}">
+              <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #475467">Oʻrniga<input value="{{repl}}" onChange="{{setRepl}}" style="height: 32px; width: 200px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+              <button onClick="{{replaceOne}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Almashtirish</button>
+              <button onClick="{{replaceAll}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Barchasini</button>
+            </sc-if>
+            <button onClick="{{closeFind}}" aria-label="Qidiruvni yopish" style="margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 16px">×</button>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top:  {{gapTop}}">
+
+      <sc-if value="{{showAside}}" hint-placeholder-val="{{ true }}">
+      <aside aria-label="Hisobot sozlamalari" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 14px; font-weight: 600">1. Shablon</h2>
+          <div role="radiogroup" aria-label="Shablon" style="display: flex; flex-direction: column; gap: 6px">
+            <sc-for list="{{templates}}" as="t" hint-placeholder-count="5">
+              <button role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}"><span style="display: flex; align-items: center; gap: 8px; width: 100%"><b style="font-size: 13px">{{t.name}}</b><sc-if value="{{t.mine}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: #F1F5F9; color: #334155">Mening</span></sc-if></span><span style="font-size: 12px; color: #475467">{{t.desc}}</span></button>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button onClick="{{newTpl}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px dashed #CBD5E1; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 12px; font-weight: 600">+ Yangi shablon</button>
+            <button onClick="{{saveAsTpl}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 12px">Joriy sozlamalarni shablon qilish</button>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 14px; font-weight: 600">2. Davr</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{periods}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Boshlanish<input type="date" value="{{from}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 8px; font: inherit; font-size: 13px; color: #0F172A"></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Tugash<input type="date" value="2026-11-21" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 8px; font: inherit; font-size: 13px; color: #0F172A"></label>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 14px; font-weight: 600">3. Davlatlar</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{countries}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}"><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px">{{c.code}}</span>{{c.name}}</button></sc-for>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #1E3A5F">Faqat Oʻzbekiston va Markaziy Osiyo haqida</label>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 14px; font-weight: 600">4. Mavzular</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{topics}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="{{c.style}}">{{c.name}}</button></sc-for>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Qoʻshimcha soʻrov (ixtiyoriy)<input placeholder="Mavzu yoki kalit soʻzlar" style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 13px; color: #0F172A"></label>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: baseline; gap: 8px"><h2 title="Har bir xulosa manbaga bogʻlanadi" style="margin: 0; font-size: 14px; font-weight: 600">5. Asoslar</h2></div>
+          <sc-for list="{{srcOptsList}}" as="o" hint-placeholder-count="8">
+            <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #475467; line-height: 1.4"><input type="checkbox" checked="{{o.on}}" onChange="{{o.toggle}}" style="width: 16px; height: 16px; margin-top: 1px; accent-color: #1E3A5F; flex-shrink: 0"><span style="display: flex; flex-direction: column; gap: 1px">{{o.label}}<span style="font-size: 11.5px; color: #64748B">{{o.hint}}</span></span></label>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <button onClick="{{toggleMore}}" aria-expanded="{{moreAria}}" style="display: flex; align-items: center; width: 100%; padding: 0; border: 0; background: transparent; font: inherit; color: #0F172A; text-align: left"><h2 style="margin: 0; font-size: 14px; font-weight: 600">6. Tuzilma va format</h2><span style="margin-left: auto; font-size: 12px; color: #475467">{{moreLabel}}</span></button>
+          <sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{sections}}" as="x" hint-placeholder-count="6">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467"><input type="checkbox" checked="{{x.on}}" onChange="{{x.toggle}}" style="width: 16px; height: 16px; accent-color: #1E3A5F">{{x.name}}</label>
+          </sc-for>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 6px; border-top: 1px solid #E2E8F0">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Hajm<select style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 13px; padding: 0 6px; background: #FFFFFF; color: #0F172A"><option>3–5 sahifa</option><option>1 sahifa</option><option>Batafsil</option></select></label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Til<select style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 13px; padding: 0 6px; background: #FFFFFF; color: #0F172A"><option>Oʻzbek (lotin)</option><option>Oʻzbek (kirill)</option><option>Rus</option><option>Ingliz</option></select></label>
+          </div>
+          </sc-if>
+        </section>
+
+        <div style="position: sticky; bottom: 0; background: #EEF2F6; padding: 4px 0; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; color: #475467">Mezonlarga mos materiallar: <b style="color: #0F172A">{{matchCount}} ta</b></span>
+          <button onClick="{{generate}}" style="height: 38px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>{{genLabel}}</button>
+        </div>
+      </aside>
+      </sc-if>
+
+      <sc-if value="{{showNav}}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="Hujjat tuzilmasi" style="flex: 0 1 220px; min-width: 180px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #64748B; padding: 0 8px 6px">NAVIGATSIYA</span>
+        <sc-for list="{{outline}}" as="o" hint-placeholder-count="6"><button class="ol" onClick="{{o.go}}" style="{{o.style}}">{{o.t}}</button></sc-for>
+      </nav>
+      </sc-if>
+
+      <section aria-label="Hisobot" style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <sc-if value="{{freshOn}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #CBD5E1; font-size: 13px; color: #0F172A"><span>{{freshText}}</span><sc-if value="{{freshApplyOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{freshApply}}" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Yangilash</button></sc-if></div>
+        </sc-if>
+        <sc-if value="{{reportDemo}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #E2E8F0; font-size: 13px; font-weight: 600; color: #991B1B">Demo maʼlumot</div>
+        </sc-if>
+        <sc-if value="{{exportErr}}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #E2E8F0; font-size: 13px; color: #991B1B">{{exportErr}}</div>
+        </sc-if>
+        <sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px">
+            <span style="{{statusChip}}">{{statusText}}</span>
+            <button onClick="{{startEdit}}" style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 13px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>{{editLabel}}</button>
+            <button onClick="{{downloadReport}}" style="height: 34px; padding: 0 12px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Yuklab olish</button>
+            <button onClick="{{copyDoc}}" style="height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467">Butun hisobotni nusxalash</button>
+            <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport formati</span><select style="height: 34px; padding: 0 8px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467"><option>Eksport…</option><option>DOCX (Word)</option><option>PDF</option><option>ODT</option><option>PPTX — qisqa taqdimot</option></select></label>
+            <a href="Main.dc.html" style="display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 6px; background: #0F172A; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none">Rahbariyatga yuborish</a>
+          </div>
+          <sc-if value="{{editedNote}}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; background: #F1F5F9; border: 1px solid #E2E8F0; font-size: 13px; color: #0F172A">
+              <span title="Sozlamalar unga avtomatik qoʻllanmaydi" style="flex: 1 1 300px">Qoʻlda tahrirlangan</span>
+              <button onClick="{{generate}}" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #0F172A; font: inherit; font-size: 12px; font-weight: 600">Qayta tayyorlash</button>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <div class="scrl" ref="{{canvasRef}}" style="{{canvasStyle}}">
+          <sc-if value="{{showRuler}}" hint-placeholder-val="{{ false }}">
+            <div aria-hidden="true" style="{{rulerStyle}}"><sc-for list="{{ticks}}" as="k" hint-placeholder-count="20"><span style="{{k}}"></span></sc-for></div>
+          </sc-if>
+          <div style="{{pageStyle}}">
+            <sc-if value="{{showHdr}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; margin-bottom: 18px; border-bottom: 1px solid #E2E8F0; font-family: Inter, sans-serif; font-size: 11px; color: #64748B"><span>{{hdrLeft}}</span><span style="color: #991B1B; font-weight: 600">{{hdrRight}}</span></div>
+            </sc-if>
+            <sc-if value="{{docMounted}}" hint-placeholder-val="{{ true }}">
+            <div class="doc" ref="{{edRef}}" contenteditable="{{ce}}" spellcheck="{{spell}}" onInput="{{edInput}}" onKeyUp="{{edSel}}" onMouseUp="{{edSel}}" onClick="{{edClick}}" onKeyDown="{{edKey}}" role="textbox" aria-multiline="true" aria-label="Hisobot matni" style="{{docStyle}}">
+              <h1>{{d.title}}</h1>
+              <p class="meta">{{d.meta}}</p>
+              <sc-for list="{{d.secs}}" as="x" hint-placeholder-count="6">
+                <sc-if value="{{x.isSum}}" hint-placeholder-val="{{ true }}">
+                  <h2>{{x.h}}</h2>
+                  <p>{{x.text}}<sc-if value="{{x.cite}}" hint-placeholder-val="{{ true }}"> <sup class="cite" data-src="1" contenteditable="false">{{x.c1}}</sup><sup class="cite" data-src="2" contenteditable="false">{{x.c2}}</sup></sc-if><sc-if value="{{x.conf}}" hint-placeholder-val="{{ true }}"> <span class="conf" contenteditable="false">{{x.confText}}</span></sc-if></p>
+                </sc-if>
+                <sc-if value="{{x.isChron}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <table class="tb"><thead><tr><th>Sana</th><th>Davlat</th><th>Voqea</th><th>Turi</th><th>Manba</th></tr></thead><tbody>
+                    <sc-for list="{{x.rows}}" as="e" hint-placeholder-count="5"><tr><td>{{e.d}}</td><td>{{e.c}}</td><td>{{e.t}}</td><td>{{e.k}}</td><td><sup class="cite" data-src="{{e.n}}" contenteditable="false">{{e.lab}}</sup></td></tr></sc-for>
+                  </tbody></table>
+                </sc-if>
+                <sc-if value="{{x.isCountry}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <sc-for list="{{x.rows}}" as="b" hint-placeholder-count="4"><h3>{{b.name}}<span class="cnt" contenteditable="false">{{b.meta}}</span></h3><p>{{b.text}}<sc-if value="{{b.cite}}" hint-placeholder-val="{{ true }}"> <sup class="cite" data-src="{{b.n}}" contenteditable="false">{{b.lab}}</sup></sc-if></p></sc-for>
+                </sc-if>
+                <sc-if value="{{x.isQuotes}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <sc-for list="{{x.rows}}" as="q" hint-placeholder-count="2"><blockquote><p class="orig" lang="{{q.lang}}" dir="{{q.dir}}">{{q.orig}}</p><p>{{q.uz}} <sup class="cite" data-src="{{q.n}}" contenteditable="false">{{q.lab}}</sup></p></blockquote></sc-for>
+                </sc-if>
+                <sc-if value="{{x.isTrend}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <table class="tb"><thead><tr><th>Mavzu</th><th>Materiallar ulushi</th><th>Oʻzgarish</th></tr></thead><tbody>
+                    <sc-for list="{{x.rows}}" as="t" hint-placeholder-count="5"><tr><td>{{t.name}}</td><td>{{t.w}}</td><td>{{t.delta}}</td></tr></sc-for>
+                  </tbody></table>
+                </sc-if>
+                <sc-if value="{{x.isRisk}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <p>{{x.text}}</p>
+                </sc-if>
+                <sc-if value="{{x.isRec}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <p>{{x.text}}</p>
+                </sc-if>
+                <sc-if value="{{x.isSrc}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <ol><sc-for list="{{x.rows}}" as="s" hint-placeholder-count="5"><li>{{s.f}} — {{s.m}}</li></sc-for></ol>
+                </sc-if>
+                <sc-if value="{{x.isAnnex}}" hint-placeholder-val="{{ false }}">
+                  <h2>{{x.h}}</h2>
+                  <p>{{x.text}}</p>
+                </sc-if>
+              </sc-for>
+            </div>
+            </sc-if>
+            <sc-if value="{{hasFoot}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 22px; padding-top: 10px; border-top: 1px solid #CBD5E1; width: 40%; min-width: 260px; display: flex; flex-direction: column; gap: 4px; font-family: Inter, sans-serif; font-size: 11.5px; color: #475467">
+                <sc-for list="{{footList}}" as="f" hint-placeholder-count="3"><span><sup style="font-weight: 700; color: #1E3A5F">{{f.n}}</sup> {{f.t}}</span></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{showPnum}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; justify-content: space-between; margin-top: 28px; padding-top: 8px; border-top: 1px solid #E2E8F0; font-family: Inter, sans-serif; font-size: 11px; color: #64748B"><span>Maxsus AI · lokal tizim · {{todayText}}</span><span>1-sahifa / {{pages}}</span></div>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 6px 12px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 12px; color: #475467">
+            <span>Sahifa 1 / {{pages}}</span><span>{{words}} soʻz</span><span>{{paperText}}</span><span>Oʻzbek (lotin)</span><span>Imlo:  {{spellText}}</span>
+            <span style="margin-left: auto; color: #0F172A; font-weight: 500">{{note}}</span>
+          </div>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{panelOn}}" hint-placeholder-val="{{ false }}">
+      <aside aria-label="Yordamchi panel" style="flex: 1 1 300px; max-width: 360px; min-width: 260px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; display: flex; flex-direction: column; box-sizing: border-box">
+        <div role="tablist" aria-label="Panel" style="display: flex; gap: 2px; padding: 4px 6px 0; border-bottom: 1px solid #E2E8F0">
+          <sc-for list="{{ptabs}}" as="t" hint-placeholder-count="4"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+          <button onClick="{{closePanel}}" aria-label="Panelni yopish" style="margin-left: auto; width: 30px; height: 30px; align-self: center; border-radius: 6px; border: 0; background: transparent; color: #475467; font: inherit; font-size: 16px">×</button>
+        </div>
+        <div class="scrl" style="max-height: 900px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+
+          <sc-if value="{{pSrc}}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{srcCards}}" as="s" hint-placeholder-count="5">
+              <article style="{{s.card}}">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span style="width: 22px; height: 22px; border-radius: 6px; background: #F1F5F9; color: #1E3A5F; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span>
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 2px 5px; border-radius: 4px; background: #E2E8F0; color: #475467">{{s.code}}</span>
+                  <span style="margin-left: auto; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background:  {{s.vBg}}; color:  {{s.vInk}}">{{s.vText}}</span>
+                </div>
+                <b style="font-size: 13px; word-break: break-all">{{s.f}}</b>
+                <span style="font-size: 12px; color: #475467">{{s.m}} · {{s.where}}</span>
+                <p lang="{{s.lang}}" dir="{{s.dir}}" style="margin: 0; font-size: 13px; line-height: 1.55; color: #475467; font-style: italic">{{s.orig}}</p>
+                <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #0F172A; padding: 8px 10px; border-radius: 6px; background: #FFFBEB; box-shadow: inset 3px 0 0 #B45309">{{s.uz}}</p>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                  <button onMouseDown="{{keep}}" onClick="{{s.cite}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Havola qoʻyish</button>
+                  <button onMouseDown="{{keep}}" onClick="{{s.quote}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Iqtibos qoʻyish</button>
+                  <a href="Analyst.dc.html" style="margin-left: auto; align-self: center; font-size: 12px; font-weight: 500; text-decoration: none">Asl hujjat</a>
+                </div>
+              </article>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{pCm}}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{noComments}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #475467">Izohlar yoʻq</span></sc-if>
+            <sc-for list="{{cmList}}" as="m" hint-placeholder-count="2">
+              <article style="{{m.card}}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><b style="color: #0F172A">{{m.who}}</b><span style="color: #64748B">{{m.when}}</span><button onClick="{{m.show}}" style="margin-left: auto; height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 11px; color: #475467">Matnda koʻrsatish</button></div>
+                <span style="font-size: 12px; color: #334155; background: #FFF8E1; padding: 4px 8px; border-radius: 6px">«{{m.quote}}»</span>
+                <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Izoh matni</span><textarea rows="2" value="{{m.text}}" onChange="{{m.edit}}" placeholder="Izoh yozing…" style="width: 100%; box-sizing: border-box; border-radius: 6px; border: 1px solid #CBD5E1; padding: 8px 10px; font: inherit; font-size: 13px; line-height: 1.45; color: #0F172A; resize: vertical"></textarea></label>
+                <div style="display: flex; justify-content: flex-end"><button onClick="{{m.resolve}}" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: #F1F5F9; color: #334155; font: inherit; font-size: 12px; font-weight: 600">Hal qilindi</button></div>
+              </article>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{pAi}}" hint-placeholder-val="{{ false }}">
+            <div class="ai-rail" style="display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 16px; border-radius: 10px">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #334155"><span class="ai-tag">{{aiBadge}}</span>{{aiTitle}}</div>
+            <sc-if value="{{aiEmpty}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 1.5; color: #475467">{{aiMsg}}</span></sc-if>
+            <sc-if value="{{aiHasSrc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #475467; padding: 6px 8px; border-radius: 6px; background: #F1F5F9">{{aiSrc}}</span></sc-if>
+            <sc-if value="{{aiHasOut}}" hint-placeholder-val="{{ false }}">
+              <p class="ai-rail" style="margin: 0; font-size: 14px; line-height: 1.6; color: #0F172A; padding: 10px 12px 10px 16px; border-radius: 8px; background: #FFFFFF; border: 1px solid #CBD5E1">{{aiOut}}</p>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <button class="btn-ai" onMouseDown="{{keep}}" onClick="{{aiReplace}}" style="height: 32px; padding: 0 12px; border-radius: 7px; border: 0; background: #1E3A5F; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">{{aiApplyLabel}}</button>
+                <button onMouseDown="{{keep}}" onClick="{{aiAfter}}" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Pastiga qoʻshish</button>
+                <button onClick="{{aiDismiss}}" style="height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 12px; color: #475467">Bekor</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{aiHasChecks}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{aiChecks}}" as="k" hint-placeholder-count="4"><div style="{{k.style}}"><b style="font-size: 12px">{{k.state}}</b><span style="font-size: 13px; line-height: 1.45; color: #0F172A">{{k.claim}}</span><span style="font-size: 12px; color: #475467">{{k.src}}</span></div></sc-for>
+            </sc-if>
+            <span style="font-size: 11px; color: #64748B">Qoʻllashdan oldin tekshiring</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{pVer}}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{verList}}" as="v" hint-placeholder-count="2"><button onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="{{v.style}}"><b style="font-size: 13px">v{{v.v}} · {{v.label}}</b><span style="font-size: 12px; color: #475467">{{v.when}} · {{v.wordsText}}</span></button></sc-for>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <button onClick="{{verRestore}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A">Shu versiyani tiklash</button>
+              <button onClick="{{verCopy}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A">Nusxalash</button>
+              <button onClick="{{verExport}}" style="height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #0F172A">Eksport</button>
+            </div>
+            <button onClick="{{compare}}" style="height: 34px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467">Joriy matn bilan solishtirish</button>
+            <sc-if value="{{hasDiff}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 12px; font-size: 12px"><span style="color: #334155; font-weight: 600">+{{diffAdd}} soʻz</span><span style="color: #991B1B; font-weight: 600">−{{diffDel}} soʻz</span></div>
+              <div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 13.5px; line-height: 1.7; color: #475467; padding: 10px; border-radius: 6px; background: #F1F5F9; max-height: 420px; overflow: auto"><sc-for list="{{diff}}" as="g" hint-placeholder-count="12"><span style="{{g.style}}">{{g.t}} </span></sc-for></div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </aside>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-labelledby="sv" style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 16px 16px">
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0 8px">
+        <h2 id="sv" style="margin: 0; font-size: 16px; font-weight: 600">Mening hisobotlarim</h2><span title="Faqat siz koʻrasiz · rahbarga faqat yuborgan nusxangiz yetadi" style="display: inline-flex; color: #334155"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <div role="group" aria-label="Hisobotlarni saralash" style="margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap">
+          <sc-for list="{{svTabs}}" as="f" hint-placeholder-count="4"><button aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}<span style="font-size: 11px; opacity: 0.75">{{f.n}}</span></button></sc-for>
+        </div>
+      </div>
+      <sc-for list="{{saved}}" as="r" hint-placeholder-count="5">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 132px 168px 76px; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid #E2E8F0; font-size: 13px">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px; font-weight: 600">{{r.t}}</b><span style="color: #475467">{{r.m}}</span><sc-if value="{{r.hasUpd}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; margin-top: 3px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: #F1F5F9; color: #334155">{{r.upd}}</span></sc-if></div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span style="color: #475467; font-size: 12px">{{r.d}}</span><span style="font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; background:  {{r.bg}}; color:  {{r.ink}}">{{r.s}}</span></div>
+          <span style="justify-self: start; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; background:  {{r.accBg}}; color:  {{r.accInk}}"><sc-if value="{{r.priv}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></sc-if><sc-if value="{{r.shared}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></sc-if>{{r.acc}}</span>
+          <button onClick="{{openBuild}}" style="height: 32px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Ochish</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{svEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 16px 4px; border-top: 1px solid #E2E8F0; font-size: 13px; color: #475467">Bu turda hisobot yoʻq.</p></sc-if>
+    </section>
+    <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section aria-labelledby="clip" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <h2 id="clip" style="margin: 0; font-size: 15px; font-weight: 600">Yigʻilgan parchalar</h2>
+          <span style="font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: #F1F5F9; color: #0F172A">{{clipCount}}</span>
+          <span title="Faqat siz koʻrasiz" style="margin-left: auto; display: inline-flex; color: #334155"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Faqat siz koʻrasiz</span></span>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #475467">Qaysi qoralamaga qoʻyiladi
+          <select value="{{clipT}}" onChange="{{setClipT}}" style="height: 34px; padding: 0 8px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 400; color: #0F172A"><sc-for list="{{myDrafts}}" as="d" hint-placeholder-count="3"><option value="{{d.id}}">{{d.name}}</option></sc-for></select>
+        </label>
+        <sc-for list="{{clips}}" as="k" hint-placeholder-count="3">
+          <article style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #475467"><b style="font-weight: 600; color: #475467">{{k.from}}</b><span>· {{k.when}}</span></div>
+            <span style="font-size: 12px; color: #475467">{{k.ref}}</span>
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #0F172A">{{k.text}}</p>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap">
+              <button onClick="{{k.place}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Qoralamaga qoʻyish</button>
+              <a href="{{k.href}}" style="display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 12px; color: #475467; text-decoration: none">Manba</a>
+              <button onClick="{{k.drop}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Olib tashlash</button>
+            </div>
+          </article>
+        </sc-for>
+        <sc-if value="{{clipEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px; border-radius: 6px; background: #F1F5F9; font-size: 12px; line-height: 1.5; color: #475467">Hozircha parcha yoʻq</p></sc-if>
+        <sc-if value="{{clipNoteOn}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: #334155"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M20 6 9 17l-5-5"/></svg>{{clipNote}}</p></sc-if>
+      </section>
+      <section aria-labelledby="sc" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="sc" style="margin: 0; font-size: 15px; font-weight: 600">Mening muntazam hisobotlarim</h2>
+        <div style="padding: 12px; border-radius: 6px; background: #F1F5F9; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">Haftalik siyosiy sharh</b><span style="font-size: 12px; color: #475467">Har dushanba 08:00 · nusxa rahbariyatga</span></div>
+        <div style="padding: 12px; border-radius: 6px; background: #F1F5F9; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">Oylik xavfsizlik maʼlumotnomasi</b><span style="font-size: 12px; color: #475467">Har oyning 1-sanasi · nusxa rahbariyatga</span></div>
+        <button onClick="{{newSched}}" style="height: 38px; border-radius: 6px; border: 1px dashed #CBD5E1; background: #F1F5F9; color: #0F172A; font: inherit; font-size: 13px; font-weight: 600">+ Muntazam hisobot qoʻshish</button>
+      </section>
+    </div>
+  </div>
+  </sc-if>
+  <sc-if value="{{isTpl}}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-labelledby="tl" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px"><h2 id="tl" style="margin: 0; font-size: 16px; font-weight: 600">Shablonlar</h2><button onClick="{{newTpl}}" style="margin-left: auto; height: 36px; padding: 0 14px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">+ Yangi shablon</button></div>
+      <sc-for list="{{tplCards}}" as="t" hint-placeholder-count="5">
+        <article style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px"><b style="font-size: 14px">{{t.name}}</b><span style="font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background:  {{t.kBg}}; color:  {{t.kInk}}">{{t.kind}}</span></div>
+          <span style="font-size: 13px; color: #475467">{{t.desc}}</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{t.chips}}" as="c" hint-placeholder-count="4"><span style="font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #E2E8F0; color: #475467">{{c}}</span></sc-for></div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <button onClick="{{t.use}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600">Foydalanish</button>
+            <button onClick="{{t.edit}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Tahrirlash</button>
+            <button onClick="{{t.dup}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 12px; color: #475467">Nusxa olish</button>
+            <sc-if value="{{t.mine}}" hint-placeholder-val="{{ false }}"><button onClick="{{t.del}}" style="height: 30px; padding: 0 10px; border-radius: 6px; border: 0; background: transparent; font: inherit; font-size: 12px; color: #991B1B">Oʻchirish</button></sc-if>
+          </div>
+        </article>
+      </sc-for>
+    </section>
+
+    <sc-if value="{{hasDraft}}" hint-placeholder-val="{{ true }}">
+    <section aria-labelledby="te" style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px"><h2 id="te" style="margin: 0; font-size: 16px; font-weight: 600">{{draftTitle}}</h2><button onClick="{{cancelDraft}}" aria-label="Yopish" style="margin-left: auto; width: 32px; height: 32px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; font: inherit; font-size: 16px">×</button></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Shablon nomi<input value="{{dr.name}}" onChange="{{drName}}" style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Hisobot sarlavhasi<input value="{{dr.title}}" onChange="{{drTitle}}" style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A"></label>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Tavsif<textarea rows="2" value="{{dr.desc}}" onChange="{{drDesc}}" style="border-radius: 6px; border: 1px solid #CBD5E1; padding: 8px 10px; font: inherit; font-size: 14px; line-height: 1.5; color: #0F172A; resize: vertical"></textarea></label>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px">
+        <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600">Boʻlimlar va tartibi</span>
+          <sc-for list="{{drSecs}}" as="x" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: #F1F5F9">
+              <label style="display: flex; align-items: center; gap: 8px; flex: 1; font-size: 13px; color: #475467"><input type="checkbox" checked="{{x.on}}" onChange="{{x.toggle}}" style="width: 16px; height: 16px; accent-color: #1E3A5F">{{x.name}}</label>
+              <button onClick="{{x.up}}" aria-label="{{x.upAria}}" style="width: 28px; height: 28px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; font: inherit">↑</button>
+              <button onClick="{{x.down}}" aria-label="{{x.downAria}}" style="width: 28px; height: 28px; border-radius: 6px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467; font: inherit">↓</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600">Asoslar</span>
+          <sc-for list="{{drSrc}}" as="o" hint-placeholder-count="6"><label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #475467"><input type="checkbox" checked="{{o.on}}" onChange="{{o.toggle}}" style="width: 16px; height: 16px; accent-color: #1E3A5F">{{o.label}}</label></sc-for>
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Muntazamlik<select value="{{dr.sched}}" onChange="{{drSched}}" style="height: 34px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 13px; padding: 0 6px; background: #FFFFFF; color: #0F172A"><option value="none">Qoʻlda</option><option value="week">Har hafta</option><option value="month">Har oy</option></select></label>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid #E2E8F0">
+        <button onClick="{{cancelDraft}}" style="height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #475467; font: inherit; font-size: 14px; font-weight: 500">Bekor qilish</button>
+        <button onClick="{{saveDraft}}" style="height: 38px; padding: 0 18px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600">Shablonni saqlash</button>
+      </div>
+    </section>
+    </sc-if>
+    <sc-if value="{{noDraft}}" hint-placeholder-val="{{ false }}">
+      <section style="flex: 2 1 520px; min-width: 0; padding: 28px; border-radius: 6px; border: 1.5px dashed #CBD5E1; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; color: #475467; font-size: 14px; line-height: 1.55">
+        <b style="color: #0F172A; font-size: 15px">Shablonni tanlang</b>
+        <span style="font-size: 13px">{{tplNote}}</span>
+      </section>
+    </sc-if>
+  </div>
+  </sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2950}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const SYS = [
+      { id: "t1", name: "Haftalik siyosiy sharh", desc: "Barcha davlatlar · asosiy voqealar va tendensiyalar", title: "Haftalik siyosiy sharh: chegaradosh davlatlar", secs: ["sum", "chron", "country", "trend", "risk", "rec"], grif: "m", sys: true },
+      { id: "t2", name: "Davlat boʻyicha maʼlumotnoma", desc: "Bitta davlat · ichki siyosat, tashqi aloqalar, Oʻzbekistonga munosabat", title: "Davlat boʻyicha maʼlumotnoma: Afgʻoniston", secs: ["sum", "country", "chron", "risk", "rec"], grif: "m", sys: true },
+      { id: "t3", name: "Mavzu boʻyicha tahlil", desc: "Masalan: siyosiy mojarolar va inqirozlar", title: "Tahlil: mintaqadagi siyosiy mojarolar va inqirozlar", secs: ["sum", "trend", "chron", "country", "risk", "rec"], grif: "m", sys: true },
+      { id: "t4", name: "Rahbariyat uchun 1 sahifalik brifing", desc: "Eng muhim 5 ta voqea va tavsiyalar", title: "Rahbariyat uchun brifing", secs: ["sum", "chron", "rec"], grif: "x", sys: true },
+      { id: "t5", name: "Boʻsh shablon", desc: "Boʻlimlarni oʻzingiz tanlaysiz", title: "Hisobot", secs: ["sum"], grif: "o", sys: true }
+    ];
+    this.state = {
+      tab: "build", tpls: SYS, tpl: 0, period: 0,
+      cs: { KZ: true, KG: true, TJ: true, TM: true, AF: true }, ts:  { 0: true, 1: true, 3: true },
+      secOn:  { sum: true, chron: true, country: true, trend: true, risk: true, rec: true },
+      src:  { inline: true, foot: false, quote: true, conf: true, list: true, annex: false, verified: false, cross: true },
+      grif: "m", more: false, gen: true,
+      editing: false, edited: false, docMounted: true, rtab: "home", panel: null, srcSel: 1, srcPick: "1",
+      nav: true, ruler: true, focus: false, layout: "page", zoom: 100, margins: "normal", orient: "p", cols: 1, hdr: true, pnum: true, spell: true,
+      fmt: {}, font: "Source Serif 4", size: "12", ls: "1.65", painter: false,
+      ribbonOpen: true, colorOpen: false, hlOpen: false, color: "#B42318", hl: "#FFF1A8", paper: "a4",
+      words: 0, outline: [], dirty: false, savedAt: "10:31", note: "",
+      findOpen: false, replOpen: false, find: "", repl: "", found: -1, fpos: 0,
+      tableOpen: false, tr: 3, tc: 3, linkOpen: false, link: "",
+      comments: [{ id: "c1", quote: "Suv xoʻjaligi komissiyasi yigʻilishiga tayyorgarlikni", text: "Delegatsiya tarkibini 1-dekabrgacha yuborish kerak.", who: "Siz", when: "bugun 09:20" }], cmActive: null,
+      foot: [], ai: null, versions: [{ v: 1, label: "AI qoralamasi", when: "10:31", words: null, text: null }], cmpV: 1, diff: null,
+      draft: null, tplNote: "",
+      upd: "open", srcApplied: false, svF: "all", clipT: "brif", clipNote: "", clips: [
+      { id: "k1", from: "Tahlilchi oynasi", when: "bugun 12:20", ref: "Kabul_radio_22-11.mp3 · 00:51 · v2", text: "Savdogarlarning aytishicha, oʻtgan oyda Hayraton porti orqali yuk tashish koʻpaygan.", href: "Analyst.dc.html" },
+      { id: "k2", from: "Tahliliy monitoring", when: "bugun 11:40", ref: "Qaror_chegara_23-11.pdf · Qirgʻiziston", text: "Chegara oʻtish punktlarining ish vaqti 2026-yil 1-dekabrdan boshlab sutkasiga 24 soatgacha uzaytiriladi.", href: "Inbox.dc.html" },
+      { id: "k3", from: "Bilim chati", when: "bugun 12:30", ref: "«Amudaryo boʻyicha qanday xavflar bor?» javobi · 2 manba", text: "Ekspertlar Qoʻshtepa kanali Amudaryo oqimiga taʼsir qilishidan ogohlantirmoqda; quyi oqimda sugʻorish mavsumida suv tanqisligi kutilmoqda.", href: "RagChat.dc.html" }
+    ] };
+    this.edRef = (el) => { this.ed = el; };
+    this.canvasRef = (el) => { this.canvas = el; };
+    this.keep = (e) => { e.preventDefault(); };
+  }
+  now() { const d = new Date(); const p = (n) => (n < 10 ? "0" : "") + n; return p(d.getHours()) + ":" + p(d.getMinutes()); }
+  saveSel() { const sel = window.getSelection(); if (sel && sel.rangeCount && this.ed && this.ed.contains(sel.anchorNode)) this.range = sel.getRangeAt(0).cloneRange(); }
+  restoreSel() { if (!this.range) return; const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(this.range); }
+  exec(cmd, val) {
+    if (!this.ed || !this.state.editing) return;
+    if (document.activeElement !== this.ed) { this.ed.focus(); this.restoreSel(); }
+    try { document.execCommand(cmd, false, val === undefined ? null: val); } catch (e) {}
+    this.saveSel(); this.updFmt(); this.updDoc(true);
+  }
+  html(h) { this.exec("insertHTML", h); }
+  esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  updFmt() {
+    const q = (c) => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+    const f = { bold: q("bold"), italic: q("italic"), underline: q("underline"), strike: q("strikeThrough"), sub: q("subscript"), sup: q("superscript"), ul: q("insertUnorderedList"), ol: q("insertOrderedList"), left: q("justifyLeft"), center: q("justifyCenter"), right: q("justifyRight"), full: q("justifyFull") };
+    let blk = "p"; try { blk = String(document.queryCommandValue("formatBlock") || "p").toLowerCase(); } catch (e) {}
+    f.blk = blk;
+    const key = JSON.stringify(f);
+    if (key !== this.fmtKey) { this.fmtKey = key; this.setState({ fmt: f }); }
+  }
+  updDoc(edit) {
+    const ed = this.ed; if (!ed) return;
+    const txt = ed.innerText || "";
+    const words = (txt.match(/\S+/g) || []).length;
+    const hs = Array.from(ed.querySelectorAll("h2, h3")).map((h) => ({ t: (h.innerText || "").trim().split("\n")[0], lvl: h.tagName === "H3" ? 2 : 1 }));
+    const key = words + "|" + hs.map((h) => h.lvl + h.t).join("/");
+    const patch = {};
+    if (key !== this.docKey) { this.docKey = key; patch.words = words; patch.outline = hs; }
+    if (edit && !this.state.dirty) patch.dirty = true;
+    if (Object.keys(patch).length) this.setState(patch);
+  }
+  startEdit() {
+    if (!this.state.edited) this.frozen = this.live;
+    this.setState({ editing: true, edited: true, tab: "build" });
+    setTimeout(() => { if (this.ed) { if (this.base == null) this.base = this.ed.innerText || ""; this.updDoc(false); } }, 0);
+  }
+  regen() {
+    const txt = this.ed ? this.ed.innerText || "" : "";
+    const vs = this.state.edited ? this.state.versions.concat([{ v: this.state.versions.length + 1, label: "Qayta tayyorlashdan oldin", when: this.now(), words: (txt.match(/\S+/g) || []).length, text: txt }]) : this.state.versions;
+    this.frozen = null; this.base = null; this.docKey = null;
+    this.setState({ edited: false, editing: false, docMounted: false, gen: true, versions: vs, comments: this.state.comments.filter((c) => c.id === "c1"), foot: [], diff: null, dirty: false, panel: null },
+      () => this.setState({ docMounted: true }));
+  }
+  setSize(pt) {
+    this.setState({ size: pt });
+    if (!this.ed || !this.state.editing) return;
+    this.exec("fontSize", "7");
+    this.ed.querySelectorAll('font[size="7"]').forEach((f) => { const sp = document.createElement("span"); sp.style.fontSize = pt + "pt"; while (f.firstChild) sp.appendChild(f.firstChild); f.parentNode.replaceChild(sp, f); });
+    this.updDoc(true);
+  }
+  stepSize(d) {
+    const S = [9, 10, 11, 12, 14, 16, 18, 20, 24, 28];
+    let i = S.indexOf(Number(this.state.size)); if (i < 0) i = 3;
+    const n = S[Math.max(0, Math.min(S.length - 1, i + d))];
+    if (String(n) !== String(this.state.size)) this.setSize(String(n));
+  }
+  cmNav(d) {
+    const ms = this.ed ? Array.from(this.ed.querySelectorAll("mark.cm")) : [];
+    if (!ms.length) { this.setState({ panel: "cm", note: "Hujjatda izoh yoʻq" }); return; }
+    const ids = ms.map((m) => m.getAttribute("data-c"));
+    let i = ids.indexOf(this.state.cmActive);
+    i = i < 0 ? (d > 0 ? 0 : ms.length - 1) : (i + d + ms.length) % ms.length;
+    ms[i].scrollIntoView({ block: "center" });
+    this.setState({ panel: "cm", cmActive: ids[i], note: "Izoh " + (i + 1) + " / " + ms.length });
+  }
+  setLs(v) {
+    this.setState({ ls: v });
+    if (!this.ed || !this.state.editing) return;
+    this.ed.focus(); this.restoreSel();
+    const sel = window.getSelection(); if (!sel.rangeCount) return;
+    const r = sel.getRangeAt(0);
+    this.ed.querySelectorAll("p, h1, h2, h3, li, blockquote").forEach((el) => { if (r.intersectsNode(el)) el.style.lineHeight = v; });
+    this.updDoc(true);
+  }
+  painterClick() {
+    if (this.state.painter) { this.setState({ painter: false, note: "" }); return; }
+    const q = (c) => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+    let color = null; try { color = document.queryCommandValue("foreColor"); } catch (e) {}
+    this.paint = { bold: q("bold"), italic: q("italic"), underline: q("underline"), strikeThrough: q("strikeThrough"), color: color };
+    this.setState({ painter: true, note: "Format nusxalandi — endi boshqa matnni belgilang" });
+  }
+  applyPaint() {
+    const p = this.paint; if (!p) return;
+    const sel = window.getSelection(); if (!sel || sel.isCollapsed) return;
+    ["bold", "italic", "underline", "strikeThrough"].forEach((c) => { let cur = false; try { cur = document.queryCommandState(c); } catch (e) {} if (cur !== p[c]) document.execCommand(c, false, null); });
+    if (p.color) document.execCommand("foreColor", false, p.color);
+    this.paint = null; this.saveSel();
+    this.setState({ painter: false, note: "Format qoʻllandi" }); this.updFmt(); this.updDoc(true);
+  }
+  matches(term) {
+    const out = []; if (!term || !this.ed) return out;
+    const low = term.toLowerCase();
+    const w = document.createTreeWalker(this.ed, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) { const t = n.nodeValue.toLowerCase(); let i = t.indexOf(low); while (i >= 0) { out.push([n, i]); i = t.indexOf(low, i + low.length); } }
+    return out;
+  }
+  findNext() {
+    const term = this.state.find; const m = this.matches(term);
+    if (!m.length) { this.setState({ found: 0, fpos: 0 }); return; }
+    this.fi = this.fi == null ? 0 : (this.fi + 1) % m.length;
+    if (this.fi >= m.length) this.fi = 0;
+    const [n, i] = m[this.fi];
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + term.length);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); this.range = r.cloneRange();
+    if (n.parentElement) n.parentElement.scrollIntoView({ block: "nearest" });
+    this.setState({ found: m.length, fpos: this.fi + 1 });
+  }
+  replaceOne() {
+    const sel = window.getSelection(); const term = this.state.find;
+    if (sel && sel.rangeCount && term && sel.toString().toLowerCase() === term.toLowerCase() && this.ed && this.ed.contains(sel.anchorNode)) { this.ed.focus(); document.execCommand("insertText", false, this.state.repl); this.fi = this.fi == null ? null: this.fi - 1; }
+    this.findNext(); this.updDoc(true);
+  }
+  replaceAll() {
+    const term = this.state.find; const m = this.matches(term);
+    for (let k = m.length - 1; k >= 0; k--) { const [n, i] = m[k]; n.nodeValue = n.nodeValue.slice(0, i) + this.state.repl + n.nodeValue.slice(i + term.length); }
+    this.fi = null; this.setState({ found: 0, fpos: 0, note: m.length + " ta almashtirildi" }); this.updDoc(true);
+  }
+  addComment() {
+    const sel = window.getSelection();
+    if (!this.ed || !sel || !sel.rangeCount || sel.isCollapsed || !this.ed.contains(sel.anchorNode)) { this.setState({ panel: "cm", note: "Izoh uchun avval matnni belgilang" }); return; }
+    const id = "c" + Date.now(); const r = sel.getRangeAt(0); const quote = sel.toString().trim().slice(0, 90);
+    const mk = document.createElement("mark"); mk.className = "cm"; mk.setAttribute("data-c", id);
+    try { r.surroundContents(mk); } catch (e) { mk.appendChild(r.extractContents()); r.insertNode(mk); }
+    sel.removeAllRanges();
+    this.setState({ comments: this.state.comments.concat([{ id: id, quote: quote, text: "", who: "Siz", when: "hozir" }]), panel: "cm", cmActive: id, note: "Izoh qoʻshildi" });
+    this.updDoc(true);
+  }
+  resolveComment(id) {
+    const m = this.ed ? this.ed.querySelector('mark[data-c="' + id + '"]') : null;
+    if (m && m.parentNode) { while (m.firstChild) m.parentNode.insertBefore(m.firstChild, m); m.parentNode.removeChild(m); }
+    this.setState({ comments: this.state.comments.filter((c) => c.id !== id), note: "Izoh hal qilindi" });
+  }
+  showComment(id) {
+    const m = this.ed ? this.ed.querySelector('mark[data-c="' + id + '"]') : null;
+    if (m) m.scrollIntoView({ block: "center" });
+    this.setState({ cmActive: id });
+  }
+  insCite(n) { this.html('<sup class="cite" data-src="' + n + '" contenteditable="false">' + (this.state.src.foot && !this.state.src.inline ? n: "[" + n + "]") + "</sup>&nbsp;"); }
+  insQuote(n) {
+    const s = this.SRC.find((x) => x.n === n); if (!s) return;
+    this.html('<blockquote><p class="orig" lang="' + s.lang + '" dir="' + s.dir + '">' + this.esc(s.orig) + "</p><p>" + this.esc(s.uz) + ' <sup class="cite" data-src="' + n + '" contenteditable="false">[' + n + "]</sup></p></blockquote><p><br></p>");
+  }
+  insFoot() {
+    const n = this.state.foot.length + 1 + (this.state.src.foot ? this.usedSrc().length: 0);
+    this.html('<sup class="cite" contenteditable="false">' + n + "</sup>&nbsp;");
+    this.setState({ foot: this.state.foot.concat([{ n: n, t: "Izoh matni — sahifa ostida chiqadi" }]) });
+  }
+  insToc() {
+    if (!this.ed) return;
+    const hs = Array.from(this.ed.querySelectorAll("h2")).map((h) => this.esc((h.innerText || "").trim()));
+    this.html('<div class="toc" contenteditable="false"><div class="toc-h">Mundarija</div>' + hs.map((t) => "<div>" + t + "</div>").join("") + "</div><p><br></p>");
+  }
+  insTable(r, c) {
+    let h = '<table class="tb"><tbody>';
+    for (let i = 0; i < r; i++) { h += "<tr>"; for (let j = 0; j < c; j++) h += i === 0 ? "<th><br></th>" : "<td><br></td>"; h += "</tr>"; }
+    h += "</tbody></table><p><br></p>";
+    this.setState({ tableOpen: false }); this.html(h);
+  }
+  insChart() {
+    const data = [["AF", 89], ["KG", 74], ["KZ", 63], ["TJ", 58], ["TM", 41]];
+    const bars = data.map((d) => '<span style="height: ' + Math.round(d[1] / 89 * 100) + '%"></span>').join("");
+    const lbl = data.map((d) => "<span>" + d[0] + " · " + d[1] + "</span>").join("");
+    this.html('<figure contenteditable="false"><div class="bars">' + bars + '</div><div class="lbl">' + lbl + "</div><figcaption>1-rasm. Filiallar boʻyicha kelgan materiallar soni</figcaption></figure><p><br></p>");
+  }
+  usedSrc() { return (this.live && this.live.srcRows) || []; }
+  aiRun(kind) {
+    const sel = window.getSelection();
+    const txt = sel && this.ed && sel.rangeCount && this.ed.contains(sel.anchorNode) ? sel.toString().trim() : "";
+    this.saveSel();
+    const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter((x) => x);
+    const RU = { "Hisobot davrida chegaradosh davlatlardan kelgan materiallarda asosiy eʼtibor suv resurslari, chegara va tranzitga qaratildi.": "За отчётный период в материалах из сопредельных стран основное внимание уделялось водным ресурсам, границе и транзиту.", "Qirgʻiziston chegara punktlarini sutka davomida ishlatishga qaror qildi, Afgʻoniston yoʻnalishida esa Qoʻshtepa kanalining Amudaryoga taʼsiri boʻyicha ogohlantirishlar kuchaydi.": "Кыргызстан решил перевести пункты пропуска на круглосуточный режим, а на афганском направлении усилились предупреждения о влиянии канала Кош-Тепа на Амударью.", "Umumiy ohang neytral-ijobiy: ijobiy 44%, salbiy 15%.": "Общая тональность нейтрально-позитивная: позитивных 44%, негативных 15%." };
+    const EN = { "Hisobot davrida chegaradosh davlatlardan kelgan materiallarda asosiy eʼtibor suv resurslari, chegara va tranzitga qaratildi.": "During the reporting period, materials from neighbouring countries focused mainly on water resources, borders and transit.", "Qirgʻiziston chegara punktlarini sutka davomida ishlatishga qaror qildi, Afgʻoniston yoʻnalishida esa Qoʻshtepa kanalining Amudaryoga taʼsiri boʻyicha ogohlantirishlar kuchaydi.": "Kyrgyzstan decided to run its border crossings around the clock, while warnings about the Qosh Tepa canal\u2019s impact on the Amu Darya grew on the Afghan track.", "Umumiy ohang neytral-ijobiy: ijobiy 44%, salbiy 15%.": "The overall tone was neutral to positive: 44% positive, 15% negative." };
+    const T = { formal: "Rasmiy uslubda qayta yozish", short: "Qisqartirish", long: "Kengaytirish", ru: "Rus tiliga tarjima", en: "Ingliz tiliga tarjima", check: "Manbalar bilan tekshirish", sum: "3 jumlali xulosa" };
+    let a = { kind: kind, title: T[kind], src: txt, out: null, msg: "", checks: null, apply: "Almashtirish" };
+    const needSel = ["formal", "short", "long", "ru", "en"].indexOf(kind) >= 0;
+    if (needSel && !txt) a.msg = "Avval hujjatdagi matnni belgilang, soʻng shu tugmani bosing.";
+    else if (kind === "formal") {
+      const rep = [["boshlandi", "boshlab yuborildi"], ["kiritildi", "koʻrib chiqish uchun kiritildi"], ["qaratildi", "qaratilgani qayd etildi"], ["muhokama qilindi", "muhokama etildi"], ["taklif qilinmoqda", "taklif etilmoqda"], ["kerak", "maqsadga muvofiq"], ["ortmoqda", "ortib bormoqda"]];
+      let o = txt; rep.forEach((r) => { o = o.split(r[0]).join(r[1]); });
+      if (o === txt) o = "Qayd etilishicha, " + txt.charAt(0).toLowerCase() + txt.slice(1);
+      a.out = o;
+    } else if (kind === "short") {
+      const ss = sentences(txt);
+      if (ss.length > 1) a.out = ss[0];
+      else { const w = txt.split(/\s+/); a.out = w.slice(0, Math.max(4, Math.ceil(w.length * 0.6))).join(" ").replace(/[,;:]$/, "") + "."; }
+    } else if (kind === "long") a.out = txt.replace(/\s*$/, "") + " Ushbu xulosa chegaradosh davlatlardan kelgan kamida ikki mustaqil manba bilan tasdiqlanadi.";
+    else if (kind === "ru" || kind === "en") {
+      const D = kind === "ru" ? RU: EN; const ss = sentences(txt); let hit = 0;
+      const o = ss.map((x) => { const k = Object.keys(D).find((key) => key.indexOf(x.replace(/\s+$/, "")) >= 0 || x.indexOf(key) >= 0); if (k) { hit++; return D[k]; } return "[…]"; }).join(" ");
+      if (hit) { a.out = o; a.apply = "Tarjima bilan almashtirish"; } else a.msg = "Tarjima faqat «Qisqacha xulosa» uchun tayyor";
+    } else if (kind === "check") {
+      a.checks = [
+        { state: "Tasdiqlangan", claim: "Qirgʻiziston chegara punktlarini sutka davomida ishlatishga qaror qildi", src: "[1] Qaror_chegara_23-11", ok: 1 },
+        { state: "Tasdiqlangan", claim: "Qoʻshtepa kanalining Amudaryoga taʼsiri boʻyicha ogohlantirishlar kuchaydi", src: "[2] Tahlil_ab_Amu_fa", ok: 1 },
+        { state: "Bitta manba", claim: "Ijobiy 44%, salbiy 15%", src: "Faqat monitoring statistikasi — ikkinchi manba qoʻshing", ok: 0 },
+        { state: "Tasdiqlangan", claim: "Hayraton orqali tranzit oʻsdi", src: "[3] Kabul_radio_22-11", ok: 1 }
+      ];
+    } else if (kind === "sum") { a.out = "Hisobot davrida asosiy eʼtibor suv resurslari, chegara va tranzit masalalariga qaratildi. Qirgʻiziston chegara punktlari 1-dekabrdan sutka davomida ishlaydi, Amudaryo boʻyicha esa ogohlantirishlar kuchaymoqda. Suv xoʻjaligi komissiyasi yigʻilishiga tayyorgarlikni shu masalalar bilan muvofiqlashtirish tavsiya etiladi."; a.apply = "Kursor joyiga qoʻyish"; }
+    this.setState({ ai: a, panel: "ai" });
+  }
+  aiApply(mode) {
+    const a = this.state.ai; if (!a || !a.out || !this.ed) return;
+    this.ed.focus(); this.restoreSel();
+    const sel = window.getSelection();
+    if (mode === "after" && sel.rangeCount) sel.collapseToEnd();
+    document.execCommand("insertText", false, (mode === "after" ? " " : "") + a.out);
+    this.saveSel(); this.setState({ ai: null, note: "AI taklifi qoʻllandi" }); this.updDoc(true);
+  }
+  saveVersion() {
+    if (!this.ed) return;
+    const txt = this.ed.innerText || "";
+    const html = this.ed.innerHTML || "";
+    const v = this.state.versions.length + 1;
+    this.setState({ versions: this.state.versions.concat([{ v: v, label: "Qoʻlda saqlangan", when: this.now(), words: (txt.match(/\S+/g) || []).length, text: txt, html: html }]), dirty: false, savedAt: this.now(), note: "v" + v + " saqlandi" });
+  }
+  compareNow() {
+    if (!this.ed) return;
+    const vv = this.state.versions.find((x) => x.v === this.state.cmpV) || this.state.versions[0];
+    const baseText = vv.text != null ? vv.text: (this.base || "");
+    const A = (baseText.match(/\S+/g) || []).slice(0, 1400), B = ((this.ed.innerText || "").match(/\S+/g) || []).slice(0, 1400);
+    const n = A.length, m = B.length;
+    const dp = []; for (let i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const segs = []; let i = 0, j = 0, add = 0, del = 0;
+    const push = (t, w) => { const last = segs[segs.length - 1]; if (last && last.k === t) last.t += " " + w; else segs.push({ k: t, t: w }); };
+    while (i < n && j < m) { if (A[i] === B[j]) { push("eq", A[i]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { push("del", A[i]); i++; del++; } else { push("add", B[j]); j++; add++; } }
+    while (i < n) { push("del", A[i++]); del++; }
+    while (j < m) { push("add", B[j++]); add++; }
+    const compact = segs.map((g) => { if (g.k !== "eq") return g; const w = g.t.split(" "); return w.length > 14 ? { k: "eq", t: w.slice(0, 6).join(" ") + " … " + w.slice(-6).join(" ") } : g; });
+    this.setState({ diff:  { segs: compact, add: add, del: del }, panel: "ver" });
+  }
+  savedVals(s, curT) {
+    const SAVED = [
+      { t: "Haftalik siyosiy sharh", m: "6–13-noyabr · 5 davlat · 58 manba", d: "13-noyabr, 08:00", s: "Rahbariyatga yuborilgan", bg: "#F1F5F9", ink: "#334155", kind: "sent", hasUpd: true, upd: "Rahbariyat izohi · 10:40" },
+      { t: "Mavzu tahlili: suv resurslari", m: "Oktabr · AF, TJ, KG · 41 manba", d: "3-noyabr, 15:20", s: "Tekshirilgan", bg: "#F1F5F9", ink: "#1E3A5F", kind: "checked" },
+      { t: "Davlat maʼlumotnomasi: Qozogʻiston", m: "3-chorak · 96 manba", d: "28-oktabr, 11:05", s: "Tekshirilgan", bg: "#F1F5F9", ink: "#1E3A5F", kind: "checked" },
+      { t: "Rahbariyat uchun brifing", m: "20-noyabr · 5 voqea", d: "Kecha, 09:10", s: "Qoralama", bg: "#F1F5F9", ink: "#334155", kind: "draft", hasUpd: true, upd: "1 manba yangilandi · [3] 03:10" },
+      { t: "Oylik chegara va tranzit maʼlumotnomasi", m: "Oktabr · 5 davlat · 203 manba", d: "1-noyabr, 08:00", s: "Rahbariyatga yuborilgan", bg: "#F1F5F9", ink: "#334155", kind: "sent" }
+    ].map((r) => ({ hasUpd: false, upd: "", ...r, priv: r.kind !== "sent", shared: r.kind === "sent", acc: r.kind === "sent" ? "Siz · rahbariyatda nusxa" : "Faqat siz", accBg: r.kind === "sent" ? "#E2E8F0" : "#F1F5F9", accInk: r.kind === "sent" ? "#475467" : "#1E3A5F" }));
+    const F = [["all", "Hammasi"], ["draft", "Qoralamalar"], ["checked", "Tekshirilgan"], ["sent", "Yuborilgan"]];
+    const svTabs = F.map(([id, label]) => ({ label: label + " ", n: String(id === "all" ? SAVED.length : SAVED.filter((r) => r.kind === id).length), on: s.svF === id ? "true" : "false", pick: () => this.setState({ svF: id }), style: "display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12px; " + (s.svF === id ? "border: 0; background: #0F172A; color: #FFFFFF; font-weight: 600;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;") }));
+    const saved = SAVED.filter((r) => s.svF === "all" || r.kind === s.svF);
+    const myDrafts = [{ id: "brif", name: "Rahbariyat uchun brifing · qoralama" }, { id: "cur", name: curT.name + " · joriy qoralama" }, { id: "new", name: "Yangi qoralama ochish" }];
+    const tName = (myDrafts.find((d) => d.id === s.clipT) || myDrafts[0]).name.split(" · ")[0];
+    const clips = s.clips.map((k, i) => ({ ...k, place: () => this.setState({ clips: s.clips.filter((x) => x.id !== k.id), clipNote: s.clipT === "new" ? "Yangi qoralamaga qoʻyildi" : "«" + tName + "» qoralamasiga qoʻyildi" }), drop: () => this.setState({ clips: s.clips.filter((x) => x.id !== k.id), clipNote: "Parcha olib tashlandi." }) }));
+    return { saved, svTabs, svEmpty: !saved.length, myDrafts, clipT: s.clipT, setClipT: (e) => this.setState({ clipT: e.target.value }), clips, clipCount: String(clips.length), clipEmpty: !clips.length, clipNoteOn: !!s.clipNote, clipNote: s.clipNote, newSched: () => this.setState({ tab: "tpl" }) };
+  }
+  renderVals() {
+    const s = this.state;
+    const pill = (on) => "display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 13px; " + (on ? "border: 0; background: #0F172A; color: #FFFFFF; font-weight: 600;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;");
+    const tabs = [{ id: "build", label: "Yangi hisobot" }, { id: "saved", label: "Mening hisobotlarim" }, { id: "tpl", label: "Shablonlar" }].map((t) => ({ ...t, on: s.tab === t.id ? "true" : "false", pick: () => this.setState({ tab: t.id }),
+      style: "height: 34px; padding: 0 16px; border-radius: 6px; border: 0; font: inherit; font-size: 14px; " + (s.tab === t.id ? "background: #0F172A; color: #FFFFFF; font-weight: 600;" : "background: transparent; color: #475467;") }));
+    const SECN = { sum: "Qisqacha xulosa", chron: "Asosiy voqealar xronologiyasi", country: "Davlatlar kesimida", trend: "Tendensiyalar va statistika", risk: "Xavf va imkoniyatlar baholanishi", rec: "Tavsiyalar" };
+    const ALL = ["sum", "chron", "country", "trend", "risk", "rec"];
+    const secOnFrom = (secs) => { const o = {}; ALL.forEach((k) => { o[k] = secs.indexOf(k) >= 0; }); return o; };
+    const TPL = s.tpls; const curT = TPL[Math.min(s.tpl, TPL.length - 1)];
+    const templates = TPL.map((t, i) => ({ name: t.name, desc: t.desc, mine: !t.sys, on: s.tpl === i ? "true" : "false",
+      pick: () => this.setState({ tpl: i, secOn: secOnFrom(t.secs), grif: t.grif || s.grif, src: t.src ? { ...s.src, ...t.src } : s.src }),
+      style: "display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 6px; font: inherit; text-align: left; color: #0F172A; " + (s.tpl === i ? "border: 1.5px solid #1E3A5F; background: #F1F5F9;" : "border: 1px solid #E2E8F0; background: #FFFFFF;") }));
+    const P = [{ l: "Bugun", key: "today", f: "today", d: "Bugun" }, { l: "Oxirgi 7 kun", key: "week", f: "week", d: "Oxirgi 7 kun" }, { l: "Oxirgi 30 kun", key: "month", f: "month", d: "Oxirgi 30 kun" }, { l: "Shu chorak", key: "quarter", f: "quarter", d: "Shu chorak" }];
+    const periods = P.map((p, i) => ({ label: p.l, on: s.period === i ? "true" : "false", pick: () => this.setState({ period: i }), style: pill(s.period === i) }));
+    const C = [["KZ", "Qozogʻiston"], ["KG", "Qirgʻiziston"], ["TJ", "Tojikiston"], ["TM", "Turkmaniston"], ["AF", "Afgʻoniston"]];
+    const countries = C.map((c) => ({ code: c[0], name: c[1], on: s.cs[c[0]] ? "true" : "false", pick: () => this.setState({ cs:  { ...s.cs, [c[0]]: !s.cs[c[0]] } }), style: pill(!!s.cs[c[0]]) }));
+    const TN = ["Suv resurslari", "Chegara va tranzit", "Energetika", "Ikki tomonlama savdo", "Mintaqaviy xavfsizlik", "Siyosiy mojarolar va inqirozlar", "Ikki tomonlama munosabatlar"];
+    const topics = TN.map((n, i) => ({ name: n, on: s.ts[i] ? "true" : "false", pick: () => this.setState({ ts:  { ...s.ts, [i]: !s.ts[i] } }), style: pill(!!s.ts[i]) }));
+    const order = curT.secs.concat(ALL.filter((k) => curT.secs.indexOf(k) < 0));
+    const sections = order.map((k) => ({ name: SECN[k], on: !!s.secOn[k], toggle: () => this.setState({ secOn:  { ...s.secOn, [k]: !s.secOn[k] } }) }));
+    const SO = [
+      ["inline", "Matnda manbaga havola [1]", "Har bir xulosa yonida manba raqami"],
+      ["foot", "Sahifa osti izohlari", "Manba sahifa pastida koʻrsatiladi"],
+      ["quote", "Asl matndan iqtiboslar", "Asl til va tarjima yonma-yon"],
+      ["conf", "Ishonch darajasi", "Har bir asosiy xulosa uchun"],
+      ["cross", "Kamida 2 manba bilan tasdiqlash", "Bitta manbali xulosalar belgilanadi"],
+      ["verified", "Faqat tekshirilgan manbalar", "Tahlilchi tasdiqlagan tarjimalar"],
+      ["list", "Oxirida manbalar roʻyxati", "Fayl, davlat va sana bilan"],
+      ["annex", "Ilova: asl hujjatlar toʻplami", "PDF sifatida hisobotga biriktiriladi"]
+    ];
+    const srcOptsList = SO.map((o) => ({ label: o[1], hint: o[2], on: !!s.src[o[0]], toggle: () => this.setState({ src:  { ...s.src, [o[0]]: !s.src[o[0]] } }) }));
+    const nC = C.filter((c) => s.cs[c[0]]).length, nT = Object.keys(s.ts).filter((k) => s.ts[k]).length;
+    const cNames = C.filter((c) => s.cs[c[0]]).map((c) => c[1]);
+    const DEMO = [
+      { n: 1, f: "Qaror_chegara_23-11.pdf", code: "KG", m: "Qirgʻiziston · hukumat qarori", where: "23-noyabr · 1-sahifa", lang: "ky", dir: "ltr", orig: "Чек ара өткөөл пункттарынын иш убактысы 2026-жылдын 1-декабрынан тартып суткасына 24 саатка чейин узартылсын.", uz: "Chegara oʻtish punktlarining ish vaqti 2026-yil 1-dekabrdan boshlab sutkasiga 24 soatgacha uzaytirilsin.", ok: true, v: "Tekshirilgan" },
+      { n: 2, f: "Tahlil_ab_Amu_fa.pdf", code: "AF", m: "Afgʻoniston papkasi · ekspert tahlili (fors tilida)", where: "24-noyabr · 2-sahifa", lang: "fa", dir: "rtl", orig: "کارشناسان هشدار می‌دهند که ساخت کانال قوش‌تپه بر جریان آب آمودریا تأثیر می‌گذارد.", uz: "Ekspertlar Qoʻshtepa kanali qurilishi Amudaryo suv oqimiga taʼsir qilishidan ogohlantirmoqda.", ok: true, v: "Tekshirilgan" },
+      { n: 3, f: "Kabul_radio_22-11.mp3", code: "AF", m: "Afgʻoniston · radio transkripsiyasi", where: "22-noyabr · 00:00:51", lang: "ps", dir: "rtl", orig: "سوداګر وايي چې د حیرتان بندر له لارې د توکو لېږد زیات شوی دی.", uz: "Savdogarlarning aytishicha, Hayraton porti orqali yuk tashish koʻpaygan.", ok: true, v: "Tekshirilgan" },
+      { n: 4, f: "Eksport_2026_Q3.xlsx", code: "TM", m: "Turkmaniston · savdo statistikasi", where: "III chorak · «Eksport» varagʻi", lang: "tk", dir: "ltr", orig: "Elektrik energiýasy, mln kWt·sag — 610 (+17%)", uz: "Elektr energiyasi, mln kVt·soat — 610 (+17%)", ok: true, v: "Tekshirilgan" },
+      { n: 5, f: "Elon_Dushanbe_skan.jpg", code: "TJ", m: "Tojikiston · eʼlon (rasmdan matn)", where: "24-noyabr · skan", lang: "tg", dir: "ltr", orig: "Ҷаласаи навбатии комиссияи муштараки хоҷагии об 5 декабр дар шаҳри Душанбе баргузор мегардад.", uz: "Suv xoʻjaligi boʻyicha qoʻshma komissiyaning navbatdagi yigʻilishi 5-dekabr kuni Dushanbe shahrida oʻtkaziladi.", ok: false, v: "Tarjima tekshirilmagan" },
+      { n: 6, f: "Radio_Almaty_24-11.mp3", code: "KZ", m: "Qozogʻiston · radio transkripsiyasi", where: "24-noyabr · 00:00:06", lang: "kk", dir: "ltr", orig: "Өңірлік энергия жүйесіне қосылу бойынша келіссөздер желтоқсанда жалғасады.", uz: "Mintaqaviy energetika tizimiga ulanish boʻyicha muzokaralar dekabrda davom etadi.", ok: true, v: "Tekshirilgan" }
+    ];
+    const rep = s.report && Array.isArray(s.report.sections) ? s.report : null;
+    const secOf = (key) => (rep ? rep.sections.find((item) => item.key === key) : null);
+    let SRC = DEMO;
+    let evAll = [
+      { d: "22-noy", c: "AF", t: "Mozori Sharif – Kobul temir yoʻli tadqiqoti yanvarda boshlanishi eʼlon qilindi; Hayraton orqali tranzit oʻsdi", k: "Radio xabari", n: 3 },
+      { d: "23-noy", c: "KG", t: "Chegara punktlarini 1-dekabrdan 24 soat ishlatish toʻgʻrisida qaror qabul qilindi", k: "Hukumat qarori", n: 1 },
+      { d: "24-noy", c: "TJ", t: "Suv xoʻjaligi komissiyasining 5-dekabrdagi yigʻilishi eʼlon qilindi", k: "Rasmiy eʼlon", n: 5 },
+      { d: "24-noy", c: "AF", t: "Qoʻshtepa kanalining Amudaryoga taʼsiri boʻyicha ekspert tahlili chiqdi", k: "Ekspert tahlili", n: 2 },
+      { d: "24-noy", c: "KZ", t: "Mintaqaviy energetika tizimi boʻyicha muzokaralar dekabrda davom etishi aytildi", k: "Radio xabari", n: 6 },
+      { d: "24-noy", c: "TM", t: "III chorak savdo statistikasi: elektr energiyasi eksporti 17% oshdi", k: "Statistika", n: 4 }
+    ];
+    let byAll = [
+      { c: "AF", name: "Afgʻoniston", n: 24, t: "n", s: 2, text: "Hayraton orqali tranzit oʻsmoqda; Qoʻshtepa kanali boʻyicha ogohlantirishlar; Trans-Afgʻon temir yoʻli tayyorgarligi." },
+      { c: "KG", name: "Qirgʻiziston", n: 17, t: "p", s: 1, text: "Chegara punktlari 24 soat ishlaydi; Toʻxtagʻulda suv kam — qishki energiya tejash choralari." },
+      { c: "KZ", name: "Qozogʻiston", n: 14, t: "p", s: 6, text: "Energetika tizimi boʻyicha muzokaralar; OAV transport yoʻlagi kelishuvini ijobiy baholadi." },
+      { c: "TJ", name: "Tojikiston", n: 11, t: "n", s: 5, text: "Suv xoʻjaligi komissiyasi yigʻilishi; 2027–2030-yillarga elektr energiyasi eksporti dasturi." },
+      { c: "TM", name: "Turkmaniston", n: 9, t: "p", s: 4, text: "Chegara savdosi 12% oshdi; savdo zonasi boʻyicha ishchi guruh tuziladi." }
+    ];
+    let trend = [
+      { name: "Suv resurslari", w: "71%", delta: "+34%" }, { name: "Chegara va tranzit", w: "66%", delta: "+22%" },
+      { name: "Energetika", w: "52%", delta: "+15%" }, { name: "Ikki tomonlama savdo", w: "48%", delta: "+6%" },
+      { name: "Mintaqaviy xavfsizlik", w: "24%", delta: "barqaror" }
+    ];
+    let sumText = "Hisobot davrida chegaradosh davlatlardan kelgan materiallarda asosiy eʼtibor suv resurslari, chegara va tranzitga qaratildi. Qirgʻiziston chegara punktlarini sutka davomida ishlatishga qaror qildi, Afgʻoniston yoʻnalishida esa Qoʻshtepa kanalining Amudaryoga taʼsiri boʻyicha ogohlantirishlar kuchaydi.";
+    let riskText = "Amudaryo havzasida yangi kanal qurilishi sugʻorish mavsumida suv tanqisligini kuchaytirishi mumkin. Toʻxtagʻul suv omborida suv hajmi kamaygani qishda energiya taʼminotiga taʼsir qiladi.";
+    let recText = "Suv xoʻjaligi komissiyasi yigʻilishiga tayyorgarlikni 5-dekabrgacha yakunlash. Chegara punktlaridagi yangi tartib boʻyicha tashuvchilarga tushuntirish tayyorlash.";
+    if (rep) {
+      const names = { KZ: "Qozogʻiston", KG: "Qirgʻiziston", TJ: "Tojikiston", TM: "Turkmaniston", AF: "Afgʻoniston", ALL: "Aniqlanmagan" };
+      SRC = (rep.sources || []).map((x) => ({ n: x.n, f: x.file, code: x.cc || "ALL", m: (names[x.cc] || x.cc || "") + " · " + (x.kind || "Hujjat"), where: x.date || "", lang: "", dir: "ltr", orig: x.text || x.file, uz: x.text || x.file, ok: true, v: x.kind || "" }));
+      evAll = ((secOf("chron") || {}).rows || []);
+      byAll = ((secOf("country") || {}).rows || []).map((b) => ({ ...b, t: "n", s: b.n }));
+      trend = (secOf("trend") || {}).rows || [];
+      sumText = (secOf("sum") || {}).text || "Bu davrda material yoʻq";
+      riskText = (secOf("risk") || {}).text || "Bu davrda material yoʻq";
+      recText = (secOf("rec") || {}).text || "Bu davrda material yoʻq";
+    } else if (!s.reportDemo) {
+      SRC = []; evAll = []; byAll = []; trend = [];
+      sumText = "Hisobot tayyorlanmoqda"; riskText = "Hisobot tayyorlanmoqda"; recText = "Hisobot tayyorlanmoqda";
+    }
+    if (!rep && s.srcApplied && SRC[2]) SRC[2] = { ...SRC[2], uz: "Savdogarlarning aytishicha, oʻtgan oyda Hayraton porti orqali yuk tashish koʻpaygan.", v: "v2 · yangilandi" };
+    this.SRC = SRC;
+    const countryOn = (code) => !code || code === "ALL" || !!s.cs[code];
+    const okSrc = (n) => { const x = SRC.find((q) => q.n === n); return x && (x.ok || !s.src.verified) && countryOn(x.code); };
+    const lab = (n) => (s.src.inline ? "[" + n + "]" : String(n));
+    const showCite = s.src.inline || s.src.foot;
+    const tone = { p: "ijobiy", n: "neytral", x: "salbiy" };
+    evAll = evAll.filter((e) => okSrc(e.n)).map((e) => ({ ...e, lab: showCite ? lab(e.n) : "—" }));
+    byAll = byAll.filter((b) => countryOn(b.c) && (!b.s || okSrc(b.s) || rep)).map((b) => ({ name: b.name, text: b.text, meta: b.n + " material" + (tone[b.t] ? " · " + tone[b.t] : ""), cite: showCite && !!b.s && !rep, n: b.s, lab: lab(b.s) }));
+    const srcRows = SRC.filter((x) => okSrc(x.n));
+    const quotes = SRC.filter((x) => okSrc(x.n)).slice(0, 2).map((x) => ({ lang: x.lang, dir: x.dir, orig: x.orig, uz: x.uz, n: x.n, lab: "[" + x.n + "]" }));
+    const matchCount = rep && rep.counts ? rep.counts.docs : srcRows.length;
+    const GRIF = { m: "MAXFIY · FAQAT XIZMAT FOYDALANISHI UCHUN", x: "XIZMAT FOYDALANISHI UCHUN", o: "" };
+    let k = 0; const num = () => { k++; return k + ". "; };
+    const secs = [];
+    order.forEach((key) => {
+      if (!s.secOn[key]) return;
+      if (key === "sum") secs.push({ isSum: true, h: num() + SECN.sum, text: sumText, cite: showCite && srcRows.length > 1, c1: lab(srcRows[0] ? srcRows[0].n : 1), c2: lab(srcRows[1] ? srcRows[1].n : 2), conf: !rep && s.src.conf, confText: "Ishonch: yuqori" });
+      if (key === "chron" && evAll.length) secs.push({ isChron: true, h: num() + SECN.chron, rows: evAll });
+      else if (key === "chron" && rep) secs.push({ isAnnex: true, h: num() + SECN.chron, text: "Bu davrda material yoʻq" });
+      if (key === "country" && byAll.length) secs.push({ isCountry: true, h: num() + SECN.country, rows: byAll });
+      else if (key === "country" && rep) secs.push({ isAnnex: true, h: num() + SECN.country, text: "Bu davrda material yoʻq" });
+      if (key === "country" && s.src.quote && quotes.length) secs.push({ isQuotes: true, h: num() + "Asl manbalardan iqtiboslar", rows: quotes });
+      if (key === "trend" && trend.length) secs.push({ isTrend: true, h: num() + SECN.trend, rows: trend });
+      else if (key === "trend" && rep) secs.push({ isAnnex: true, h: num() + SECN.trend, text: "Bu davrda material yoʻq" });
+      if (key === "risk") secs.push({ isRisk: true, h: num() + SECN.risk, text: riskText });
+      if (key === "rec") secs.push({ isRec: true, h: num() + SECN.rec, text: recText });
+    });
+    if (s.src.quote && !s.secOn.country && quotes.length) secs.push({ isQuotes: true, h: num() + "Asl manbalardan iqtiboslar", rows: quotes });
+    if (s.src.list) secs.push({ isSrc: true, h: num() + "Manbalar roʻyxati (" + matchCount + " tadan asosiylari)", rows: srcRows.map((x) => ({ f: x.f, m: x.m + " · " + x.where })) });
+    if (s.src.annex) secs.push({ isAnnex: true, h: num() + "Ilova", text: "Asl hujjatlar toʻplami: " + srcRows.length + " ta fayl, asl til va tarjima bilan (PDF, hisobotga biriktirilgan)." });
+    const live = { title: curT.title, grif: "", hasGrif: false, meta: P[s.period].d + " · " + (cNames.length ? cNames.join(", ") : "davlat tanlanmagan") + " · " + matchCount + " ta manba", secs: secs, srcRows: srcRows, foot: s.src.foot && !s.src.inline };
+    this.live = live;
+    const d = s.edited && this.frozen ? this.frozen: live;
+    const ed = s.editing;
+    // Asboblar paneli: bir xil oʻlchamlar. Kichik tugma 32px, matnli tugma 32px, katta tugma 66px, guruh balandligi 96px.
+    const RB = "display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 32px; height: 32px; padding: 0 7px; box-sizing: border-box; border-radius: 6px; border: 0; font: inherit; font-size: 13px; color: #475467; flex-shrink: 0;";
+    const ON = " background: #E2E8F0; color: #0F172A;";
+    const RBON = RB + ON;
+    const RBW = RB + " justify-content: flex-start; padding: 0 9px 0 8px; font-size: 12.5px; white-space: nowrap;";
+    const RBL = "display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-width: 70px; max-width: 88px; height: 66px; padding: 9px 6px 0; box-sizing: border-box; border-radius: 6px; border: 0; font: inherit; font-size: 11.5px; line-height: 1.2; text-align: center; color: #475467; flex-shrink: 0;";
+    const RBQ = "display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 6px; border: 0; font: inherit; color: #475467; flex-shrink: 0;";
+    const GP = "position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; height: 96px; padding: 6px 9px 4px; box-sizing: border-box; flex-shrink: 0;";
+    const SEL = "height: 32px; box-sizing: border-box; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #0F172A; padding: 0 6px;";
+    const POP = "position: absolute; top: calc(100% + 6px); left: 0; z-index: 32; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);";
+    const f = s.fmt;
+    const st = {}; const pr = {};
+    ["bold", "italic", "underline", "strike", "sub", "sup", "ul", "ol", "left", "center", "right", "full"].forEach((x) => { st[x] = f[x] ? RBON: RB; pr[x] = f[x] ? "true" : "false"; });
+    st.painter = s.painter ? RBW + ON: RBW;
+    st.spell = s.spell ? RBL + ON: RBL;
+    const c = {
+      grow: () => this.stepSize(1), shrink: () => this.stepSize(-1),
+      color: () => this.exec("foreColor", s.color), hl: () => this.exec("hiliteColor", s.hl),
+      cmPrev: () => this.cmNav(-1), cmNext: () => this.cmNav(1),
+      undo: () => this.exec("undo"), redo: () => this.exec("redo"), cut: () => this.exec("cut"), copy: () => this.exec("copy"), painter: () => this.painterClick(),
+      bold: () => this.exec("bold"), italic: () => this.exec("italic"), underline: () => this.exec("underline"), strike: () => this.exec("strikeThrough"), sub: () => this.exec("subscript"), sup: () => this.exec("superscript"),
+      clear: () => this.exec("removeFormat"), ul: () => this.exec("insertUnorderedList"), ol: () => this.exec("insertOrderedList"), outdent: () => this.exec("outdent"), indent: () => this.exec("indent"),
+      left: () => this.exec("justifyLeft"), center: () => this.exec("justifyCenter"), right: () => this.exec("justifyRight"), full: () => this.exec("justifyFull"),
+      all: () => { if (this.ed) { this.ed.focus(); document.execCommand("selectAll", false, null); this.saveSel(); } },
+      image: () => this.html('<figure contenteditable="false"><div class="ph">Rasm joyi — faylni sudrab tashlang</div><figcaption>Rasm izohi</figcaption></figure><p><br></p>'),
+      chart: () => this.insChart(), date: () => this.exec("insertText", "21-noyabr 2026-yil"),
+      pb: () => this.html('<div class="pb" contenteditable="false"></div><p><br></p>'), toc: () => this.insToc(),
+      comment: () => this.addComment(), foot: () => this.insFoot(),
+      cite: () => this.insCite(Number(s.srcPick)), quote: () => this.insQuote(Number(s.srcPick)),
+      link: () => { const u = s.link || "lingvo: //hujjat"; this.setState({ linkOpen: false }); this.exec("createLink", u); }
+    };
+    const swatch = (bg, on) => "width: 24px; height: 24px; padding: 0; border-radius: 6px; border: 2px solid #FFFFFF; box-shadow: 0 0 0 " + (on ? "2px #0F172A" : "1px #CBD5E1") + "; background: " + bg + ";";
+    const TC = [["Qora", "#101828"], ["Kulrang", "#667085"], ["Qizil", "#B42318"], ["Toʻq sariq", "#C4320A"], ["Jigarrang", "#93370D"], ["Yashil", "#067647"], ["Moviy", "#026AA2"], ["Koʻk", "#1F3FC0"], ["Binafsha", "#6941C6"], ["Pushti", "#C11574"]];
+    const textColors = TC.map((x) => ({ name: x[0], aria: "Matn rangi: " + x[0], style: swatch(x[1], s.color === x[1]),
+      run: () => { this.setState({ color: x[1], colorOpen: false }); this.exec("foreColor", x[1]); } }));
+    const HC = [["Sariq", "#FFF1A8"], ["Yashil", "#D1FADF"], ["Moviy", "#D1E0FF"], ["Pushti", "#FCE7F6"], ["Toʻq sariq", "#FEDF89"], ["Rangsiz", "transparent"]];
+    const hlColors = HC.map((x) => ({ name: x[0], aria: "Ajratish rangi: " + x[0], style: swatch(x[1] === "transparent" ? "linear-gradient(135deg, #FFFFFF 44%, #F04438 44%, #F04438 56%, #FFFFFF 56%)" : x[1], s.hl === x[1]),
+      run: () => { this.setState({ hl: x[1], hlOpen: false }); this.exec("hiliteColor", x[1]); } }));
+    const SF = "font-family: 'Source Serif 4', serif; height: 22px; line-height: 22px; ";
+    const STY = [["p", "Oddiy", SF + "font-size: 15px; color: #0F172A;"], ["h2", "Sarlavha 1", SF + "font-size: 18px; font-weight: 700; color: #0F172A;"], ["h3", "Sarlavha 2", SF + "font-size: 15px; font-weight: 700; color: #0F172A;"], ["blockquote", "Iqtibos", SF + "font-size: 15px; font-style: italic; color: #475467;"]];
+    const styles = STY.map((y) => { const on = (f.blk || "p") === y[0] || (y[0] === "p" && (f.blk === "div" || !f.blk)); return { label: y[1], prev: y[2], on: on ? "true" : "false", run: () => this.exec("formatBlock", y[0]),
+      style: "display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 66px; height: 62px; padding: 0 3px; box-sizing: border-box; border-radius: 6px; font: inherit; flex-shrink: 0; " + (on ? "border: 1.5px solid #1E3A5F; background: #F1F5F9;" : "border: 1px solid #E2E8F0; background: #FFFFFF;") }; });
+    const RT = [["home", "Asosiy"], ["ins", "Qoʻyish"], ["lay", "Maket"], ["ref", "Manbalar"], ["rev", "Taqriz"], ["view", "Koʻrinish"], ["ai", "AI yordamchi"]];
+    const rtabs = RT.map((t) => { const on = s.rtab === t[0] && s.ribbonOpen; const isAi = t[0] === "ai"; return { label: t[1], on: s.rtab === t[0] ? "true" : "false",
+      pick: () => this.setState({ rtab: t[0], ribbonOpen: true, tableOpen: false, linkOpen: false, colorOpen: false, hlOpen: false }),
+      style: "height: 38px; padding: 0 14px; border: 0; font: inherit; font-size: 13px; white-space: nowrap; " + (isAi ? "color: #312E81; " : on ? "color: #0F172A; " : "color: #475467; ") + (on ? "font-weight: 600; box-shadow: inset 0 -2px 0 " + (isAi ? "#6366F1" : "#0F172A") + ";" : "") }; });
+    const tcells = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { const on = i < s.tr && j < s.tc; tcells.push({ aria: (i + 1) + " qator, " + (j + 1) + " ustun", hover: () => { if (s.tr !== i + 1 || s.tc !== j + 1) this.setState({ tr: i + 1, tc: j + 1 }); }, run: () => this.insTable(i + 1, j + 1), style: "width: 20px; height: 20px; padding: 0; border-radius: 3px; border: 1px solid " + (on ? "#1E3A5F" : "#CBD5E1") + "; background: " + (on ? "#F1F5F9" : "#FFFFFF") + ";" }); }
+    const MARG = { normal: "72px 76px", narrow: "40px 44px", wide: "96px 112px" };
+    const PAPER = { a4: [794, 1123], a5: [559, 794], letter: [816, 1056] };
+    const pp = PAPER[s.paper] || PAPER.a4;
+    const W = s.orient === "l" ? pp[1] : pp[0];
+    const web = s.layout === "web";
+    const pageStyle = ed
+      ? (web ? "width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 6px; padding: 36px 44px;" : "width: " + W + "px; max-width: 100%; margin: 0 auto; box-sizing: border-box; background: #FFFFFF; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: " + MARG[s.margins] + "; zoom: " + (s.zoom / 100) + ";")
+      : "width: 100%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 4px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); padding: 48px 56px;";
+    const canvasStyle = ed ? "height: 900px; padding: 24px; border-radius: 8px; background: #E2E8F0; box-sizing: border-box; position: relative;" : "position: relative;";
+    const ticks = []; for (let i = 0; i <= 20; i++) ticks.push("position: absolute; bottom: 0; left: " + (i * 5) + "%; width: 1px; height: " + (i % 2 === 0 ? "9px" : "5px") + "; background: #94A3B8;");
+    const rulerStyle = "position: relative; width: " + W + "px; max-width: 100%; height: 18px; margin: 0 auto 8px; background: #FFFFFF; border-radius: 4px; box-shadow: inset 0 0 0 1px #CBD5E1; zoom: " + (s.zoom / 100) + ";";
+    const usedFoot = d.foot ? (d.srcRows || []).map((x, i) => ({ n: x.n, t: x.f + " — " + x.m + ", " + x.where })) : [];
+    const footList = usedFoot.concat(s.foot);
+    const pages = Math.max(1, Math.ceil((s.words || 640) / 330));
+    const outline = (s.outline || []).map((o, i) => ({ t: o.t, go: () => { const hs = this.ed ? this.ed.querySelectorAll("h2, h3") : []; if (hs[i]) hs[i].scrollIntoView({ block: "start", behavior: "smooth" }); },
+      style: "text-align: left; padding: 6px 8px; padding-left: " + (o.lvl === 2 ? 20 : 8) + "px; border: 0; border-radius: 6px; font: inherit; font-size: " + (o.lvl === 2 ? 12 : 13) + "px; color: " + (o.lvl === 2 ? "#475467" : "#0F172A") + "; line-height: 1.35;" }));
+    const PT = [["src", "Asoslar"], ["cm", "Izohlar"], ["ai", "AI"], ["ver", "Versiyalar"]];
+    const ptabs = PT.map((t) => ({ label: t[1], on: s.panel === t[0] ? "true" : "false", pick: () => this.setState({ panel: t[0] }),
+      style: "height: 36px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 13px; margin-bottom: -1px; " + (s.panel === t[0] ? "color: #0F172A; font-weight: 600; box-shadow: inset 0 -2px 0 #1E3A5F;" : "color: #475467;") }));
+    const srcCards = (d.srcRows || SRC).map((x) => ({ ...x, vText: x.v, vBg: x.ok ? "#F1F5F9" : "#F1F5F9", vInk: x.ok ? "#334155" : "#334155",
+      card: "border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; " + (s.srcSel === x.n ? "border: 1.5px solid #1E3A5F; background: #F1F5F9;" : "border: 1px solid #E2E8F0; background: #FFFFFF;"),
+      cite: () => this.insCite(x.n), quote: () => this.insQuote(x.n) }));
+    const cmList = s.comments.map((m) => ({ ...m, card: "border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; " + (s.cmActive === m.id ? "border: 1.5px solid #B45309; background: #FFFDF5;" : "border: 1px solid #E2E8F0; background: #FFFFFF;"),
+      edit: (e) => { const v = e.target.value; this.setState({ comments: this.state.comments.map((q) => (q.id === m.id ? { ...q, text: v } : q)) }); },
+      resolve: () => this.resolveComment(m.id), show: () => this.showComment(m.id) }));
+    const ai = s.ai;
+    const aiChecks = ai && ai.checks ? ai.checks.map((q) => ({ ...q, style: "display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px; " + (q.ok ? "background: #F1F5F9; color: #334155;" : "background: #F1F5F9; color: #334155;") })) : [];
+    const verList = s.versions.map((v) => ({ ...v, wordsText: v.words == null ? "asl qoralama" : v.words + " soʻz", on: s.cmpV === v.v ? "true" : "false", pick: () => this.setState({ cmpV: v.v }),
+      style: "display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border-radius: 6px; font: inherit; text-align: left; " + (s.cmpV === v.v ? "border: 1.5px solid #1E3A5F; background: #F1F5F9;" : "border: 1px solid #E2E8F0; background: #FFFFFF;") }));
+    const diff = s.diff ? s.diff.segs.map((g) => ({ t: g.t, style: g.k === "add" ? "background: #F1F5F9; color: #334155;" : g.k === "del" ? "background: #FEE4E2; color: #912018; text-decoration: line-through;" : "" })) : [];
+    const SECN2 = { sum: "Qisqacha xulosa", chron: "Xronologiya", country: "Davlatlar", trend: "Tendensiyalar", risk: "Xavf va imkoniyatlar", rec: "Tavsiyalar" };
+    const GN = { m: "", x: "", o: "" };
+    const tplCards = TPL.map((t, i) => ({ name: t.name, desc: t.desc, mine: !t.sys, kind: t.sys ? "Tizim" : "Mening", kBg: t.sys ? "#E2E8F0" : "#F1F5F9", kInk: t.sys ? "#475467" : "#1E3A5F",
+      chips: t.secs.map((x) => SECN2[x]).concat(t.sched && t.sched !== "none" ? [t.sched === "week" ? "Har hafta" : "Har oy"] : []),
+      use: () => this.setState({ tab: "build", tpl: i, secOn: secOnFrom(t.secs), grif: t.grif || s.grif, src: t.src ? { ...s.src, ...t.src } : s.src }),
+      edit: () => this.setState({ draft:  { id: t.id, sys: t.sys, name: t.name, desc: t.desc, title: t.title, grif: t.grif || "m", sched: t.sched || "none", secs: t.secs.slice(), all: t.secs.concat(ALL.filter((q) => t.secs.indexOf(q) < 0)), src: { ...s.src, ...(t.src || {}) } } }),
+      dup: () => this.setState({ tpls: TPL.concat([{ ...t, id: "u" + Date.now(), name: t.name + " (nusxa)", sys: false }]), tplNote: "Nusxa yaratildi" }),
+      del: () => this.setState({ tpls: TPL.filter((q) => q.id !== t.id), tpl: 0, tplNote: "Shablon oʻchirildi" }) }));
+    const dr = s.draft;
+    const drSecs = dr ? dr.all.map((x, i) => ({ name: SECN[x], on: dr.secs.indexOf(x) >= 0, upAria: SECN[x] + " — yuqoriga", downAria: SECN[x] + " — pastga",
+      toggle: () => { const on = dr.secs.indexOf(x) >= 0; const secs = on ? dr.secs.filter((q) => q !== x) : dr.all.filter((q) => q === x || dr.secs.indexOf(q) >= 0); this.setState({ draft:  { ...dr, secs: secs } }); },
+      up: () => { if (i === 0) return; const a = dr.all.slice(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; this.setState({ draft:  { ...dr, all: a, secs: a.filter((q) => dr.secs.indexOf(q) >= 0) } }); },
+      down: () => { if (i === dr.all.length - 1) return; const a = dr.all.slice(); [a[i + 1], a[i]] = [a[i], a[i + 1]]; this.setState({ draft:  { ...dr, all: a, secs: a.filter((q) => dr.secs.indexOf(q) >= 0) } }); } })) : [];
+    const drSrc = dr ? SO.filter((o) => o[0] !== "annex").map((o) => ({ label: o[1], on: !!dr.src[o[0]], toggle: () => this.setState({ draft:  { ...dr, src:  { ...dr.src, [o[0]]: !dr.src[o[0]] } } }) })) : [];
+    const setDr = (key) => (e) => { const v = e.target.value; this.setState({ draft:  { ...this.state.draft, [key]: v } }); };
+    const emptyDraft = { id: null, sys: false, name: "Yangi shablon", desc: "", title: "Hisobot", grif: "m", sched: "none", secs: ["sum", "chron", "rec"], all: ALL.slice(), src: { ...s.src } };
+    const close = () => this.setState({ tableOpen: false, linkOpen: false, colorOpen: false, hlOpen: false });
+    return {
+      tabs, isSaved: s.tab === "saved", isTpl: s.tab === "tpl",
+      buildWrap: s.tab === "build" ? "display: flex; flex-direction: column; gap: 10px;" : "display: none;",
+      templates, periods, countries, topics, sections, srcOptsList, matchCount, from: P[s.period].f,
+      more: s.more, moreAria: s.more ? "true" : "false", moreLabel: s.more ? "Yopish" : "Standart · ochish", toggleMore: () => this.setState({ more: !s.more }),
+      grif: s.grif, setGrif: (e) => this.setState({ grif: e.target.value }),
+      generate: () => this.regen(), genLabel: s.gen ? "Qayta tayyorlash" : "Hisobotni tayyorlash",
+      newTpl: () => this.setState({ tab: "tpl", draft: emptyDraft }),
+      saveAsTpl: () => { const secs = order.filter((q) => s.secOn[q]); const n = TPL.filter((t) => !t.sys).length + 1; const t = { id: "u" + Date.now(), name: "Mening shablonim " + n, desc: (cNames.join(", ") || "Barcha davlatlar") + " · " + secs.length + " boʻlim", title: curT.title, secs: secs, grif: s.grif, src: { ...s.src }, sys: false }; this.setState({ tpls: TPL.concat([t]), tpl: TPL.length, note: "Shablon saqlandi" }); },
+      editing: ed, notEditing: !ed, showAside: !ed, showNav: ed && s.nav && !s.focus, panelOn: !!s.panel && (!ed || !s.focus),
+      gapTop: ed ? "0px" : "0px",
+      startEdit: () => this.startEdit(), stopEdit: () => this.setState({ editing: false, findOpen: false, tableOpen: false, linkOpen: false, colorOpen: false, hlOpen: false }),
+      editLabel: s.edited ? "Tahrirlashni davom ettirish" : "Tahrirlash",
+      editedNote: s.edited && !ed,
+      statusChip: "display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; " + (s.edited ? "background: #F1F5F9; color: #0F172A;" : "background: #F1F5F9; color: #334155;"),
+      statusText: s.edited ? "Tahrirlangan qoralama · v" + s.versions.length : "AI qoralamasi · tahlilchi tekshiruvi kerak",
+      docName: curT.name + " · qoralama", saveText: s.dirty ? "Saqlanmagan oʻzgarishlar bor" : "Saqlandi · " + s.savedAt, saveInk: s.dirty ? "#334155" : "#334155",
+      saveVer: () => this.saveVersion(),
+      popOpen: s.tableOpen || s.linkOpen || s.colorOpen || s.hlOpen, closePop: close, popKey: (e) => { if (e.key === "Escape") close(); },
+      pop: POP, popLink: POP + " width: 300px; box-sizing: border-box;",
+      rtabs, rHome: s.rtab === "home", rIns: s.rtab === "ins", rLay: s.rtab === "lay", rRef: s.rtab === "ref", rRev: s.rtab === "rev", rView: s.rtab === "view", rAi: s.rtab === "ai",
+      ribbonOpen: s.ribbonOpen, ribbonAria: s.ribbonOpen ? "true" : "false", ribbonLabel: s.ribbonOpen ? "Asboblar panelini yigʻish" : "Asboblar panelini yoyish", ribbonIcon: s.ribbonOpen ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6",
+      toggleRibbon: () => this.setState({ ribbonOpen: !s.ribbonOpen, tableOpen: false, linkOpen: false, colorOpen: false, hlOpen: false }),
+      gp: GP + " border-right: 1px solid #E2E8F0;", gpL: GP,
+      g1: "display: flex; align-items: center; gap: 4px; height: 68px;",
+      g2: "display: flex; flex-direction: column; justify-content: center; gap: 4px; height: 68px;",
+      row: "display: flex; align-items: center; gap: 2px; height: 32px;",
+      gl: "font-size: 11px; line-height: 14px; color: #64748B; text-align: center; white-space: nowrap;",
+      sep: "width: 1px; height: 20px; margin: 0 3px; background: #E2E8F0; flex-shrink: 0;",
+      fieldLbl: "display: flex; align-items: center; gap: 6px; margin-right: 10px; font-size: 12px; color: #475467; white-space: nowrap;",
+      chkLbl: "display: flex; align-items: center; gap: 8px; height: 32px; margin-right: 14px; font-size: 13px; color: #475467; white-space: nowrap;",
+      selFont: SEL + " width: 132px;", selSize: SEL + " width: 58px; padding: 0 4px;", selLs: SEL + " width: 62px; padding: 0 4px; font-size: 12.5px;",
+      selSym: SEL + " width: 150px; font-size: 12.5px;", selMid: SEL + " width: 150px;", selSmall: SEL + " width: 84px;", selSrc: SEL + " width: 250px; font-size: 12.5px;",
+      keep: this.keep, c, st, pr, rb: RB, rbw: RBW, rbl: RBL, rbq: RBQ,
+      rbSplit: "display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 32px; padding: 0; border-radius: 6px 0 0 7px; border: 0; font: inherit; color: #475467;",
+      rbCaret: "display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 32px; padding: 0; border-radius: 0 7px 7px 0; border: 0; font: inherit; color: #475467;",
+      curColor: s.color, curHl: s.hl === "transparent" ? "#FFFFFF" : s.hl,
+      colorOpen: s.colorOpen, colorAria: s.colorOpen ? "true" : "false", hlOpen: s.hlOpen, hlAria: s.hlOpen ? "true" : "false",
+      toggleColor: () => { this.saveSel(); this.setState({ colorOpen: !s.colorOpen, hlOpen: false, tableOpen: false, linkOpen: false }); },
+      toggleHl: () => { this.saveSel(); this.setState({ hlOpen: !s.hlOpen, colorOpen: false, tableOpen: false, linkOpen: false }); },
+      textColors, hlColors,
+      painterAria: s.painter ? "true" : "false",
+      styles,
+      font: s.font, setFont: (e) => { const v = e.target.value; this.setState({ font: v }); this.exec("fontName", v); },
+      size: s.size, setSize: (e) => this.setSize(e.target.value),
+      ls: s.ls, setLs: (e) => this.setLs(e.target.value),
+      openFind: () => this.setState({ findOpen: true, replOpen: false }), openRepl: () => this.setState({ findOpen: true, replOpen: true }), closeFind: () => this.setState({ findOpen: false }),
+      findOpen: s.findOpen, replOpen: s.replOpen, find: s.find, repl: s.repl,
+      setFind: (e) => { this.fi = null; this.setState({ find: e.target.value, found: -1 }); }, setRepl: (e) => this.setState({ repl: e.target.value }),
+      findKey: (e) => { if (e.key === "Enter") { e.preventDefault(); this.findNext(); } },
+      findNext: () => this.findNext(), replaceOne: () => this.replaceOne(), replaceAll: () => this.replaceAll(),
+      foundText: s.found < 0 ? "" : (s.found === 0 ? "Topilmadi" : s.fpos + " / " + s.found),
+      tableOpen: s.tableOpen, tableAria: s.tableOpen ? "true" : "false", toggleTable: () => this.setState({ tableOpen: !s.tableOpen, linkOpen: false, colorOpen: false, hlOpen: false }), tcells, tableLabel: "Jadval: " + s.tr + " × " + s.tc,
+      linkOpen: s.linkOpen, linkAria: s.linkOpen ? "true" : "false", toggleLink: () => { this.saveSel(); this.setState({ linkOpen: !s.linkOpen, tableOpen: false, colorOpen: false, hlOpen: false }); }, link: s.link, setLink: (e) => this.setState({ link: e.target.value }),
+      insSym: (e) => { const v = e.target.value; if (v) this.exec("insertText", v); },
+      margins: s.margins, setMargins: (e) => this.setState({ margins: e.target.value }),
+      paper: s.paper, setPaper: (e) => this.setState({ paper: e.target.value }), paperText: ({ a4: "A4", a5: "A5", letter: "Letter" }[s.paper] || "A4") + " · " + (s.orient === "l" ? "albom" : "kitob") + (s.cols === 2 ? " · 2 ustun" : ""),
+      orients: [["p", "Kitob", "M7 3h10v18H7z"], ["l", "Albom", "M3 7h18v10H3z"]].map((o) => ({ label: o[1], icon: o[2], on: s.orient === o[0] ? "true" : "false", pick: () => this.setState({ orient: o[0] }), style: s.orient === o[0] ? RBW + ON : RBW })),
+      colOpts: [[1, "1 ustun", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"], [2, "2 ustun", "M3 4h18v16H3zM12 4v16M6 8h3M6 12h3M15 8h3M15 12h3"]].map((o) => ({ label: o[1], icon: o[2], on: s.cols === o[0] ? "true" : "false", pick: () => this.setState({ cols: o[0] }), style: s.cols === o[0] ? RBW + ON : RBW })),
+      hdr: s.hdr, toggleHdr: () => this.setState({ hdr: !s.hdr }), pnum: s.pnum, togglePnum: () => this.setState({ pnum: !s.pnum }),
+      srcPick: s.srcPick, setSrcPick: (e) => this.setState({ srcPick: e.target.value }), srcOpts: SRC.map((x) => ({ v: String(x.n), l: "[" + x.n + "] " + x.f })),
+      showSrc: () => this.setState({ panel: "src" }), showCm: () => this.setState({ panel: "cm" }), cmCount: s.comments.length,
+      spell: s.spell ? "true" : "false", spellAria: s.spell ? "true" : "false", toggleSpell: () => this.setState({ spell: !s.spell }), spellText: s.spell ? "yoqilgan" : "oʻchirilgan",
+      compare: () => this.compareNow(), showVer: () => this.setState({ panel: "ver" }),
+      layouts: [["page", "Sahifa", "M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"], ["web", "Veb", "M3 5h18v14H3zM3 9h18M7 13h10M7 16h6"]].map((o) => ({ label: o[1], icon: o[2], on: s.layout === o[0] ? "true" : "false", pick: () => this.setState({ layout: o[0] }), style: s.layout === o[0] ? RBL + ON : RBL })),
+      nav: s.nav, toggleNav: () => this.setState({ nav: !s.nav }), ruler: s.ruler, toggleRuler: () => this.setState({ ruler: !s.ruler }), focus: s.focus, toggleFocus: () => this.setState({ focus: !s.focus }),
+      zoomLabel: s.zoom + "%", zoomIn: () => this.setState({ zoom: Math.min(200, s.zoom + 10) }), zoomOut: () => this.setState({ zoom: Math.max(50, s.zoom - 10) }), zoomReset: () => this.setState({ zoom: 100 }),
+      aiSel: [["formal", "Rasmiy uslub"], ["short", "Qisqartirish"], ["long", "Kengaytirish"]].map((a) => ({ label: a[1], run: () => this.aiRun(a[0]) })),
+      aiTr: [["ru", "RU", "Rus tiliga"], ["en", "EN", "Ingliz tiliga"]].map((a) => ({ code: a[1], label: a[2], run: () => this.aiRun(a[0]) })),
+      aiDoc: [["check", "Faktlarni tekshirish", "M9 12l2 2 4-4M21 12a9 9 0 1 1-9-9"], ["sum", "3 jumlali xulosa", "M4 6h16M4 12h11M4 18h7"]].map((a) => ({ label: a[1], icon: a[2], run: () => this.aiRun(a[0]) })),
+      canvasRef: this.canvasRef, canvasStyle, pageStyle, showRuler: ed && s.ruler && !web, rulerStyle, ticks,
+      showHdr: s.hdr, hdrLeft: d.title, hdrRight: "",
+      docMounted: s.docMounted, edRef: this.edRef, ce: ed ? "true" : "false", d: d,
+      docStyle: "column-count: " + (ed ? s.cols : 1) + "; column-gap: 32px;",
+      edInput: () => this.updDoc(true),
+      edSel: () => { this.saveSel(); if (this.paint) this.applyPaint(); this.updFmt(); },
+      edClick: (e) => { const t = e.target; const ci = t.closest ? t.closest(".cite") : null; const cm = t.closest ? t.closest("mark.cm") : null; if (ci && ci.getAttribute("data-src")) this.setState({ panel: "src", srcSel: Number(ci.getAttribute("data-src")) }); else if (cm) this.setState({ panel: "cm", cmActive: cm.getAttribute("data-c") }); },
+      edKey: (e) => { if (e.key === "Escape" && (this.state.tableOpen || this.state.linkOpen || this.state.colorOpen || this.state.hlOpen)) close(); if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); this.saveVersion(); } if ((e.ctrlKey || e.metaKey) && (e.key === "f" || e.key === "F")) { e.preventDefault(); this.setState({ findOpen: true, replOpen: false }); } if ((e.ctrlKey || e.metaKey) && (e.key === "h" || e.key === "H")) { e.preventDefault(); this.setState({ findOpen: true, replOpen: true }); } },
+      hasFoot: footList.length > 0, footList, showPnum: s.pnum, todayText: "21-noyabr 2026", pages, words: s.words,
+      note: s.note, outline,
+      ptabs, closePanel: () => this.setState({ panel: null }), pSrc: s.panel === "src", pCm: s.panel === "cm", pAi: s.panel === "ai", pVer: s.panel === "ver",
+      srcCards, cmList, noComments: s.comments.length === 0,
+      aiTitle: ai ? ai.title : "AI yordamchi", aiBadge: ai && ai.checks ? "Tekshiruv ✓" : "Tahlil", aiEmpty: !ai || (!ai.out && !ai.checks), aiMsg: ai ? (ai.msg || "") : "Matnni belgilang va AI amalini tanlang",
+      aiHasSrc: !!(ai && ai.src && ai.out), aiSrc: ai && ai.src ? (ai.src.length > 160 ? ai.src.slice(0, 160) + "…" : ai.src) : "",
+      aiHasOut: !!(ai && ai.out), aiOut: ai && ai.out ? ai.out : "", aiApplyLabel: ai ? ai.apply : "", aiReplace: () => this.aiApply("replace"), aiAfter: () => this.aiApply("after"), aiDismiss: () => this.setState({ ai: null }),
+      aiHasChecks: !!(ai && ai.checks), aiChecks,
+      verList, hasDiff: !!s.diff, diff, diffAdd: s.diff ? s.diff.add : 0, diffDel: s.diff ? s.diff.del : 0,
+      openBuild: () => this.setState({ tab: "build" }),
+      tplCards, hasDraft: !!dr, noDraft: !dr, tplNote: s.tplNote || "Tizim shablonlarini oʻzgartirib, oʻzingizniki sifatida saqlashingiz mumkin.",
+      draftTitle: dr ? (dr.id ? "Shablonni tahrirlash" : "Yangi shablon") : "", dr: dr || emptyDraft, drSecs, drSrc,
+      drName: setDr("name"), drTitle: setDr("title"), drDesc: setDr("desc"), drGrif: setDr("grif"), drSched: setDr("sched"),
+      cancelDraft: () => this.setState({ draft: null }),
+      saveDraft: () => { const x = this.state.draft; if (!x) return; const t = { id: x.id && !x.sys ? x.id : "u" + Date.now(), name: x.name || "Nomsiz shablon", desc: x.desc || "Foydalanuvchi shabloni", title: x.title || "Hisobot", secs: x.secs.length ? x.secs : ["sum"], grif: x.grif, sched: x.sched, src: x.src, sys: false }; const exists = TPL.some((q) => q.id === t.id); const list = exists ? TPL.map((q) => (q.id === t.id ? t: q)) : TPL.concat([t]); this.setState({ tpls: list, draft: null, tplNote: "«" + t.name + "» saqlandi" + (x.sys ? " (tizim shablonidan nusxa sifatida)" : "") }); },
+      updOpen: s.upd === "open", updDone: s.upd === "done", updLaterOn: s.upd === "later",
+      updLater: () => this.setState({ upd: "later" }), updShow: () => this.setState({ upd: "open" }), updClose: () => this.setState({ upd: "closed" }),
+      updApply: () => this.setState({ upd: "done", srcApplied: true, panel: "src", srcSel: 3 }),
+      ...this.savedVals(s, curT)
+    };
+  }
+}
+</script>
+</body>
+</html>

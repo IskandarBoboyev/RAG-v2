@@ -1,0 +1,229 @@
+# Server 3 — 4 ta faol RTX 3070 Ti (har biri 8 GB). 5-karta talab qilinmaydi.
+# Ko'tarish tartibi (shu katalogda): qdrant, denoise, stt, rag, tts, telemetry.
+#   docker compose up -d
+# Og'irliklar ${MODELS_ROOT:-/srv/ai-models} dan :ro. Tarjima compose bilan bir vaqtda ko'tarmang.
+
+name: ai-server3
+
+x-gpu: &gpu-env
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  HF_DATASETS_OFFLINE: "1"
+  CUDA_DEVICE_ORDER: PCI_BUS_ID
+  MODELS_DIR: /models
+
+x-models: &models-ro
+  type: bind
+  source: ${MODELS_ROOT:-/srv/ai-models}
+  target: /models
+  read_only: true
+
+services:
+  ai-denoise-vad-s3:
+    build:
+      context: ./services/denoise-vad
+    image: ai-denoise-vad-s3:local
+    container_name: ai-denoise-vad-s3
+    restart: unless-stopped
+    ports:
+      - "8021:8021"
+    environment:
+      <<: *gpu-env
+      NVIDIA_VISIBLE_DEVICES: ${GPU_DENOISE:-0}
+      CUDA_VISIBLE_DEVICES: "0"
+      HOST_GPU_INDEX: ${GPU_DENOISE:-0}
+      PORT: "8021"
+      SERVICE_NAME: ai-denoise-vad-s3
+      SILERO_VAD_DIR: /models/vad/silero
+      RESEMBLE_ENHANCE_DIR: /models/denoise/resemble-enhance
+      RESEMBLE_DEVICE: cuda:0
+      RESEMBLE_MODE: denoise
+    volumes:
+      - <<: *models-ro
+    shm_size: 1gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_DENOISE:-0}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8021/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks: [ai-s3]
+
+  ai-stt-s3:
+    build:
+      context: ./services/stt
+    image: ai-stt-s3:local
+    container_name: ai-stt-s3
+    restart: unless-stopped
+    ports:
+      - "8022:8022"
+    environment:
+      <<: *gpu-env
+      NVIDIA_VISIBLE_DEVICES: ${GPU_STT:-1}
+      CUDA_VISIBLE_DEVICES: "0"
+      HOST_GPU_INDEX: ${GPU_STT:-1}
+      STT_KEEP_ONE: "1"
+      PORT: "8022"
+      SERVICE_NAME: ai-stt-s3
+      STT_DEVICE: cuda:0
+    volumes:
+      - <<: *models-ro
+    shm_size: 1gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_STT:-1}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8022/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks: [ai-s3]
+
+  ai-rag-s3:
+    build:
+      context: ./services/rag
+    image: ai-rag-s3:local
+    container_name: ai-rag-s3
+    restart: unless-stopped
+    ports:
+      - "8023:8023"
+    environment:
+      <<: *gpu-env
+      NVIDIA_VISIBLE_DEVICES: ${GPU_RAG:-2}
+      CUDA_VISIBLE_DEVICES: "0"
+      HOST_GPU_INDEX: ${GPU_RAG:-2}
+      RAG_DTYPE: ${RAG_DTYPE:-float16}
+      PORT: "8023"
+      SERVICE_NAME: ai-rag-s3
+      RAG_DEVICE: cuda:0
+      EMBED_DIR: /models/rag/embed-v1
+      RERANK_DIR: /models/rag/rerank-v1
+      QDRANT_URL: http://ai-qdrant-s3:6333
+    volumes:
+      - <<: *models-ro
+    shm_size: 1gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_RAG:-2}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8023/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks: [ai-s3]
+
+  ai-tts-s3:
+    build:
+      context: ./services/tts
+    image: ai-tts-s3:local
+    container_name: ai-tts-s3
+    restart: unless-stopped
+    ports:
+      - "8024:8024"
+    environment:
+      <<: *gpu-env
+      NVIDIA_VISIBLE_DEVICES: ${GPU_TTS:-3}
+      CUDA_VISIBLE_DEVICES: "0"
+      HOST_GPU_INDEX: ${GPU_TTS:-3}
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+      PORT: "8024"
+      SERVICE_NAME: ai-tts-s3
+      TTS_DEVICE: cuda:0
+      COSYVOICE_DIR: /models/tts/tabiiy-v1
+      VOICES_DIR: /models/tts/tabiiy-ovozlar-v3
+      TTS_VOICE: Zilola
+    volumes:
+      - <<: *models-ro
+    shm_size: 1gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_TTS:-3}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8024/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks: [ai-s3]
+
+  ai-qdrant-s3:
+    image: qdrant/qdrant:v1.13.4
+    container_name: ai-qdrant-s3
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: "6333"
+      QDRANT__SERVICE__GRPC_PORT: "6334"
+    volumes:
+      - type: bind
+        source: ${QDRANT_DATA:-/srv/ai-data/qdrant}
+        target: /qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks: [ai-s3]
+
+  ai-telemetry-s3:
+    build:
+      context: ./services/telemetry
+    image: ai-telemetry-s3:local
+    container_name: ai-telemetry-s3
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    environment:
+      PORT: "8099"
+      SERVICE_NAME: ai-telemetry-s3
+      TELEMETRY_DIR: /data
+      NVIDIA_VISIBLE_DEVICES: ${ACTIVE_GPU_INDICES:-0,1,2,3}
+      CUDA_VISIBLE_DEVICES: ${ACTIVE_GPU_INDICES:-0,1,2,3}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - type: bind
+        source: ${TELEMETRY_DATA:-/srv/ai-data/telemetry}
+        target: /data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_DENOISE:-0}", "${GPU_STT:-1}", "${GPU_RAG:-2}", "${GPU_TTS:-3}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8099/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks: [ai-s3]
+
+networks:
+  ai-s3:
+    name: ai-server3
+    driver: bridge

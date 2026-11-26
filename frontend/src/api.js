@@ -1,0 +1,99 @@
+async function send(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const token = typeof localStorage !== "undefined" ? localStorage.getItem("lingvo.token") : "";
+  if (token && !headers.Authorization) headers.Authorization = "Bearer " + token;
+  const opts = { ...options, headers };
+  if (opts.body && !(opts.body instanceof FormData) && typeof opts.body !== "string") {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let detail = "";
+    try {
+      const body = await res.clone().json();
+      detail = typeof body.detail === "string" ? body.detail : body.detail ? JSON.stringify(body.detail) : "";
+    } catch (e) { /* javob JSON emas */ }
+    const err = new Error((res.status + " " + (detail || path)).trim());
+    err.status = res.status;
+    err.detail = detail;
+    throw err;
+  }
+  const type = res.headers.get("content-type") || "";
+  if (type.includes("application/json")) return res.json();
+  return res.blob();
+}
+
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export const api = {
+  login: (body) => send("/api/v1/auth/login", { method: "POST", body }),
+  documents: () => send("/api/v1/documents"),
+  document: (id) => send("/api/v1/documents/" + encodeURIComponent(id)),
+  patchChunk: (id, chunkId, body) =>
+    send(`/api/v1/documents/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}`, { method: "PATCH", body }),
+  flag: (id, important) =>
+    send(`/api/v1/documents/${encodeURIComponent(id)}/important`, { method: "POST", body: { important } }),
+  chat: (body) => send("/api/v1/rag/chat", { method: "POST", body }),
+  voiceTurn: (form) => send("/api/v1/voice/turn", { method: "POST", body: form }),
+  transcribe: (form) => send("/api/v1/stt/transcribe", { method: "POST", body: form }),
+  studio: (form) => send("/api/v1/studio/process", { method: "POST", body: form }),
+  studioSave: (body) => send("/api/v1/studio/save", { method: "POST", body }),
+  speak: (text) => send("/api/v1/tts/speak", { method: "POST", body: { text, voice: "Zilola" } }),
+  generateReport: (body) => send("/api/v1/reports/generate", { method: "POST", body }),
+  exportReport: async (format, html, title, grif) => {
+    const headers = { "Content-Type": "application/json" };
+    const token = typeof localStorage !== "undefined" ? localStorage.getItem("lingvo.token") : "";
+    if (token) headers.Authorization = "Bearer " + token;
+    const res = await fetch("/api/v1/reports/export", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ format, html: html || "", title: title || "Hisobot", grif: grif || "" }),
+    });
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const body = await res.json();
+        detail = typeof body.detail === "string" ? body.detail : "";
+      } catch (err) { /* matn emas */ }
+      throw new Error(detail || "Eksport boʻlmadi");
+    }
+    const match = /filename="?([^";]+)"?/i.exec(res.headers.get("content-disposition") || "");
+    saveBlob(await res.blob(), match ? match[1] : "hisobot.docx");
+  },
+  health: () => send("/api/v1/system/health"),
+  inbox: () => send("/api/v1/inbox"),
+  glossary: () => send("/api/v1/glossary"),
+  glossaryEvent: (kind, body) => send("/api/v1/glossary/" + kind, { method: "POST", body: body || {} }),
+  exportGlossary: async () => {
+    const blob = await send("/api/v1/glossary/export?fmt=csv");
+    saveBlob(blob, "glossariy.csv");
+  },
+  adminUsers: () => send("/api/v1/admin/users"),
+  folders: () => send("/api/v1/admin/folders"),
+  browseFolders: (path) => send("/api/v1/admin/folders/browse?path=" + encodeURIComponent(path || "")),
+  patchFolder: (code, body) => send("/api/v1/admin/folders/" + encodeURIComponent(code), { method: "PATCH", body }),
+  scanFolder: (code) => send("/api/v1/admin/folders/" + encodeURIComponent(code) + "/scan", { method: "POST" }),
+  uploadBatch: (form) => send("/api/v1/ingest/upload-batch", { method: "POST", body: form }),
+  archiveImport: (body) => send("/api/v1/admin/archive-import", { method: "POST", body }),
+  batch: (id) => send("/api/v1/ingest/batches/" + encodeURIComponent(id)),
+  settings: () => send("/api/v1/settings"),
+  saveSettings: (body) => send("/api/v1/settings", { method: "PUT", body }),
+  ocr: () => send("/api/v1/ocr"),
+  upload: (path, file) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return send(path, { method: "POST", body: fd });
+  },
+  saveDataset: (body) => send("/api/v1/stt/dataset", { method: "POST", body }),
+  pipelineLive: () => send("/api/v1/pipeline/live"),
+  pipelineRetry: (id) => send("/api/v1/pipeline/" + encodeURIComponent(id) + "/retry", { method: "POST" }),
+  pipelineScan: () => send("/api/v1/pipeline/scan", { method: "POST" }),
+};

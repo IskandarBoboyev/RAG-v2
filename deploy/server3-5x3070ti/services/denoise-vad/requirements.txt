@@ -1,0 +1,23 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20
+numpy==1.26.4
+scipy==1.14.1
+soundfile==0.13.1
+
+# Silero VAD (og'irlik: /models/vad/silero/silero_vad.jit, paket zaxira yo'li)
+silero-vad==5.1.2
+
+# resemble-enhance==0.0.1 Dockerfile da --no-deps bilan; uning inference bog'liqliklari:
+librosa==0.10.2
+omegaconf==2.3.0
+resampy==0.4.3
+rich==13.7.1
+tabulate==0.9.0
+tqdm==4.66.5
+matplotlib==3.7.5
+pandas==2.2.3
+
+# Asosiy image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime (torch/torchaudio cu124).
+# deepspeed: shims/deepspeed (faqat inference importlari).
+# Og'irliklar: /models/vad/silero va /models/denoise/resemble-enhance

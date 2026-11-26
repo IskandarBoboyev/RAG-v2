@@ -1,0 +1,45 @@
+/* Shrift fayllari paket ichida. Google Fonts yo'q.
+   Agar fayl yuklanmasa, tizimdagi shrift ishlatiladi. */
+@font-face {
+  font-family: Inter;
+  src: local("Inter"), local("Segoe UI"), local("DejaVu Sans");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: local("Space Grotesk"), local("Segoe UI"), local("DejaVu Sans");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: local("JetBrains Mono"), local("DejaVu Sans Mono"), local("Cascadia Mono");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: local("Source Serif 4"), local("Source Serif Pro"), local("Georgia"), local("Liberation Serif");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: local("Noto Naskh Arabic"), local("Noto Naskh Arabic Regular"), local("Amiri");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: Inter, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+}
+button, input, select, textarea { font-family: inherit; }
