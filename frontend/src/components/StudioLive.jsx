@@ -62,6 +62,9 @@ export function StudioLive() {
             setErr(msg.detail || "Transkripsiya xatosi");
             setProgress("");
           }
+          if (msg.type === "warning") {
+            setErr(msg.message || "Segment o‘tkazib yuborildi");
+          }
           if (msg.type === "chunk") {
             const index = Number(msg.index) + 1;
             const total = Number(msg.total) || index;

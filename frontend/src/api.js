@@ -57,6 +57,11 @@ export const api = {
   transcribe: (form) => send("/api/v1/stt/transcribe", { method: "POST", body: form }),
   studio: (form) => send("/api/v1/studio/process", { method: "POST", body: form }),
   studioSave: (body) => send("/api/v1/studio/save", { method: "POST", body }),
+  studioExport: async (body) => {
+    const blob = await send("/api/v1/studio/export", { method: "POST", body });
+    saveBlob(blob, body && body.format === "docx" ? "ai-studio.docx" : "ai-studio.txt");
+  },
+  studioSaveKb: (body) => send("/api/v1/studio/save-to-kb", { method: "POST", body }),
   speak: (text) => send("/api/v1/tts/speak", { method: "POST", body: { text, voice: "Zilola" } }),
   generateReport: (body) => send("/api/v1/reports/generate", { method: "POST", body }),
   exportReport: async (format, html, title, grif) => {

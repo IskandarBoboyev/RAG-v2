@@ -1307,11 +1307,69 @@ export function bindPage(name, logic, ctx) {
     const orig = logic.renderVals.bind(logic);
     logic.renderVals = function () {
       const v = orig();
+      const copyKind = (kind) => {
+        const text = kind === "out" ? String(logic.state.studioOut || "") : String(logic.state.fullTranscript || "");
+        if (!text.trim()) {
+          logic.setState({ studioErr: "Nusxa uchun matn yoʻq" });
+          return;
+        }
+        const mark = () => {
+          logic.setState({ copied: kind, studioErr: "" });
+          clearTimeout(logic._copyTimer);
+          logic._copyTimer = setTimeout(() => logic.setState({ copied: "" }), 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(mark).catch(() => logic.setState({ studioErr: "Nusxa olinmadi" }));
+          return;
+        }
+        logic.setState({ studioErr: "Nusxa olinmadi" });
+      };
       v.goSum = () => run("summary");
       v.goTr = () => run("translate");
       v.goRep = () => run("report");
       v.genRep = () => run("report");
       v.sendTask = () => run("task");
+      v.copyTx = () => copyKind("tx");
+      v.copyOut = () => copyKind("out");
+      v.copiedTx = logic.state.copied === "tx";
+      v.copiedOut = logic.state.copied === "out";
+      v.kbNote = logic.state.kbNote || "";
+      v.exportStudio = (event) => {
+        const format = String(event.target.value || "").toLowerCase();
+        event.target.value = "";
+        if (format !== "docx" && format !== "txt") return;
+        const transcript = String(logic.state.fullTranscript || "").trim();
+        const result = String(logic.state.studioOut || "").trim();
+        if (!transcript && !result) {
+          logic.setState({ studioErr: "Eksport uchun matn yoʻq" });
+          return;
+        }
+        logic.setState({ studioErr: "" });
+        api.studioExport({
+          format,
+          title: logic.state.fileName || "AI Studio",
+          transcript,
+          result,
+        }).catch((err) => logic.setState({ studioErr: err?.message || "Eksport boʻlmadi" }));
+      };
+      v.saveKb = () => {
+        const transcript = String(logic.state.fullTranscript || "").trim();
+        const summary = String(logic.state.studioOut || "").trim();
+        if (!transcript && !summary) {
+          logic.setState({ studioErr: "Bazaga qoʻshish uchun matn yoʻq" });
+          return;
+        }
+        logic.setState({ studioErr: "", kbNote: "" });
+        api.studioSaveKb({
+          title: logic.state.fileName || "AI Studio",
+          country_code: "UZ",
+          transcript,
+          summary,
+        }).then((res) => {
+          const n = res && res.rag_chunks_count != null ? res.rag_chunks_count : 0;
+          logic.setState({ kbNote: "Bazaga qoʻshildi (" + n + " boʻlak)", studioErr: "" });
+        }).catch((err) => logic.setState({ studioErr: err?.message || "Bazaga qoʻshilmadi" }));
+      };
       v.saveRep = () => {
         const text = logic.state.studioOut || "";
         if (!text) {
@@ -1347,6 +1405,8 @@ export function bindPage(name, logic, ctx) {
       v.noteOn = !!s.noteOn;
       v.noteOff = !s.noteOn;
       v.noteLabel = s.noteLabel || "Yangi yoʻq";
+      v.notes = Array.isArray(s.notes) ? s.notes : [];
+      v.notesEmpty = v.notes.length === 0;
       return v;
     };
   }
@@ -1355,11 +1415,16 @@ export function bindPage(name, logic, ctx) {
       quiet(api.dashboardSummary()).then((data) => {
         if (!data) return;
         const unread = Number(data.unread_badge || 0);
+        const actions = Array.isArray(data.recent_actions) ? data.recent_actions : [];
         logic.setState({
           noteCount: unread ? String(unread) : "",
           noteChip: unread ? (unread + " ta yangi") : "Yangi yoʻq",
           noteOn: unread > 0,
           noteLabel: unread ? ("Bildirishnomalar, " + unread + " ta yangi") : "Yangi yoʻq",
+          notes: actions.slice(0, 6).map((row) => ({
+            title: row.what || row.file_name || "Harakat",
+            meta: [row.t, row.detail || row.who || ""].filter(Boolean).join(" · "),
+          })),
         });
       });
     };

@@ -9,7 +9,7 @@ function TarjimonPage() {
     <iframe
       title="Tarjimon"
       src={TARJIMON_URL}
-      style={{ width: "100%", height: "100%", border: 0, display: "block", background: "#FFFFFF" }}
+      style={{ flex: "1 1 auto", width: "100%", height: "100%", minHeight: 0, border: 0, display: "block", background: "#FFFFFF", overflow: "hidden" }}
     />
   );
 }

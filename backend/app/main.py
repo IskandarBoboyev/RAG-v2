@@ -67,6 +67,10 @@ async def lifespan(_app: FastAPI):
         pipeline_track.import_translations()
     except Exception:
         logging.getLogger("pipeline").exception("tarjima ko‘chirilmadi")
+    try:
+        cleanup_old_denoise_jobs()
+    except Exception:
+        logging.getLogger("pipeline").exception("denoise papkalari tozalanmadi")
     folder_watcher.start()
     yield
     await folder_watcher.stop()
@@ -106,6 +110,20 @@ class ChatIn(BaseModel):
 class SpeakIn(BaseModel):
     text: str = ""
     voice: str = "Zilola"
+
+
+class StudioExportIn(BaseModel):
+    format: str = "txt"
+    title: str = "AI Studio"
+    transcript: str = ""
+    result: str = ""
+
+
+class StudioKbIn(BaseModel):
+    title: str = ""
+    country_code: str = "UZ"
+    transcript: str = ""
+    summary: str = ""
 
 
 class ReportIn(BaseModel):
@@ -1515,6 +1533,14 @@ def _studio_chunks(wav_path: Path, folder: Path, seconds: int = 25) -> list[tupl
     return chunks
 
 
+def _stt_is_service_error(detail: str) -> bool:
+    text = (detail or "").casefold().replace("ʻ", "'").replace("ʼ", "'")
+    if not text or "bo'sh" in text or "jim" in text:
+        return False
+    marks = ("ulangan", "javob bermadi", "timeout", "connect", "xato", "error", "500", "502")
+    return any(mark in text for mark in marks)
+
+
 @app.post("/api/v1/studio/transcribe-stream")
 async def studio_transcribe_stream(file: UploadFile = File(...)):
     raw = await file.read()
@@ -1542,22 +1568,32 @@ async def studio_transcribe_stream(file: UploadFile = File(...)):
             chunks = await asyncio.to_thread(_studio_speaker_chunks, wav_path, folder)
             total = len(chunks)
             heard = []
-            for index, (start, end, speaker, path) in enumerate(chunks):
-                text, detail = await _stt_text(path.read_bytes(), path.name, "kop-tilli-v1")
+            shown = 0
+            for _index, (start, end, speaker, path) in enumerate(chunks):
+                audio = path.read_bytes()
+                text, detail = await _stt_text(audio, path.name, "kop-tilli-v1")
                 if not text:
-                    text, detail = await _stt_text(path.read_bytes(), path.name, "standart-v9")
-                line = text or detail
+                    fallback, fallback_detail = await _stt_text(audio, path.name, "standart-v9")
+                    if fallback:
+                        text = fallback
+                        detail = ""
+                    elif fallback_detail:
+                        detail = fallback_detail
                 if text:
                     heard.append("[" + speaker + "]: " + text)
-                yield _sse({
-                    "type": "chunk",
-                    "index": index,
-                    "total": total,
-                    "start_sec": start,
-                    "end_sec": end,
-                    "speaker": speaker,
-                    "text": line,
-                })
+                    yield _sse({
+                        "type": "chunk",
+                        "index": shown,
+                        "total": total,
+                        "start_sec": start,
+                        "end_sec": end,
+                        "speaker": speaker,
+                        "text": text,
+                    })
+                    shown += 1
+                    continue
+                if _stt_is_service_error(detail):
+                    yield _sse({"type": "warning", "message": speaker + ": " + detail[:240]})
             yield _sse({"type": "done", "full_transcript": "\n".join(heard).strip()})
         finally:
             tmp.cleanup()
@@ -1609,6 +1645,92 @@ async def studio(
     return {"ok": True, "action": kind, "text": answer}
 
 
+def _studio_plain(title: str, result: str, transcript: str) -> str:
+    blocks = [title.strip() or "AI Studio"]
+    if result.strip():
+        blocks.append("Xulosa / hisobot\n" + result.strip())
+    if transcript.strip():
+        blocks.append("Transkript\n" + transcript.strip())
+    return "\n\n".join(blocks).strip() + "\n"
+
+
+def _studio_docx(title: str, result: str, transcript: str) -> bytes:
+    from io import BytesIO
+
+    from docx import Document
+
+    doc = Document()
+    doc.add_heading(title.strip() or "AI Studio", level=1)
+    if result.strip():
+        doc.add_heading("Xulosa / hisobot", level=2)
+        for paragraph in result.strip().splitlines():
+            doc.add_paragraph(paragraph)
+    if transcript.strip():
+        doc.add_heading("Transkript", level=2)
+        for paragraph in transcript.strip().splitlines():
+            doc.add_paragraph(paragraph)
+    buf = BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+@app.post("/api/v1/studio/export")
+def studio_export(body: StudioExportIn):
+    fmt = (body.format or "").strip().lower()
+    if fmt not in {"docx", "txt"}:
+        raise HTTPException(400, "format: docx yoki txt")
+    title = (body.title or "AI Studio").strip()[:180] or "AI Studio"
+    result = body.result or ""
+    transcript = body.transcript or ""
+    if not result.strip() and not transcript.strip():
+        raise HTTPException(400, "Matn yoʻq")
+    if fmt == "txt":
+        data = _studio_plain(title, result, transcript).encode("utf-8")
+        media = "text/plain; charset=utf-8"
+        name = "ai-studio.txt"
+    else:
+        data = _studio_docx(title, result, transcript)
+        media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        name = "ai-studio.docx"
+    return Response(content=data, media_type=media, headers={"Content-Disposition": 'attachment; filename="' + name + '"'})
+
+
+@app.post("/api/v1/studio/save-to-kb")
+def studio_save_kb(body: StudioKbIn):
+    import hashlib
+
+    from app.config import DEFAULT_CLASSIFICATION
+    from app.services.knowledge import reindex_document
+
+    transcript = (body.transcript or "").strip()
+    summary = (body.summary or "").strip()
+    if not transcript and not summary:
+        raise HTTPException(400, "Matn yoʻq")
+    title = (body.title or "AI Studio").strip()[:240] or "AI Studio"
+    code = (body.country_code or "UZ").strip().upper()[:8] or "UZ"
+    full = transcript or summary
+    digest = hashlib.sha256((title + "\n" + full + "\n" + summary).encode("utf-8")).hexdigest()
+    folder = ROOT.parent / "data" / "studio-kb"
+    folder.mkdir(parents=True, exist_ok=True)
+    safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in title)[:40].strip("-") or "studio"
+    path = folder / (digest[:12] + "-" + safe + ".txt")
+    path.write_text(full, encoding="utf-8")
+    doc_id = db.insert_document(
+        file_name=path.name,
+        file_path=str(path),
+        file_hash=digest,
+        country_code=code,
+        classification=DEFAULT_CLASSIFICATION,
+    )
+    db.save_digest(doc_id, title, summary or full[:400], "AI Studio", full, False)
+    count, err = reindex_document(doc_id, path.name, code, DEFAULT_CLASSIFICATION, "AI Studio", [full, summary])
+    db.mark_rag(doc_id, count)
+    db.audit("index", code, path.name, "AI Studio’dan bilim bazasiga qoʻshildi")
+    if err and count == 0:
+        raise HTTPException(502, err or "Indekslanmadi")
+    return {"ok": True, "document_id": doc_id, "rag_chunks_count": count}
+
+
 @app.post("/api/v1/studio/save")
 def studio_save(body: dict):
     text = str(body.get("text") or "").strip()
@@ -1621,6 +1743,31 @@ def studio_save(body: dict):
 
 _DENOISE_DIR = ROOT.parent / "data" / "studio_denoise"
 _DENOISE_NAMES = {"01_original.wav", "02_denoised.wav", "03_vad.wav"}
+
+
+def cleanup_old_denoise_jobs(max_keep: int = 10, max_age_hours: int = 24) -> int:
+    """24 soatdan eski yoki oxirgi 10 tadan ortiq denoise papkalarini o‘chiradi."""
+    root = _DENOISE_DIR
+    if not root.is_dir():
+        return 0
+    jobs = []
+    for path in root.iterdir():
+        if not path.is_dir():
+            continue
+        try:
+            stamp = path.stat().st_mtime
+        except OSError:
+            continue
+        jobs.append((stamp, path))
+    jobs.sort(key=lambda item: item[0], reverse=True)
+    now = time.time()
+    limit = max_age_hours * 3600
+    removed = 0
+    for index, (stamp, path) in enumerate(jobs):
+        if index >= max_keep or now - stamp > limit:
+            shutil.rmtree(path, ignore_errors=True)
+            removed += 1
+    return removed
 
 
 def _ffmpeg_pcm(src: Path, dest: Path) -> None:
@@ -1679,6 +1826,7 @@ async def studio_denoise(file: UploadFile = File(...)):
         raise HTTPException(400, "Bo‘sh fayl")
     if len(raw) > 200 * 1024 * 1024:
         raise HTTPException(400, "Audio juda katta (max 200 MB)")
+    cleanup_old_denoise_jobs()
     job_id = uuid.uuid4().hex[:16]
     folder = _DENOISE_DIR / job_id
     folder.mkdir(parents=True, exist_ok=True)
