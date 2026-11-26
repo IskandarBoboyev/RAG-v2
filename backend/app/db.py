@@ -125,6 +125,17 @@ def init_db() -> None:
                     created_at TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, id);
+                CREATE TABLE IF NOT EXISTS saved_reports (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT,
+                    template TEXT,
+                    country_code TEXT,
+                    period TEXT,
+                    content_md TEXT,
+                    content_html TEXT,
+                    doc_count INTEGER DEFAULT 0,
+                    created_at TEXT
+                );
                 """
             )
             _ensure_column(conn, "country_folders", "last_error", "TEXT")
@@ -1151,6 +1162,176 @@ def delete_chat(session_id: str) -> bool:
         finally:
             conn.close()
     return True
+
+
+def save_report(title: str, template: str, country_code: str, period: str, content_md: str, content_html: str, doc_count: int) -> int:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute(
+                """
+                INSERT INTO saved_reports
+                    (title, template, country_code, period, content_md, content_html, doc_count, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    (title or "Hisobot")[:240],
+                    (template or "daily")[:40],
+                    (country_code or "")[:80],
+                    (period or "")[:40],
+                    content_md or "",
+                    content_html or "",
+                    int(doc_count or 0),
+                    _now(),
+                ),
+            )
+            conn.commit()
+            return int(cur.lastrowid)
+        finally:
+            conn.close()
+
+
+def list_reports() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, title, template, country_code, period, doc_count, created_at
+                FROM saved_reports
+                ORDER BY id DESC
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+    return [dict(row) for row in rows]
+
+
+def get_report(report_id: int) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute("SELECT * FROM saved_reports WHERE id = ?", (int(report_id),)).fetchone()
+        finally:
+            conn.close()
+    return dict(row) if row else None
+
+
+def delete_report(report_id: int) -> bool:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute("DELETE FROM saved_reports WHERE id = ?", (int(report_id),))
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
+
+
+def monitoring_analytics() -> dict[str, Any]:
+    """Bosh sahifa bilan bir xil hujjat sonlari va 14 kunlik qator."""
+    from datetime import datetime, timedelta
+    from pathlib import Path
+
+    months = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"]
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT d.id, d.file_name, d.headline, d.country_code, d.category, d.created_at,
+                       d.rag_indexed, d.ai_important, d.analyst_important, d.analyst_reviewed,
+                       j.status AS job_status
+                FROM documents d
+                LEFT JOIN pipeline_jobs j ON j.doc_id = d.id
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+
+    def file_bucket(name: str) -> str:
+        suffix = Path(name or "").suffix.lower()
+        if suffix in {".wav", ".mp3", ".ogg", ".m4a", ".webm"}:
+            return "Audio"
+        if suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+            return "Rasm"
+        if suffix in {".pdf", ".doc", ".docx", ".txt", ".xlsx", ".xls", ".odt"}:
+            return "PDF/Hujjat"
+        return "Boshqa"
+
+    def category_bucket(raw: str) -> str:
+        text = (raw or "").casefold()
+        if any(word in text for word in ("transport", "tranzit", "logist")):
+            return "Transport"
+        if any(word in text for word in ("xavf", "xavfsiz", "chegara", "harbiy")):
+            return "Xavfsizlik"
+        if any(word in text for word in ("iqtisod", "savdo", "energi", "moliya")):
+            return "Iqtisodiyot"
+        return "Boshqa"
+
+    total = len(rows)
+    indexed = sum(1 for row in rows if int(row["rag_indexed"] or 0) == 1)
+    failed = sum(1 for row in rows if (row["job_status"] or "") == "failed")
+    important = sum(1 for row in rows if int(row["ai_important"] or 0) == 1 or int(row["analyst_important"] or 0) == 1)
+    reviewed = sum(1 for row in rows if int(row["analyst_reviewed"] or 0) == 1)
+    by_country: dict[str, dict[str, int]] = {}
+    by_file = {"Audio": 0, "Rasm": 0, "PDF/Hujjat": 0, "Boshqa": 0}
+    by_category = {"Transport": 0, "Xavfsizlik": 0, "Iqtisodiyot": 0, "Boshqa": 0}
+    for row in rows:
+        code = (row["country_code"] or "ALL").upper()
+        bucket = by_country.setdefault(code, {"country_code": code, "total": 0, "indexed": 0, "failed": 0, "important": 0})
+        bucket["total"] += 1
+        if int(row["rag_indexed"] or 0) == 1:
+            bucket["indexed"] += 1
+        if (row["job_status"] or "") == "failed":
+            bucket["failed"] += 1
+        if int(row["ai_important"] or 0) == 1 or int(row["analyst_important"] or 0) == 1:
+            bucket["important"] += 1
+        by_file[file_bucket(row["file_name"] or "")] += 1
+        by_category[category_bucket(row["category"] or "")] += 1
+    today = datetime.now(_local_zone()).date()
+    days = [today - timedelta(days=13 - index) for index in range(14)]
+    per_day = {day.isoformat(): 0 for day in days}
+    for row in rows:
+        local = _as_local(row["created_at"] or "")
+        if local is None:
+            continue
+        key = local.date().isoformat()
+        if key in per_day:
+            per_day[key] += 1
+    signals = []
+    for row in rows:
+        is_failed = (row["job_status"] or "") == "failed"
+        is_important = int(row["ai_important"] or 0) == 1 or int(row["analyst_important"] or 0) == 1
+        if not is_failed and not is_important:
+            continue
+        signals.append({
+            "id": int(row["id"]),
+            "file_name": row["file_name"] or "",
+            "headline": row["headline"] or row["file_name"] or "",
+            "country_code": (row["country_code"] or "").upper(),
+            "status": "failed" if is_failed else "important",
+            "created_at": row["created_at"] or "",
+        })
+    signals.sort(key=lambda item: item["created_at"], reverse=True)
+    return {
+        "ok": True,
+        "kpi": {
+            "total_docs": total,
+            "indexed_docs": indexed,
+            "failed_docs": failed,
+            "important_docs": important,
+            "reviewed_docs": reviewed,
+        },
+        "by_country": sorted(by_country.values(), key=lambda item: item["country_code"]),
+        "by_file_type": [{"label": key, "count": value} for key, value in by_file.items()],
+        "by_category": [{"label": key, "count": value} for key, value in by_category.items()],
+        "daily_series": [
+            {"date": day.isoformat(), "label": str(day.day) + "-" + months[day.month - 1], "count": per_day[day.isoformat()]}
+            for day in days
+        ],
+        "recent_signals": signals[:24],
+    }
 
 
 def audit_count(action: str) -> int:

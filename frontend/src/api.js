@@ -64,14 +64,21 @@ export const api = {
   studioSaveKb: (body) => send("/api/v1/studio/save-to-kb", { method: "POST", body }),
   speak: (text) => send("/api/v1/tts/speak", { method: "POST", body: { text, voice: "Zilola" } }),
   generateReport: (body) => send("/api/v1/reports/generate", { method: "POST", body }),
+  reports: () => send("/api/v1/reports"),
+  report: (id) => send("/api/v1/reports/" + encodeURIComponent(id)),
+  deleteReport: (id) => send("/api/v1/reports/" + encodeURIComponent(id), { method: "DELETE" }),
+  monitoring: () => send("/api/v1/monitoring/analytics"),
   exportReport: async (format, html, title, grif) => {
     const headers = { "Content-Type": "application/json" };
     const token = typeof localStorage !== "undefined" ? localStorage.getItem("lingvo.token") : "";
     if (token) headers.Authorization = "Bearer " + token;
+    const body = format && typeof format === "object"
+      ? format
+      : { format, html: html || "", title: title || "Hisobot", grif: grif || "" };
     const res = await fetch("/api/v1/reports/export", {
       method: "POST",
       headers,
-      body: JSON.stringify({ format, html: html || "", title: title || "Hisobot", grif: grif || "" }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) {
       let detail = "";

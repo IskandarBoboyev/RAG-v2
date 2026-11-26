@@ -595,167 +595,144 @@ export function bindPage(name, logic, ctx) {
   }
 
   if (name === "Reports") {
-    const PERIODS = ["today", "week", "month", "quarter"];
-    const TOPICS = ["Suv resurslari", "Chegara va tranzit", "Energetika", "Ikki tomonlama savdo", "Mintaqaviy xavfsizlik", "Siyosiy mojarolar va inqirozlar", "Ikki tomonlama munosabatlar"];
-    const GRIF = { m: "MAXFIY · FAQAT XIZMAT FOYDALANISHI UCHUN", x: "XIZMAT FOYDALANISHI UCHUN", o: "" };
-    const grifOf = () => GRIF[logic.state?.grif] || "";
-    const inPeriod = (iso, period) => {
-      const stamp = Date.parse(iso || "");
-      if (!stamp) return true;
-      if (period === "today") {
-        const start = new Date();
-        start.setHours(0, 0, 0, 0);
-        return stamp >= start.getTime();
+    const TEMPLATES = [
+      ["daily", "Kunlik hisobot"],
+      ["executive", "Rahbariyat brifingi"],
+      ["country", "Davlat boʻyicha maʼlumotnoma"],
+    ];
+    const PERIODS = [
+      ["today", "Bugun"],
+      ["week", "Hafta"],
+      ["month", "Oy"],
+      ["quarter", "Chorak"],
+    ];
+    const COUNTRIES = [["KZ", "Qozogʻiston"], ["KG", "Qirgʻiziston"], ["TJ", "Tojikiston"], ["TM", "Turkmaniston"], ["AF", "Afgʻoniston"]];
+    const sectionText = (report, key) => ((report?.sections || []).find((item) => item.key === key) || {}).text || "";
+    logic.boot = async function () {
+      try {
+        const data = await api.reports();
+        this.setState({ archive: data?.items || [], err: "" });
+      } catch (err) {
+        this.setState({ err: err?.message || "Arxiv yuklanmadi" });
       }
-      const days = { week: 7, month: 30, quarter: 92 }[period] || 7;
-      return Date.now() - stamp <= days * 86400000;
     };
-    logic.captureDraft = function () {
-      if (!this.ed) return;
-      const text = this.ed.innerText || "";
-      const html = inlineHtml(this.ed);
-      const words = (text.match(/\S+/g) || []).length;
-      const rest = (this.state.versions || []).filter((v) => v.label !== "AI qoralamasi");
-      const versions = [{ v: 1, label: "AI qoralamasi", when: this.now(), words, text, html }].concat(rest.map((v, i) => ({ ...v, v: i + 2 })));
-      this.base = text;
-      this.setState({ versions, cmpV: 1, savedAt: this.now() });
-    };
-    logic.regen = function () {
-      const s = this.state || {};
-      const selected = Object.keys(s.cs || {}).filter((k) => s.cs[k]);
-      const topics = Object.keys(s.ts || {}).filter((k) => s.ts[k]).map((k) => TOPICS[Number(k)]).filter(Boolean);
-      let versions = s.versions || [];
-      if ((s.edited || s.editing) && this.ed) {
-        const text = this.ed.innerText || "";
-        versions = versions.concat([{ v: versions.length + 1, label: "Qayta tayyorlashdan oldin", when: this.now(), words: (text.match(/\S+/g) || []).length, text, html: inlineHtml(this.ed) }]);
-      }
-      this._hold = "";
-      this.frozen = null;
-      this.setState({ reportDemo: false, exportErr: "", versions, gen: true });
-      const token = (this._rep = (this._rep || 0) + 1);
-      return api.generateReport({
-        template: s.tpl,
-        period: PERIODS[s.period] || "today",
-        countries: selected.length >= 5 ? [] : selected,
-        topics,
-        sources: s.src || {},
-      }).then((res) => {
-        if (this._rep !== token) return;
-        this.frozen = null;
-        this.setState({ report: res, reportDemo: false, edited: false, editing: false, docMounted: false, freshCount: 0 }, () => {
-          this.setState({ docMounted: true });
-          setTimeout(() => this.captureDraft(), 80);
+    logic.openReport = async function (id) {
+      try {
+        const row = await api.report(id);
+        this.setState({
+          reportId: row.id,
+          title: row.title || "Hisobot",
+          md: row.content_md || "",
+          html: row.content_html || "",
+          summary: "",
+          risk: "",
+          rec: "",
+          sources: [],
+          docCount: row.doc_count || 0,
+          empty: !(row.content_md || row.content_html),
+          err: "",
         });
-      }).catch((err) => {
-        if (this._rep !== token) return;
-        this.setState({ report: null, reportDemo: true, exportErr: "Hisobot olinmadi: " + (err?.message || "server javob bermadi") });
-      });
+      } catch (err) {
+        this.setState({ err: err?.message || "Hisobot ochilmadi" });
+      }
     };
-    logic.copyWhole = async function () {
-      if (!this.ed) return;
-      const ok = await copyHtml(wrapHtml(inlineHtml(this.ed), this.live?.title, grifOf()), this.ed.innerText || "");
-      this.setState({ note: ok ? "Hisobot nusxalandi" : "Nusxalab boʻlmadi", exportErr: ok ? "" : "Nusxalab boʻlmadi" });
-    };
-    logic.copyVersion = async function () {
-      const item = (this.state.versions || []).find((v) => v.v === this.state.cmpV);
-      if (!item?.html) {
-        this.setState({ exportErr: "Bu versiyada asl matn saqlanmagan" });
+    logic.removeReport = async function (id) {
+      try {
+        await api.deleteReport(id);
+      } catch (err) {
+        this.setState({ err: err?.message || "Oʻchirilmadi" });
         return;
       }
-      const ok = await copyHtml(wrapHtml(item.html, this.live?.title, grifOf()), item.text || "");
-      this.setState({ note: ok ? "Versiya nusxalandi" : "Nusxalab boʻlmadi", exportErr: ok ? "" : "Nusxalab boʻlmadi" });
+      const archive = (this.state.archive || []).filter((item) => item.id !== id);
+      const clear = this.state.reportId === id;
+      this.setState({
+        archive,
+        reportId: clear ? null : this.state.reportId,
+        md: clear ? "" : this.state.md,
+        html: clear ? "" : this.state.html,
+        title: clear ? "" : this.state.title,
+        empty: clear ? true : this.state.empty,
+      });
+    };
+    logic.regen = async function () {
+      const s = this.state || {};
+      const selected = Object.keys(s.cs || {}).filter((key) => s.cs[key]);
+      this.setState({ busy: true, err: "" });
+      try {
+        const res = await api.generateReport({
+          template: s.template || "daily",
+          period: s.period || "week",
+          countries: selected.length >= 5 ? [] : selected,
+          topics: [],
+        });
+        const archive = [{ id: res.report_id, title: res.title, template: res.template, period: res.period, doc_count: (res.counts || {}).docs || 0, created_at: res.generated_at }].concat(s.archive || []);
+        this.setState({
+          busy: false,
+          reportId: res.report_id,
+          title: res.title || "Hisobot",
+          md: res.content_md || "",
+          html: res.content_html || "",
+          summary: sectionText(res, "sum"),
+          risk: sectionText(res, "risk"),
+          rec: sectionText(res, "rec"),
+          sources: res.sources || [],
+          docCount: (res.counts || {}).docs || 0,
+          empty: !((res.counts || {}).docs),
+          archive,
+          err: "",
+        });
+      } catch (err) {
+        this.setState({ busy: false, err: err?.message || "Hisobot olinmadi" });
+      }
     };
     logic.exportDocument = function (format) {
-      if (!this.ed) return Promise.reject(new Error("Hisobot ochilmagan"));
-      return api.exportReport(format, inlineHtml(this.ed), this.live?.title || "Hisobot", grifOf()).catch((err) => {
-        this.setState({ exportErr: err?.message || "Eksport boʻlmadi" });
+      const s = this.state || {};
+      if (!s.reportId && !s.md && !s.html) {
+        this.setState({ err: "Avval hisobot tayyorlang" });
+        return Promise.resolve();
+      }
+      return api.exportReport({
+        format,
+        report_id: s.reportId || null,
+        html: s.html || "",
+        content_md: s.md || "",
+        title: s.title || "Hisobot",
+      }).catch((err) => {
+        this.setState({ err: err?.message || "Eksport boʻlmadi" });
         throw err;
       });
     };
-    logic.exportVersion = function () {
-      const item = (this.state.versions || []).find((v) => v.v === this.state.cmpV);
-      if (!item?.html) {
-        this.setState({ exportErr: "Bu versiyada asl matn saqlanmagan" });
-        return Promise.resolve();
-      }
-      return api.exportReport("DOCX (Word)", item.html, this.live?.title || "Hisobot", grifOf()).catch((err) => {
-        this.setState({ exportErr: err?.message || "Eksport boʻlmadi" });
-      });
-    };
-    logic.restoreVersion = function () {
-      const item = (this.state.versions || []).find((v) => v.v === this.state.cmpV);
-      if (!item?.html) {
-        this.setState({ exportErr: "Bu versiyada asl matn saqlanmagan" });
+    logic.copyReport = async function () {
+      const text = String(this.state.md || this.state.summary || "").trim();
+      if (!text) {
+        this.setState({ err: "Nusxa uchun matn yoʻq" });
         return;
       }
-      this._hold = item.html;
-      this.frozen = this.live;
-      this.setState({ edited: true, editing: true, docMounted: false, exportErr: "" }, () => {
-        this.setState({ docMounted: true });
-        setTimeout(() => { if (this.ed) this.ed.innerHTML = item.html; }, 40);
-      });
+      try {
+        await navigator.clipboard.writeText(text);
+        this.setState({ note: "Nusxalandi", err: "" });
+      } catch (err) {
+        this.setState({ err: "Nusxa olinmadi" });
+      }
     };
-    logic.saveVersion = function () {
-      if (!this.ed) return;
-      const text = this.ed.innerText || "";
-      const html = inlineHtml(this.ed);
-      const v = this.state.versions.length + 1;
-      this.setState({ versions: this.state.versions.concat([{ v, label: "Qoʻlda saqlangan", when: this.now(), words: (text.match(/\S+/g) || []).length, text, html }]), dirty: false, savedAt: this.now(), note: "v" + v + " saqlandi" });
-    };
-    const origVals = logic.renderVals.bind(logic);
+    const orig = logic.renderVals.bind(logic);
     logic.renderVals = function () {
-      const v = origVals();
-      const fresh = logic.state.freshCount || 0;
-      v.reportDemo = !!logic.state.reportDemo;
-      v.exportErr = logic.state.exportErr || "";
-      v.freshOn = fresh > 0;
-      v.freshApplyOn = fresh > 0 && !logic.state.editing && !logic.state.edited;
-      v.freshText = fresh + " ta yangi material keldi — Yangilash";
-      v.freshApply = () => { if (!logic.state.editing && !logic.state.edited) logic.regen(); };
-      v.copyDoc = () => logic.copyWhole();
-      v.downloadReport = () => logic.exportDocument("DOCX (Word)");
-      v.verRestore = () => logic.restoreVersion();
-      v.verCopy = () => logic.copyVersion();
-      v.verExport = () => logic.exportVersion();
+      const v = orig();
+      v.templates = TEMPLATES.map(([id, label]) => ({ id, label, pressed: (logic.state.template || "daily") === id ? "true" : "false", pick: () => logic.setState({ template: id }) }));
+      v.periods = PERIODS.map(([id, label]) => ({ id, label, pressed: (logic.state.period || "week") === id ? "true" : "false", pick: () => logic.setState({ period: id }) }));
+      v.countries = COUNTRIES.map(([id, label]) => ({ id, label, pressed: (logic.state.cs || {})[id] ? "true" : "false", pick: () => {
+        const cs = { ...(logic.state.cs || {}) };
+        cs[id] = !cs[id];
+        logic.setState({ cs });
+      } }));
+      v.generate = () => logic.regen();
+      v.openReport = (id) => logic.openReport(id);
+      v.removeReport = (id) => logic.removeReport(id);
+      v.copyReport = () => logic.copyReport();
+      v.downloadPdf = () => logic.exportDocument("PDF");
+      v.downloadReport = () => logic.exportDocument(logic.state.format || "DOCX (Word)");
       return v;
     };
-    const seen = new Set();
-    let primed = false;
-    let stream = null;
-    const onJobs = (ev) => {
-      let data;
-      try { data = JSON.parse(ev.data); } catch (err) { return; }
-      const jobs = (data.jobs || []).filter((job) => job.status === "done");
-      if (!primed) {
-        jobs.forEach((job) => seen.add(job.doc_id));
-        primed = true;
-        return;
-      }
-      const period = PERIODS[logic.state.period] || "today";
-      const selected = Object.keys(logic.state.cs || {}).filter((k) => logic.state.cs[k]);
-      let added = 0;
-      jobs.forEach((job) => {
-        if (seen.has(job.doc_id)) return;
-        seen.add(job.doc_id);
-        const code = String(job.country_code || "").toUpperCase();
-        const countryOk = selected.length >= 5 || selected.length === 0 || selected.includes(code);
-        if (countryOk && inPeriod(job.created_at, period)) added += 1;
-      });
-      if (added) logic.setState({ freshCount: (logic.state.freshCount || 0) + added });
-    };
-    logic.componentDidMount = function () {
-      primed = false;
-      if (stream) stream.close();
-      try {
-        stream = new EventSource("/api/v1/pipeline/stream");
-        stream.onmessage = onJobs;
-      } catch (err) { stream = null; }
-    };
-    logic.componentWillUnmount = function () {
-      if (stream) stream.close();
-      stream = null;
-    };
-    logic.regen();
   }
 
   if (name === "Glossary") {
@@ -1264,9 +1241,18 @@ export function bindPage(name, logic, ctx) {
   }
 
   if (name === "Inbox") {
-    quiet(api.inbox()).then((data) => {
-      if (data && typeof data.threshold === "number") logic.setState({ th: data.threshold });
-    });
+    const apply = (data) => {
+      logic.analytics = data || {};
+      logic.setState({ analytics: data || {}, monErr: "" });
+    };
+    logic.loadAnalytics = async function () {
+      try {
+        apply(await api.monitoring());
+      } catch (err) {
+        this.setState({ monErr: err?.message || "Monitoring yuklanmadi" });
+      }
+    };
+    logic.loadAnalytics();
   }
 
   if (name === "OCR") quiet(api.ocr());

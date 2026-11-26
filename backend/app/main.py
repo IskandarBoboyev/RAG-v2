@@ -139,6 +139,9 @@ class ExportIn(BaseModel):
     html: str = ""
     title: str = "Hisobot"
     grif: str = ""
+    report_id: int | None = None
+    content_md: str = ""
+    content_html: str = ""
 
 
 def _find(doc_id: str) -> dict | None:
@@ -914,18 +917,66 @@ async def voice_turn(
     }
 
 
+@app.get("/api/v1/reports")
+def reports_list():
+    return {"ok": True, "items": db.list_reports()}
+
+
+@app.get("/api/v1/reports/{report_id}")
+def report_get(report_id: int):
+    row = db.get_report(report_id)
+    if row is None:
+        raise HTTPException(404, "Hisobot topilmadi")
+    return {"ok": True, **row}
+
+
+@app.delete("/api/v1/reports/{report_id}")
+def report_delete(report_id: int):
+    if not db.delete_report(report_id):
+        raise HTTPException(404, "Hisobot topilmadi")
+    return {"ok": True}
+
+
 @app.post("/api/v1/reports/generate")
 def generate(body: ReportIn):
     topics = [str(item) for item in (body.topics or [])]
-    return reports.build_report(body.period, body.countries, topics, body.sources)
+    payload = reports.build_report(body.period, body.countries, topics, body.sources, body.template)
+    content_md, content_html = reports.render_bundle(payload["title"], payload["sections"], payload["sources"])
+    codes = [str(code).strip().upper() for code in (body.countries or []) if str(code).strip()]
+    country = ",".join(codes) if codes else "ALL"
+    report_id = db.save_report(
+        payload["title"],
+        payload["template"],
+        country,
+        payload["period"],
+        content_md,
+        content_html,
+        int((payload.get("counts") or {}).get("docs") or 0),
+    )
+    db.audit("report", country if country != "ALL" else "", payload["title"], "Hisobot tayyorlandi")
+    payload["report_id"] = report_id
+    payload["content_md"] = content_md
+    payload["content_html"] = content_html
+    return payload
 
 
 @app.post("/api/v1/reports/export")
 def export_report(body: ExportIn):
-    if not (body.html or "").strip():
+    html = body.html or ""
+    markdown = body.content_md or ""
+    title = body.title or "Hisobot"
+    if body.report_id:
+        row = db.get_report(body.report_id)
+        if row is None:
+            raise HTTPException(404, "Hisobot topilmadi")
+        html = html or row.get("content_html") or ""
+        markdown = markdown or row.get("content_md") or ""
+        if title in {"", "Hisobot"}:
+            title = row.get("title") or title
+    if not html.strip() and not markdown.strip():
         raise HTTPException(400, "Hisobot matni yoʻq")
     try:
-        data, media, name = reports.export_file(body.format, body.html, body.title, body.grif)
+        data, media, name = reports.export_file(body.format, html or "<p></p>", title, body.grif, markdown)
     except (OSError, RuntimeError) as exc:
         raise HTTPException(500, "Eksport boʻlmadi: " + str(exc)[:240]) from exc
     return Response(
@@ -933,6 +984,11 @@ def export_report(body: ExportIn):
         media_type=media,
         headers={"Content-Disposition": 'attachment; filename="' + name + '"'},
     )
+
+
+@app.get("/api/v1/monitoring/analytics")
+def monitoring_analytics():
+    return db.monitoring_analytics()
 
 
 async def _gpus(url: str):

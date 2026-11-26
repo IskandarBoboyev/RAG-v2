@@ -12,7 +12,7 @@ from pathlib import Path
 
 from app import db
 from app.services.ingest import resolve_country
-from app.services.pipeline_track import _body_text, _chat
+from app.services.pipeline_track import _body_text
 
 _COUNTRY_NAMES = {
     "KZ": "Qozogʻiston",
@@ -176,22 +176,107 @@ def _trend(rows: list[dict]) -> list[dict]:
     return [{"name": name, "w": str(round(100 * hits / top)) + "%", "delta": str(hits) + " ta"} for name, hits in counts]
 
 
-def _llm_sections(rows: list[dict]) -> dict[str, str]:
-    blank = {"sum": _LLM_OFF, "risk": _LLM_OFF, "rec": _LLM_OFF}
+_TEMPLATE_STYLE = {
+    "daily": "Kunlik ishchi hisobot uslubida yoz. XULOSA 3–4 gap boʻlsin.",
+    "executive": "Rahbar uchun juda qisqa brifing. XULOSA 2 gapdan oshmasin. TAVSIYALAR eng koʻpi bilan 4 band.",
+    "country": "Davlatlar kesimida yoz. XULOSA da materialda uchragan har bir davlatni alohida gap bilan ayt.",
+}
+
+
+def template_key(template: str | int | None) -> str:
+    if isinstance(template, int) or (isinstance(template, str) and str(template).isdigit()):
+        return {0: "daily", 1: "country", 2: "daily", 3: "executive", 4: "daily"}.get(int(template), "daily")
+    key = str(template or "daily").strip().lower()
+    aliases = {
+        "daily": "daily",
+        "kunlik": "daily",
+        "executive": "executive",
+        "brief": "executive",
+        "rahbar": "executive",
+        "country": "country",
+        "davlat": "country",
+    }
+    return aliases.get(key, "daily")
+
+
+def template_title(template: str) -> str:
+    return {
+        "daily": "Kunlik hisobot",
+        "executive": "Rahbariyat brifingi",
+        "country": "Davlat boʻyicha maʼlumotnoma",
+    }.get(template, "Kunlik hisobot")
+
+
+def _ask_llm(prompt: str) -> str:
+    import os
+
+    import httpx
+
+    qwen = os.getenv("QWEN_URL", "").strip()
+    gemma = os.getenv("GEMMA_URL", "http://192.168.1.47:8000").strip()
+    qwen_model = os.getenv("QWEN_MODEL", "/models/qwen3.6-27b-instruct-Q4_K_M.gguf")
+    gemma_model = os.getenv("GEMMA_MODEL", "/models/gemma-4-31b-it-Q4_K_M.gguf")
+    targets = []
+    if qwen:
+        targets.append((qwen, qwen_model, 0.1))
+    if gemma:
+        targets.append((gemma, gemma_model, 0.0))
+    for url, model, temperature in targets:
+        try:
+            response = httpx.post(
+                url.rstrip("/") + "/v1/chat/completions",
+                json={
+                    "model": model,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "Faqat berilgan hujjatlardagi faktlarni yoz. Hujjatda yoʻq raqam, sana, foiz va nom qoʻshma.",
+                        },
+                        {"role": "user", "content": prompt},
+                    ],
+                    "temperature": temperature,
+                    "max_tokens": 700,
+                    "chat_template_kwargs": {"enable_thinking": False},
+                },
+                timeout=httpx.Timeout(connect=3.0, read=40.0, write=20.0, pool=3.0),
+            )
+            raw = str(response.json()["choices"][0]["message"]["content"] or "")
+        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+            continue
+        raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
+        if raw:
+            return raw
+    return ""
+
+
+def _plain_sections(rows: list[dict]) -> dict[str, str]:
+    lines = []
+    for row in rows[:8]:
+        bit = _excerpt(row["text"], 160) or row["file"]
+        lines.append(row["file"] + ": " + bit)
+    summary = " ".join(lines[:4]) or _EMPTY
+    return {
+        "sum": summary,
+        "risk": "Berilgan hujjatlarda alohida xavf bandi ajratilmagan.",
+        "rec": "Koʻrsatilgan hujjatlarni tahlilchi koʻrib chiqsin.",
+    }
+
+
+def _llm_sections(rows: list[dict], template: str = "daily") -> dict[str, str]:
+    blank = _plain_sections(rows)
     if not rows:
         return {"sum": _EMPTY, "risk": _EMPTY, "rec": _EMPTY}
     blocks = []
     for index, row in enumerate(rows[:8], start=1):
-        blocks.append("[" + str(index) + "] " + row["file"] + "\n" + _excerpt(row["text"], 500))
+        blocks.append("[" + str(index) + "] " + row["file"] + " (" + row["cc"] + ")\n" + _excerpt(row["text"], 500))
     prompt = (
-        "Faqat berilgan materiallarga tayan. Materialda yoʻq fakt, sana va raqam qoʻshma. "
+        _TEMPLATE_STYLE.get(template, _TEMPLATE_STYLE["daily"])
+        + " Faqat berilgan materiallarga tayan. Materialda yoʻq fakt, sana va raqam qoʻshma. "
         "Uchta boʻlimni aynan shu sarlavhalar bilan yoz.\n"
         "XULOSA:\nXAVFLAR:\nTAVSIYALAR:\n\n"
         + "\n\n".join(blocks)
     )
-    import os
-    text, _err = _chat(os.getenv("GEMMA_URL", "http://192.168.1.47:8000"), prompt)
-    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
+    text = _ask_llm(prompt)
     if not text:
         return blank
     parts = {"sum": "", "risk": "", "rec": ""}
@@ -213,8 +298,43 @@ def _llm_sections(rows: list[dict]) -> dict[str, str]:
     return parts
 
 
-def build_report(period: str | int | None, countries: list[str] | None, topics: list[str] | None, sources: dict | None = None) -> dict:
+def render_bundle(title: str, sections: list[dict], sources: list[dict]) -> tuple[str, str]:
+    from html import escape
+
+    chunks_md = ["# " + (title or "Hisobot"), ""]
+    chunks_html = ["<h1>" + escape(title or "Hisobot") + "</h1>"]
+    labels = {"sum": "Xulosa", "risk": "Xavflar", "rec": "Tavsiyalar", "chron": "Xronologiya", "country": "Davlatlar", "trend": "Mavzular"}
+    for section in sections:
+        label = labels.get(section.get("key") or "", section.get("key") or "Boʻlim")
+        chunks_md.append("## " + label)
+        chunks_html.append("<h2>" + escape(label) + "</h2>")
+        if section.get("text"):
+            chunks_md.append(str(section["text"]))
+            chunks_html.append("<p>" + escape(str(section["text"])) + "</p>")
+        for row in section.get("rows") or []:
+            if section.get("key") == "chron":
+                line = str(row.get("d") or "") + " · " + str(row.get("c") or "") + " · " + str(row.get("t") or "")
+            elif section.get("key") == "country":
+                line = str(row.get("name") or row.get("c") or "") + " · " + str(row.get("n") or 0) + " ta. " + str(row.get("text") or "")
+            else:
+                line = str(row.get("name") or "") + " · " + str(row.get("delta") or row.get("w") or "")
+            chunks_md.append("- " + line)
+            chunks_html.append("<p>" + escape(line) + "</p>")
+        chunks_md.append("")
+    if sources:
+        chunks_md.append("## Manbalar")
+        chunks_html.append("<h2>Manbalar</h2><ul>")
+        for source in sources:
+            line = str(source.get("file") or "") + " · " + str(source.get("cc") or "")
+            chunks_md.append("- " + line)
+            chunks_html.append("<li>" + escape(line) + "</li>")
+        chunks_html.append("</ul>")
+    return "\n".join(chunks_md).strip() + "\n", "".join(chunks_html)
+
+
+def build_report(period: str | int | None, countries: list[str] | None, topics: list[str] | None, sources: dict | None = None, template: str | int | None = None) -> dict:
     key = _period_key(period)
+    style = template_key(template)
     rows = _load_rows(key, list(countries or []), list(topics or []))
     by_country: dict[str, int] = {}
     for row in rows:
@@ -223,7 +343,7 @@ def build_report(period: str | int | None, countries: list[str] | None, topics: 
         {"n": index, "file": row["file"], "doc_id": row["id"], "date": row["date"], "cc": row["cc"], "kind": row["kind"], "text": _excerpt(row["text"], 240)}
         for index, row in enumerate(rows, start=1)
     ]
-    written = _llm_sections(rows) if rows else {"sum": _EMPTY, "risk": _EMPTY, "rec": _EMPTY}
+    written = _llm_sections(rows, style) if rows else {"sum": _EMPTY, "risk": _EMPTY, "rec": _EMPTY}
     chron = [
         {"d": row["date"], "c": row["cc"], "t": _excerpt(row["text"], 180) or row["file"], "k": row["kind"], "n": index}
         for index, row in enumerate(rows, start=1)
@@ -255,6 +375,8 @@ def build_report(period: str | int | None, countries: list[str] | None, topics: 
         "offline": False,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "period": key,
+        "template": style,
+        "title": template_title(style),
         "counts": {"docs": len(rows), "by_country": by_country},
         "sections": sections,
         "sources": source_rows,
@@ -335,9 +457,9 @@ def _wrap_html(fragment: str, title: str, grif: str) -> str:
         head = '<p style="font-family:sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;color:#991B1B;margin:0 0 12px">' + stamp + "</p>"
         foot = '<p style="font-family:sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;color:#991B1B;margin:28px 0 0">' + stamp + "</p>"
     return (
-        "<!DOCTYPE html><html lang=\"uz\"><head><meta charset=\"utf-8\"><title>"
+        "<!DOCTYPE html><html lang=\"uz\"><head><meta charset=\"UTF-8\"><title>"
         + safe_title
-        + "</title><style>@page{size:A4;margin:18mm;}body{font-family:'Source Serif 4',Georgia,serif;color:#0F172A;font-size:15px;line-height:1.65;}</style></head><body>"
+        + "</title><style>@page{size:A4;margin:18mm;}body{font-family:'Noto Sans','DejaVu Sans',sans-serif;color:#0F172A;font-size:15px;line-height:1.65;}</style></head><body>"
         + head
         + (fragment or "")
         + foot
@@ -369,7 +491,7 @@ def _soffice(binary: str, profile: Path, target: str, outdir: Path, src: Path) -
     )
 
 
-def export_file(fmt: str, html: str, title: str, grif: str) -> tuple[bytes, str, str]:
+def export_file(fmt: str, html: str, title: str, grif: str, markdown: str = "") -> tuple[bytes, str, str]:
     kind = _kind(fmt)
     day = datetime.now().strftime("%Y-%m-%d")
     name = "hisobot_" + day + "." + kind
@@ -387,7 +509,7 @@ def export_file(fmt: str, html: str, title: str, grif: str) -> tuple[bytes, str,
             if not binary:
                 raise RuntimeError("pandoc topilmadi")
             src = work / "report.md"
-            src.write_text(_markdown(html, title), encoding="utf-8")
+            src.write_text((markdown or "").strip() or _markdown(html, title), encoding="utf-8")
             out = work / name
             try:
                 proc = subprocess.run(
