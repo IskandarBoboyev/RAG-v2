@@ -120,6 +120,10 @@ def init_db() -> None:
             _ensure_column(conn, "documents", "full_text", "TEXT")
             _ensure_column(conn, "documents", "rag_indexed", "INTEGER NOT NULL DEFAULT 0")
             _ensure_column(conn, "documents", "rag_chunks_count", "INTEGER NOT NULL DEFAULT 0")
+            _ensure_column(conn, "documents", "ai_important", "INTEGER DEFAULT 0")
+            _ensure_column(conn, "documents", "analyst_important", "INTEGER DEFAULT 0")
+            _ensure_column(conn, "documents", "analyst_reviewed", "INTEGER DEFAULT 0")
+            _ensure_column(conn, "documents", "translation_edited", "INTEGER DEFAULT 0")
             conn.commit()
         finally:
             conn.close()
@@ -391,21 +395,81 @@ def document_catalog() -> list[dict[str, str]]:
     ]
 
 
-def save_digest(document_id: int, headline: str, summary: str, category: str, full_text: str) -> None:
+def _local_zone():
+    from datetime import timedelta, timezone
+    return timezone(timedelta(hours=5))
+
+
+def _as_local(stamp: str):
+    from datetime import datetime, timezone
+    raw = (stamp or "").strip()
+    if not raw:
+        return None
+    try:
+        moment = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(_local_zone())
+
+
+def display_day(stamp: str) -> str:
+    from datetime import datetime, timedelta
+    local = _as_local(stamp)
+    if local is None:
+        return ""
+    today = datetime.now(_local_zone()).date()
+    if local.date() == today:
+        return "Bugun"
+    if local.date() == today - timedelta(days=1):
+        return "Kecha"
+    return local.strftime("%d.%m.%Y")
+
+
+def local_clock(stamp: str) -> str:
+    local = _as_local(stamp)
+    if local is None:
+        return (stamp or "")[11:16]
+    return local.strftime("%H:%M")
+
+
+def save_digest(document_id: int, headline: str, summary: str, category: str, full_text: str, important: bool = False) -> None:
     with _lock:
         conn = connect()
         try:
             conn.execute(
                 """
                 UPDATE documents
-                SET headline = ?, summary = ?, category = ?, full_text = ?
+                SET headline = ?, summary = ?, category = ?, full_text = ?, ai_important = ?
                 WHERE id = ?
                 """,
-                (headline[:240], summary[:1200], category[:40], full_text[:20000], document_id),
+                (headline[:240], summary[:1200], category[:40], full_text[:20000], 1 if important else 0, document_id),
             )
             conn.commit()
         finally:
             conn.close()
+
+
+def set_analyst_important(document_id: int, important: bool) -> dict[str, str] | None:
+    with _lock:
+        conn = connect()
+        try:
+            found = conn.execute(
+                "SELECT file_name, country_code FROM documents WHERE id = ?",
+                (document_id,),
+            ).fetchone()
+            if not found:
+                return None
+            saved = {"file_name": found["file_name"] or "", "country_code": found["country_code"] or ""}
+            conn.execute(
+                "UPDATE documents SET analyst_important = ? WHERE id = ?",
+                (1 if important else 0, document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return saved
 
 
 def apply_rag_counts(counts: dict[int, int]) -> int:
@@ -479,13 +543,17 @@ def feed_items() -> list[dict[str, Any]]:
     for row in rows:
         suffix = Path(row["file_name"]).suffix.lower()
         created = row["created_at"] or ""
-        clock = created[11:16] if len(created) >= 16 else ""
+        clock = local_clock(created)
         label = CLASS_LABEL.get(row["classification"], row["classification"])
         job_status = row["job_status"] or ""
         items.append({
             "id": "in-" + str(row["id"]),
             "t": clock,
-            "day": "Bugun",
+            "day": display_day(created) or "Bugun",
+            "aiImp": bool(row["ai_important"]),
+            "amark": bool(row["analyst_important"]),
+            "reviewed": bool(row["analyst_reviewed"]),
+            "translationEdited": bool(row["translation_edited"]),
             "cc": row["country_code"],
             "kind": KIND.get(suffix, "txt"),
             "st": "ver" if job_status == "done" else "edit" if job_status == "failed" else "ai",
@@ -507,6 +575,95 @@ def feed_items() -> list[dict[str, Any]]:
             "created_at": created,
         })
     return items
+
+
+def dashboard_facts() -> dict[str, Any]:
+    """Bosh sahifa KPI va audit. Kun xulosasi matni shu yerda yaratilmaydi."""
+    from datetime import datetime
+
+    with _lock:
+        conn = connect()
+        try:
+            docs = conn.execute(
+                """
+                SELECT id, file_name, headline, summary, created_at, rag_indexed,
+                       ai_important, analyst_important, analyst_reviewed, translation_edited
+                FROM documents
+                ORDER BY id DESC
+                """
+            ).fetchall()
+            jobs = conn.execute("SELECT status FROM pipeline_jobs").fetchall()
+            folders = conn.execute("SELECT COUNT(*) AS n FROM country_folders WHERE auto_enabled = 1").fetchone()
+            actions = conn.execute(
+                """
+                SELECT at, action, country_code, file_name, detail
+                FROM audit_log
+                ORDER BY id DESC
+                LIMIT 12
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+    today_name = "Bugun"
+    today_rows = [row for row in docs if display_day(row["created_at"]) == today_name]
+    indexed_rows = [row for row in docs if int(row["rag_indexed"] or 0) == 1]
+    queued = sum(1 for row in jobs if row["status"] in {"queued", "running", "waiting_server"})
+    failed = sum(1 for row in jobs if row["status"] == "failed")
+    important_rows = [row for row in docs if int(row["ai_important"] or 0) == 1 or int(row["analyst_important"] or 0) == 1]
+    important_seen = sum(1 for row in important_rows if int(row["analyst_reviewed"] or 0) == 1)
+    reviewed = sum(1 for row in docs if int(row["analyst_reviewed"] or 0) == 1)
+    edited = sum(1 for row in docs if int(row["translation_edited"] or 0) == 1)
+    queue_sub = str(queued) + " tasi navbatda"
+    if failed:
+        queue_sub = str(queued) + " navbatda · " + str(failed) + " xato"
+    sources = today_rows if today_rows else indexed_rows[:10]
+    labels = {
+        "ingest": "Qabul qilindi",
+        "index": "Indeksland",
+        "duplicate": "Takroriy fayl o‘tkazildi",
+        "important": "Muhimlik yangilandi",
+    }
+    recent = []
+    for row in actions:
+        name = labels.get(row["action"] or "", row["action"] or "Harakat")
+        file_name = row["file_name"] or ""
+        recent.append({
+            "t": local_clock(row["at"] or ""),
+            "what": name + (" · " + file_name if file_name else ""),
+            "who": row["detail"] or row["country_code"] or "",
+            "ink": "#991B1B" if row["action"] == "important" else "#475467",
+            "action": row["action"] or "",
+            "country_code": row["country_code"] or "",
+            "file_name": file_name,
+            "detail": row["detail"] or "",
+        })
+    last_id = int(docs[0]["id"]) if docs else 0
+    return {
+        "kpi": {
+            "today_received": {
+                "value": len(today_rows),
+                "sub": str(int(folders["n"] if folders else 0)) + " ta papkadan · jami " + str(len(docs)) + " ta",
+            },
+            "processed_done": {"value": len(indexed_rows), "sub": queue_sub},
+            "important_total": {
+                "value": len(important_rows),
+                "sub": str(important_seen) + " tasini tahlilchi koʻrdi",
+            },
+            "analyst_reviewed": {
+                "value": reviewed,
+                "sub": str(edited) + " ta tarjima tahrirlandi",
+            },
+        },
+        "unread_badge": len(today_rows),
+        "brief_key": [last_id, len(indexed_rows)],
+        "brief_sources": [
+            {"headline": row["headline"] or row["file_name"] or "", "summary": row["summary"] or ""}
+            for row in sources
+            if (row["headline"] or row["summary"] or row["file_name"])
+        ],
+        "recent_actions": recent,
+        "generated_hint": datetime.now(_local_zone()).strftime("%H:%M"),
+    }
 
 
 def insert_chunks(document_id: int, chunks: list[str], country_code: str, classification: str, topic: str) -> None:

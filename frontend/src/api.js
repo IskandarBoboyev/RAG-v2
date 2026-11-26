@@ -36,6 +36,7 @@ function saveBlob(blob, filename) {
 export const api = {
   login: (body) => send("/api/v1/auth/login", { method: "POST", body }),
   documents: () => send("/api/v1/documents"),
+  dashboardSummary: (refresh) => send("/api/v1/dashboard/summary" + (refresh ? "?refresh=1" : "")),
   document: (id) => send("/api/v1/documents/" + encodeURIComponent(id)),
   patchChunk: (id, chunkId, body) =>
     send(`/api/v1/documents/${encodeURIComponent(id)}/chunks/${encodeURIComponent(chunkId)}`, { method: "PATCH", body }),

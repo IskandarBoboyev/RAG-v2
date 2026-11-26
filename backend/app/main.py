@@ -206,8 +206,75 @@ async def patch_chunk(doc_id: str, chunk_id: str, body: ChunkIn):
 
 @app.post("/api/v1/documents/{doc_id}/important")
 def flag_doc(doc_id: str, body: FlagIn):
-    FLAGS[doc_id] = body.important
-    return {"ok": True, "id": doc_id, "important": body.important}
+    raw = doc_id[3:] if doc_id.startswith("in-") else doc_id
+    try:
+        number = int(raw)
+    except ValueError:
+        raise HTTPException(404, "Material topilmadi")
+    row = db.set_analyst_important(number, body.important)
+    if row is None:
+        raise HTTPException(404, "Material topilmadi")
+    db.audit(
+        "important",
+        row["country_code"],
+        row["file_name"],
+        "Muhim deb belgilandi" if body.important else "Muhimlik olib tashlandi",
+    )
+    return {"ok": True, "id": number, "important": body.important}
+
+
+_BRIEF_CACHE: dict = {"key": None, "lines": [], "at": ""}
+
+
+async def _dashboard_brief(refresh: bool) -> tuple[list[str], str]:
+    facts = db.dashboard_facts()
+    key = tuple(facts.get("brief_key") or [0, 0])
+    if not refresh and _BRIEF_CACHE["key"] == key:
+        return list(_BRIEF_CACHE["lines"]), str(_BRIEF_CACHE["at"])
+    sources = facts.get("brief_sources") or []
+    lines: list[str] = []
+    if sources and QWEN_URL:
+        packed = "\n".join(
+            "- " + str(item.get("headline") or "") + ": " + str(item.get("summary") or "")
+            for item in sources[:10]
+        )
+        try:
+            raw = await _complete(
+                QWEN_URL,
+                QWEN_MODEL,
+                "Berilgan sarlavha va qisqa mazmunlardan 3–4 ta qisqa o‘zbekcha band yoz. "
+                "Har band alohida qatorda bo‘lsin. Raqam, kod va nom qo‘shma, agar ular matnda yo‘q bo‘lsa.",
+                packed,
+                0.1,
+                260,
+            )
+        except Exception:
+            raw = ""
+        lines = [part.strip(" -\t•") for part in raw.splitlines() if part.strip()][:4]
+    if not lines:
+        lines = [str(item.get("headline") or "").strip() for item in sources[:3] if str(item.get("headline") or "").strip()]
+    stamp = facts.get("generated_hint") or "" if lines else ""
+    _BRIEF_CACHE["key"] = key
+    _BRIEF_CACHE["lines"] = lines
+    _BRIEF_CACHE["at"] = stamp
+    return lines, stamp
+
+
+@app.get("/api/v1/dashboard/summary")
+async def dashboard_summary(refresh: int = 0):
+    try:
+        facts = db.dashboard_facts()
+        lines, stamp = await _dashboard_brief(bool(refresh))
+    except Exception:
+        return {"ok": True, "kpi": {}, "unread_badge": 0, "brief": [], "brief_updated_at": "", "recent_actions": []}
+    return {
+        "ok": True,
+        "kpi": facts["kpi"],
+        "unread_badge": facts["unread_badge"],
+        "brief": lines,
+        "brief_updated_at": stamp,
+        "recent_actions": facts["recent_actions"],
+    }
 
 
 def _from_hits(hits: list[dict]) -> tuple[list, dict]:

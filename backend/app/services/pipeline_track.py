@@ -551,12 +551,14 @@ def _digest(path: Path, job) -> tuple[str, int, str, str, int | None]:
 
     text = _body_text(path).strip() or path.stem
     headline, summary, category = _digest_fallback(path, text)
+    important = False
     url = os.getenv("QWEN_URL", "").strip()
     if url:
         raw, err = _chat_tuned(
             url,
             "Berilgan matndan faqat JSON yoz. "
-            '{"headline": "8-12 so‘zlik aniq yangilik sarlavhasi", "summary": "2-3 gaplik qisqa dayjest", "category": "Iqtisodiyot / Xavfsizlik / Transport / Boshqa"}. '
+            '{"headline": "8-12 so‘zlik aniq yangilik sarlavhasi", "summary": "2-3 gaplik qisqa dayjest", "category": "Iqtisodiyot / Xavfsizlik / Transport / Boshqa", "important": false}. '
+            "important true faqat xavfsizlik, favqulodda holat yoki strategik voqea bo‘lsa. "
             "Matnda yo‘q fakt qo‘shma.\n\n" + text[:4000],
         )
         if raw:
@@ -573,9 +575,11 @@ def _digest(path: Path, job) -> tuple[str, int, str, str, int | None]:
                 chosen = str(data.get("category") or "").strip()
                 if chosen in _DIGEST_CATEGORIES:
                     category = chosen
+                flag = data.get("important")
+                important = flag is True or str(flag).strip().lower() == "true"
         elif err:
             summary = summary or err
-    db.save_digest(int(job["doc_id"]), headline, summary, category, text)
+    db.save_digest(int(job["doc_id"]), headline, summary, category, text, important)
     return "done", 100, headline[:160], "", None
 
 

@@ -211,14 +211,44 @@ async function ingestPicked(event, logic) {
 
 export function bindPage(name, logic, ctx) {
   if (name === "Main") {
-    quiet(api.documents()).then((data) => {
-      logic.ITEMS = (data?.items || []).map((d) => ({
-        ...d,
-        day: d.day || "Bugun",
-        file: d.file,
-      }));
-      logic.setState({});
-    });
+    const pull = () => {
+      quiet(api.documents()).then((data) => {
+        logic.ITEMS = (data?.items || []).map((d) => ({
+          ...d,
+          day: d.day || "Bugun",
+          file: d.file,
+        }));
+        logic.setState({});
+      });
+      quiet(api.dashboardSummary()).then((data) => {
+        if (!data) return;
+        const kpi = data.kpi || {};
+        const today = kpi.today_received || {};
+        const done = kpi.processed_done || {};
+        const imp = kpi.important_total || {};
+        const seen = kpi.analyst_reviewed || {};
+        const unread = Number(data.unread_badge || 0);
+        logic.setState({
+          kpiToday: today.value || 0,
+          kpiTodaySub: today.sub || "",
+          kpiDone: done.value || 0,
+          kpiDoneSub: done.sub || "",
+          kpiImp: imp.value || 0,
+          kpiImpSub: imp.sub || "",
+          kpiSeen: seen.value || 0,
+          kpiSeenSub: seen.sub || "",
+          noteCount: unread ? String(unread) : "",
+          noteChip: unread ? (unread + " ta yangi") : "Yangi yoʻq",
+          noteOn: unread > 0,
+          noteLabel: unread ? ("Bildirishnomalar, " + unread + " ta yangi") : "Yangi yoʻq",
+          brief: data.brief || [],
+          briefAt: data.brief_updated_at ? ("AI · " + data.brief_updated_at) : "AI",
+          actions: data.recent_actions || [],
+        });
+      });
+    };
+    pull();
+    logic._dashTimer = setInterval(pull, 5000);
     wireIngest(logic);
   }
 
@@ -1070,7 +1100,8 @@ export function bindPage(name, logic, ctx) {
   if (name === "OCR") quiet(api.ocr());
   if (name === "AIStudio") {
     window.__studioLogic = logic;
-    if (new URLSearchParams(window.location.search).get("digest") === "1") {
+    if (new URLSearchParams(window.location.search).get("digest") === "1" || sessionStorage.getItem("lingvo.digestOpen") === "1") {
+      sessionStorage.removeItem("lingvo.digestOpen");
       try {
         const saved = JSON.parse(sessionStorage.getItem("lingvo.digest") || "null");
         if (saved && (saved.full_text || saved.summary)) {
