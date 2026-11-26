@@ -41,6 +41,8 @@ WATCH_EXTENSIONS = {
     ".pdf", ".docx", ".xlsx", ".txt", ".jpg", ".jpeg", ".png",
 }
 
+IGNORE_SUFFIXES = {".tmp", ".part", ".crdownload", ".download", ".swp"}
+
 
 def _path(raw: str, default_under_backend: bool = True) -> Path:
     path = Path(raw)

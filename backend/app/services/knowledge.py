@@ -88,6 +88,41 @@ def delete_document(document_id: int) -> tuple[bool, str]:
     return True, ""
 
 
+def chunk_counts_by_document() -> dict[int, int] | None:
+    """Qdrant rag_chunks dagi haqiqiy bo'laklar. Servis javob bermasa None."""
+    try:
+        with httpx.Client(timeout=_TIMEOUT) as client:
+            found = client.get(qdrant_url() + "/collections/" + collection())
+            if found.status_code == 404:
+                return {}
+            if found.status_code != 200:
+                return None
+            counts: dict[int, int] = {}
+            offset = None
+            while True:
+                body: dict = {"limit": 256, "with_payload": ["document_id"], "with_vector": False}
+                if offset is not None:
+                    body["offset"] = offset
+                page = client.post(qdrant_url() + "/collections/" + collection() + "/points/scroll", json=body)
+                if page.status_code != 200:
+                    return None
+                result = page.json().get("result") or {}
+                points = result.get("points") or []
+                for point in points:
+                    raw = (point.get("payload") or {}).get("document_id")
+                    try:
+                        doc_id = int(raw)
+                    except (TypeError, ValueError):
+                        continue
+                    counts[doc_id] = counts.get(doc_id, 0) + 1
+                offset = result.get("next_page_offset")
+                if not offset or not points:
+                    break
+            return counts
+    except httpx.HTTPError:
+        return None
+
+
 def point_id(document_id: int, index: int) -> str:
     return str(uuid.uuid5(_POINT_NS, str(document_id) + ":" + str(index)))
 

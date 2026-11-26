@@ -408,6 +408,39 @@ def save_digest(document_id: int, headline: str, summary: str, category: str, fu
             conn.close()
 
 
+def apply_rag_counts(counts: dict[int, int]) -> int:
+    """Hujjatning rag_indexed va rag_chunks_count qiymatini berilgan haqiqiy songa tenglar."""
+    indexed = 0
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT id FROM documents").fetchall()
+            for row in rows:
+                count = int(counts.get(int(row["id"]), 0))
+                if count > 0:
+                    indexed += 1
+                conn.execute(
+                    "UPDATE documents SET rag_indexed = ?, rag_chunks_count = ? WHERE id = ?",
+                    (1 if count > 0 else 0, count, int(row["id"])),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+    return indexed
+
+
+def chunk_counts_from_db() -> dict[int, int]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT document_id, COUNT(*) AS n FROM document_chunks GROUP BY document_id"
+            ).fetchall()
+        finally:
+            conn.close()
+    return {int(row["document_id"]): int(row["n"]) for row in rows}
+
+
 def mark_rag(document_id: int, chunks: int) -> None:
     with _lock:
         conn = connect()

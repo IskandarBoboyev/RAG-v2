@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import logging
 import os
 import shutil
 import subprocess
@@ -59,6 +60,10 @@ SETTINGS = {"lang": 0, "theme": 0, "font": 15, "voice": "Zilola", "pedal": "ulan
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init_db()
+    try:
+        pipeline_track.sync_rag_flags()
+    except Exception:
+        logging.getLogger("pipeline").exception("rag_indexed sinxroni yozilmadi")
     folder_watcher.start()
     yield
     await folder_watcher.stop()

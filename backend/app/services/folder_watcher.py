@@ -7,13 +7,13 @@ import logging
 import time
 from pathlib import Path
 
-from app.config import WATCH_EXTENSIONS, poll_sec, stable_sec
+from app.config import IGNORE_SUFFIXES, WATCH_EXTENSIONS, poll_sec, stable_sec
 from app import db
 from app.services.pipeline import accept_file
 
 logger = logging.getLogger("folder_watcher")
 
-_stable: dict[str, tuple[int, float]] = {}
+_stable: dict[str, tuple[int, float, float]] = {}
 _seen: dict[str, tuple[int, float]] = {}
 _task: asyncio.Task | None = None
 _loop_error = ""
@@ -27,7 +27,7 @@ def loop_error() -> str:
 
 
 def file_is_stable(path: Path, wait_sec: int | None = None) -> bool:
-    """Hajm wait_sec davomida o'zgarmagan bo'lsa, fayl yozib bo'lingan."""
+    """Birinchi ko'rish faqat hajm va mtime ni yozadi. Keyingi skan, barqaror vaqt o'tgach, hajm o'sha va musbat bo'lsa qabul qiladi."""
     seconds = stable_sec() if wait_sec is None else wait_sec
     try:
         stat = path.stat()
@@ -35,11 +35,13 @@ def file_is_stable(path: Path, wait_sec: int | None = None) -> bool:
         return False
     key = str(path)
     now = time.monotonic()
+    size = int(stat.st_size)
+    mtime = float(stat.st_mtime)
     prev = _stable.get(key)
-    if prev is None or prev[0] != stat.st_size:
-        _stable[key] = (stat.st_size, now)
-        return seconds <= 0 or (time.time() - stat.st_mtime) >= seconds
-    return (now - prev[1]) >= seconds
+    if prev is None or prev[0] != size or prev[1] != mtime:
+        _stable[key] = (size, mtime, now)
+        return False
+    return size > 0 and (now - prev[2]) >= seconds
 
 
 _ARTIFACTS = (".translation.txt", ".transcript.txt", ".clean.wav", ".pipeline.wav")
@@ -47,6 +49,12 @@ _ARTIFACTS = (".translation.txt", ".transcript.txt", ".clean.wav", ".pipeline.wa
 
 def _is_pipeline_artifact(path: Path) -> bool:
     name = path.name.lower()
+    if ".clean." in name:
+        return True
+    if name.startswith("~$") or name.startswith(".~"):
+        return True
+    if path.suffix.lower() in IGNORE_SUFFIXES:
+        return True
     return any(name.endswith(suffix) for suffix in _ARTIFACTS)
 
 

@@ -6,6 +6,7 @@ Servis javob bermasa holat waiting_server yoki aniq xato bo'ladi.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import logging
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -56,6 +58,63 @@ _OCR_TIMEOUT = httpx.Timeout(connect=3.0, read=120.0, write=120.0, pool=3.0)
 
 _running: set[int] = set()
 _run_lock = threading.Lock()
+_SOFT_FAIL = {"ffmpeg", "denoise", "ocr", "stt", "extract", "digest"}
+
+
+def gpu_concurrency() -> int:
+    try:
+        return max(1, int(os.getenv("MAX_GPU_CONCURRENCY", "2")))
+    except ValueError:
+        return 2
+
+
+class _GpuGate:
+    """OCR, Denoise va STT uchun asyncio.Semaphore. Worker thread lar shu loop orqali navbatga turadi."""
+
+    def __init__(self, limit: int) -> None:
+        self._loop = asyncio.new_event_loop()
+        self._sem: asyncio.Semaphore | None = None
+        self._ready = threading.Event()
+        threading.Thread(target=self._serve, args=(limit,), name="gpu-semaphore", daemon=True).start()
+        self._ready.wait(5)
+
+    def _serve(self, limit: int) -> None:
+        asyncio.set_event_loop(self._loop)
+        self._sem = asyncio.Semaphore(limit)
+        self._ready.set()
+        self._loop.run_forever()
+
+    def __enter__(self):
+        if self._sem is None:
+            raise RuntimeError("GPU navbati tayyor emas")
+        asyncio.run_coroutine_threadsafe(self._sem.acquire(), self._loop).result()
+        return self
+
+    def __exit__(self, *_args) -> None:
+        if self._sem is not None:
+            self._loop.call_soon_threadsafe(self._sem.release)
+
+
+_gpu_gate: _GpuGate | None = None
+_gpu_gate_lock = threading.Lock()
+_pool: ThreadPoolExecutor | None = None
+_pool_lock = threading.Lock()
+
+
+def gpu_gate() -> _GpuGate:
+    global _gpu_gate
+    with _gpu_gate_lock:
+        if _gpu_gate is None:
+            _gpu_gate = _GpuGate(gpu_concurrency())
+        return _gpu_gate
+
+
+def _pool_for() -> ThreadPoolExecutor:
+    global _pool
+    with _pool_lock:
+        if _pool is None:
+            _pool = ThreadPoolExecutor(max_workers=gpu_concurrency(), thread_name_prefix="pipeline")
+        return _pool
 
 
 def file_type_for(filename: str) -> str:
@@ -142,7 +201,7 @@ def schedule(doc_id: int) -> None:
         if doc_id in _running:
             return
         _running.add(doc_id)
-    threading.Thread(target=_guard, args=(doc_id,), daemon=True).start()
+    _pool_for().submit(_guard, doc_id)
 
 
 def _guard(doc_id: int) -> None:
@@ -171,19 +230,26 @@ def run_job(doc_id: int) -> None:
     for stage in stages:
         if stage["status"] in {"done", "skipped"}:
             continue
-        _mark(doc_id, stage["stage_id"], "running", 15, "", "")
+        status, progress, detail, error, chunks = "failed", 0, "", "Bosqich yakunlanmadi", None
         started = time.perf_counter()
         try:
+            _mark(doc_id, stage["stage_id"], "running", 15, "", "")
             status, progress, detail, error, chunks = _execute(stage["stage_id"], path, file_hash, job)
         except Exception as exc:
             logger.exception("bosqich yiqildi doc=%s stage=%s", doc_id, stage["stage_id"])
             status, progress, detail, error, chunks = "failed", 0, "", str(exc)[:180], None
-        duration = int((time.perf_counter() - started) * 1000)
-        _finish(doc_id, stage["stage_id"], status, progress, detail, error, duration, chunks)
+        finally:
+            duration = int((time.perf_counter() - started) * 1000)
+            try:
+                _finish(doc_id, stage["stage_id"], status, progress, detail, error, duration, chunks)
+            except Exception:
+                logger.exception("bosqich yozilmadi doc=%s stage=%s", doc_id, stage["stage_id"])
+                _force_failed(doc_id, stage["stage_id"], error or "Bosqich yozilmadi")
         if status not in {"done", "skipped"}:
-            if stage["stage_id"] in {"ffmpeg", "denoise", "ocr", "stt", "extract", "digest"}:
+            if stage["stage_id"] in _SOFT_FAIL:
                 _keep_text(path)
                 continue
+            _fail_open_stages(doc_id, error or "Oldingi bosqich toʻxtadi")
             return
 
 
@@ -274,6 +340,11 @@ def _body_text(path: Path) -> str:
     return extract_text(path).strip()
 
 
+def _gpu_post(url: str, timeout: httpx.Timeout | None = None, **kwargs):
+    with gpu_gate():
+        return _post(url, timeout=timeout, **kwargs)
+
+
 def _post(url: str, timeout: httpx.Timeout | None = None, **kwargs):
     try:
         with httpx.Client(timeout=timeout or _CALL) as client:
@@ -330,7 +401,7 @@ def _denoise(path: Path) -> tuple[str, int, str, str, int | None]:
     source = _audio_source(path)
     url = os.getenv("DENOISE_URL", "http://192.168.1.90:8021/process")
     with source.open("rb") as handle:
-        response, err = _post(url, files={"file": (source.name, handle, "application/octet-stream")})
+        response, err = _gpu_post(url, files={"file": (source.name, handle, "application/octet-stream")})
     if response is None:
         return "waiting_server", 0, "", "S3 Denoise :8021 javob bermadi · " + err, None
     if response.status_code != 200:
@@ -359,7 +430,7 @@ def _stt(path: Path) -> tuple[str, int, str, str, int | None]:
     source = _audio_source(path)
     url = os.getenv("STT_URL", "http://192.168.1.90:8022/stt/transcribe")
     with source.open("rb") as handle:
-        response, err = _post(
+        response, err = _gpu_post(
             url,
             files={"file": (source.name, handle, "audio/wav"), "model": (None, "standart-v9")},
         )
@@ -382,7 +453,7 @@ def _ocr(path: Path) -> tuple[str, int, str, str, int | None]:
     if not path.is_file():
         return "failed", 0, "", "Fayl topilmadi", None
     with path.open("rb") as handle:
-        response, err = _post(
+        response, err = _gpu_post(
             url,
             timeout=_OCR_TIMEOUT,
             files={"file": (path.name, handle, "application/octet-stream")},
@@ -610,6 +681,57 @@ def _mark(doc_id: int, stage_id: str, status: str, progress: int, detail: str, e
             conn.commit()
         finally:
             conn.close()
+
+
+def _force_failed(doc_id: int, stage_id: str, error: str) -> None:
+    now = db._now()
+    with db._lock:
+        conn = db.connect()
+        try:
+            conn.execute(
+                """
+                UPDATE pipeline_stages
+                SET status = 'failed', error = ?, finished_at = COALESCE(finished_at, ?)
+                WHERE doc_id = ? AND stage_id = ?
+                """,
+                (error[:180], now, doc_id, stage_id),
+            )
+            _recompute(conn, doc_id)
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def _fail_open_stages(doc_id: int, error: str) -> None:
+    now = db._now()
+    with db._lock:
+        conn = db.connect()
+        try:
+            conn.execute(
+                """
+                UPDATE pipeline_stages
+                SET status = 'failed', error = ?, finished_at = COALESCE(finished_at, ?)
+                WHERE doc_id = ? AND status IN ('pending', 'running')
+                """,
+                (error[:180], now, doc_id),
+            )
+            _recompute(conn, doc_id)
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def sync_rag_flags() -> int:
+    """Qdrant bo'laklarini SQLite rag_indexed maydoniga yozadi. Qdrant yo'q bo'lsa document_chunks dan oladi."""
+    from app.services.knowledge import chunk_counts_by_document
+
+    counts = chunk_counts_by_document()
+    if counts is None:
+        counts = db.chunk_counts_from_db()
+        logger.warning("Qdrant bo'laklari o'qilmadi, document_chunks ishlatildi")
+    indexed = db.apply_rag_counts(counts)
+    logger.info("rag_indexed yangilandi: %s ta hujjat", indexed)
+    return indexed
 
 
 def _finish(doc_id: int, stage_id: str, status: str, progress: int, detail: str, error: str, duration_ms: int, chunks: int | None) -> None:
