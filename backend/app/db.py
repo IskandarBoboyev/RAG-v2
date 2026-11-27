@@ -182,6 +182,7 @@ def init_db() -> None:
             _ensure_column(conn, "documents", "translated_text", "TEXT DEFAULT ''")
             _ensure_column(conn, "documents", "analyst_note", "TEXT DEFAULT ''")
             _ensure_column(conn, "chat_messages", "suggestions_json", "TEXT DEFAULT '[]'")
+            _ensure_column(conn, "chat_messages", "meta_json", "TEXT DEFAULT '{}'")
             conn.commit()
         finally:
             conn.close()
@@ -502,6 +503,43 @@ def document_catalog() -> list[dict[str, str]]:
         }
         for row in rows
     ]
+
+
+def documents_for_brief(ids: list[int]) -> list[dict[str, Any]]:
+    wanted = []
+    for item in ids:
+        try:
+            number = int(item)
+        except (TypeError, ValueError):
+            continue
+        if number > 0 and number not in wanted:
+            wanted.append(number)
+    if not wanted:
+        return []
+    marks = ",".join("?" for _ in wanted)
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, file_name, country_code, created_at, headline, translated_text, full_text FROM documents WHERE id IN (" + marks + ")",
+                wanted,
+            ).fetchall()
+        finally:
+            conn.close()
+    order = {number: index for index, number in enumerate(wanted)}
+    items = []
+    for row in rows:
+        body = (row["translated_text"] or "").strip() or (row["full_text"] or "").strip()
+        items.append({
+            "id": int(row["id"]),
+            "file_name": row["file_name"] or "",
+            "country_code": (row["country_code"] or "").upper(),
+            "created_at": row["created_at"] or "",
+            "headline": row["headline"] or "",
+            "text": body,
+        })
+    items.sort(key=lambda item: order.get(item["id"], 99))
+    return items
 
 
 def followup_seeds() -> dict[str, Any]:
@@ -1235,14 +1273,14 @@ def touch_chat(session_id: str, pinned_file: str | None = None) -> None:
             conn.close()
 
 
-def add_chat_message(session_id: str, role: str, text: str, sources: dict | None, suggestions: list | None = None) -> None:
+def add_chat_message(session_id: str, role: str, text: str, sources: dict | None, suggestions: list | None = None, meta: dict | None = None) -> None:
     with _lock:
         conn = connect()
         try:
             conn.execute(
                 """
-                INSERT INTO chat_messages (session_id, role, text, sources_json, suggestions_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO chat_messages (session_id, role, text, sources_json, suggestions_json, meta_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     session_id,
@@ -1250,6 +1288,7 @@ def add_chat_message(session_id: str, role: str, text: str, sources: dict | None
                     text or "",
                     json.dumps(sources or {}, ensure_ascii=False),
                     json.dumps(suggestions or [], ensure_ascii=False),
+                    json.dumps(meta or {}, ensure_ascii=False),
                     _now(),
                 ),
             )
@@ -1265,7 +1304,7 @@ def chat_messages(session_id: str) -> list[dict[str, Any]]:
         try:
             rows = conn.execute(
                 """
-                SELECT role, text, sources_json, suggestions_json, created_at
+                SELECT role, text, sources_json, suggestions_json, meta_json, created_at
                 FROM chat_messages
                 WHERE session_id = ?
                 ORDER BY id
@@ -1290,11 +1329,19 @@ def chat_messages(session_id: str) -> list[dict[str, Any]]:
             ideas = []
         if not isinstance(ideas, list):
             ideas = []
+        raw_meta = row["meta_json"] if "meta_json" in row.keys() else "{}"
+        try:
+            meta = json.loads(raw_meta or "{}")
+        except json.JSONDecodeError:
+            meta = {}
+        if not isinstance(meta, dict):
+            meta = {}
         items.append({
             "role": row["role"] or "",
             "text": row["text"] or "",
             "sources": sources,
             "suggestions": ideas,
+            "meta": meta,
             "created_at": row["created_at"] or "",
         })
     return items

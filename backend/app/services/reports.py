@@ -467,6 +467,25 @@ def _wrap_html(fragment: str, title: str, grif: str) -> str:
     )
 
 
+def markdown_html(markdown: str) -> str:
+    from html import escape
+
+    parts = []
+    for raw in (markdown or "").splitlines():
+        line = raw.rstrip()
+        if line.startswith("### "):
+            parts.append("<h3>" + escape(line[4:]) + "</h3>")
+        elif line.startswith("## "):
+            parts.append("<h2>" + escape(line[3:]) + "</h2>")
+        elif line.startswith("# "):
+            parts.append("<h1>" + escape(line[2:]) + "</h1>")
+        elif line.startswith("- "):
+            parts.append("<p>" + escape(line) + "</p>")
+        elif line.strip():
+            parts.append("<p>" + escape(line) + "</p>")
+    return "\n".join(parts)
+
+
 def _kind(fmt: str) -> str:
     token = (fmt or "").strip().upper()
     if token.startswith("XLS"):

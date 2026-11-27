@@ -483,8 +483,8 @@ async def _complete(url: str, model: str, system: str, user: str, temperature: f
 
 
 
-async def _voice_reply(query: str, scope: str, files: list[str]) -> tuple[list, dict, bool, list]:
-    return await _routed_answer(query, scope, files, None, brief=True)
+async def _voice_reply(query: str, scope: str, files: list[str]):
+    return await _routed_answer(query, scope, files, None, brief=True, voice=True)
 
 
 
@@ -617,9 +617,9 @@ _COUNTRY_NAME = {
     "AF": "Afgʻoniston",
 }
 _SUGGEST_SYSTEM = (
-    "Faqat berilgan parchalar ichida javobi ANIQ BOR 2–3 ta mantiqiy yaqin oʻzbekcha savol yoz. "
+    "Faqat berilgan parchalar ichida javobi ANIQ BOR 2 ta qisqa oʻzbekcha savol yoz. "
     "Parshalarda yoʻq davlat, shaxs, sana yoki atama qoʻshma. "
-    'Faqat JSON massiv qaytar: [{"label":"...","query":"..."}]'
+    'Faqat JSON massiv qaytar: [{"type":"query","label":"...","query":"..."}]'
 )
 
 
@@ -638,7 +638,7 @@ def _fresh_suggestions(items: list[dict], query: str, history: list[str] | None,
         key = _norm_q(ask)
         if not label or not ask or key in banned or key in seen:
             continue
-        out.append({"label": label, "query": ask})
+        out.append({"type": "query", "label": label, "query": ask})
         seen.add(key)
         if len(out) >= limit:
             break
@@ -661,7 +661,7 @@ def _meta_suggestions(query: str, history: list[str] | None) -> list[dict]:
         items.append({"label": title[:65], "query": title + " boʻyicha asosiy faktlar qanday?"})
     if seeds["important"]:
         items.append({"label": "Muhim materiallar", "query": "Muhim deb belgilangan materiallar nima haqida?"})
-    return _fresh_suggestions(items, query, history, 3)
+    return _fresh_suggestions(items, query, history, 2)
 
 
 def _snippet_block(hits: list[dict]) -> str:
@@ -707,7 +707,7 @@ def _ground_suggestions(items: list[dict], snippets: str, query: str, history: l
         if words and not any(word in ask for word in words):
             continue
         kept.append(item)
-    return _fresh_suggestions(kept, query, history, 3)
+    return _fresh_suggestions(kept, query, history, 2)
 
 
 async def _qwen_suggestions(snippets: str) -> list[dict]:
@@ -723,8 +723,8 @@ async def _qwen_suggestions(snippets: str) -> list[dict]:
                         {"role": "system", "content": _SUGGEST_SYSTEM},
                         {"role": "user", "content": "PARCHALAR:\n" + snippets},
                     ],
-                    "temperature": 0.1,
-                    "max_tokens": 150,
+                    "temperature": 0.05,
+                    "max_tokens": 140,
                     "chat_template_kwargs": {"enable_thinking": False},
                 },
             )
@@ -758,8 +758,13 @@ def _stays_in_files(item: dict, snippets: str, files: list[str]) -> bool:
     return True
 
 
-async def _content_suggestions(query: str, history: list[str] | None, primary: list[dict], neighbors: list[dict], files: list[str] | None = None) -> list[dict]:
-    pool = neighbors or primary
+def _suggest_pool(primary: list[dict], neighbors: list[dict]) -> list[dict]:
+    close = [hit for hit in neighbors if float(hit.get("score") or 0) >= 0.32]
+    return close or neighbors or primary
+
+
+async def _query_chip_task(query: str, history: list[str] | None, primary: list[dict], neighbors: list[dict], files: list[str] | None = None) -> list[dict]:
+    pool = _suggest_pool(primary, neighbors)
     snippets = _snippet_block(pool)
     chosen = [name for name in (files or []) if name]
     try:
@@ -767,11 +772,42 @@ async def _content_suggestions(query: str, history: list[str] | None, primary: l
     except Exception:
         drafted = []
     drafted = [item for item in drafted if _stays_in_files(item, snippets, chosen)]
-    ideas = _ground_suggestions(drafted, snippets, query, history)
-    if len(ideas) < 2:
-        extra = await asyncio.to_thread(_title_suggestions, pool, query, history, 3)
-        ideas = _fresh_suggestions(ideas + extra, query, history, 3)
-    return ideas[:3]
+    return _ground_suggestions(drafted, snippets, query, history)
+
+
+def _report_chip(query: str, sources: dict) -> dict | None:
+    ids = []
+    for src in (sources or {}).values():
+        if not isinstance(src, dict):
+            continue
+        try:
+            number = int(src.get("document_id") or 0)
+        except (TypeError, ValueError):
+            number = 0
+        if number > 0 and number not in ids:
+            ids.append(number)
+    if not ids:
+        return None
+    return {
+        "type": "report",
+        "label": "Shu mavzu boʻyicha qisqacha hisobot tuzish",
+        "document_ids": ids,
+        "topic": query,
+    }
+
+
+async def _join_queries(task: asyncio.Task, timeout: float, query: str, history: list[str] | None, fallback) -> list[dict]:
+    ideas: list[dict] = []
+    try:
+        raw = await asyncio.wait_for(task, timeout)
+        ideas = _fresh_suggestions(raw or [], query, history, 2)
+    except Exception:
+        if not task.done():
+            task.cancel()
+        ideas = []
+    if len(ideas) < 2 and fallback:
+        ideas = _fresh_suggestions(ideas + fallback(), query, history, 2)
+    return ideas[:2]
 
 
 def _weak_suggestions(query: str, history: list[str] | None, neighbors: list[dict]) -> list[dict]:
@@ -781,7 +817,7 @@ def _weak_suggestions(query: str, history: list[str] | None, neighbors: list[dic
     return _title_suggestions(weak, query, history, 2)
 
 
-async def _routed_answer(query: str, scope: str, files: list[str] | None, history: list[str] | None, brief: bool = False) -> tuple[list, dict, bool, list]:
+async def _routed_answer(query: str, scope: str, files: list[str] | None, history: list[str] | None, brief: bool = False, voice: bool = False):
     from app import db
     from app.services.answer_clean import clean_answer
     from app.services.knowledge import inventory_text, route_question_with_llm, search
@@ -816,22 +852,46 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
                 blocks.append(await asyncio.to_thread(inventory_text, country, when))
     facts = "\n".join(block for block in blocks if block).strip() or "Berilgan maʼlumot yoʻq."
     system = _SYNTH_SYSTEM + (" Javob 1–2 gapdan oshmasin." if brief else "")
-    raw = ""
-    if QWEN_URL:
-        raw = await _complete(QWEN_URL, QWEN_MODEL, system, "REAL MAʼLUMOT:\n" + facts + "\n\nSAVOL:\n" + query, 0.1, 160 if brief else 280)
-    text = clean_answer(raw)
-    if not text or not _facts_hold(text, facts):
-        text = _plain_facts(facts)
-    parts: list = [text]
-    for key in list(sources.keys())[:4]:
-        parts.append(int(key))
+    prior = history or []
+
+    async def _synth():
+        raw = ""
+        if QWEN_URL:
+            raw = await _complete(QWEN_URL, QWEN_MODEL, system, "REAL MAʼLUMOT:\n" + facts + "\n\nSAVOL:\n" + query, 0.1, 160 if brief else 280)
+        text = clean_answer(raw)
+        if not text or not _facts_hold(text, facts):
+            text = _plain_facts(facts)
+        parts: list = [text]
+        for key in list(sources.keys())[:4]:
+            parts.append(int(key))
+        return [parts]
+
+    pool = _suggest_pool(hits, neighbors)
+    fallback = None
+    allow_report = bool(hits)
     if intent == "meta" and not chosen:
-        suggestions = await asyncio.to_thread(_meta_suggestions, query, history or [])
-    elif hits:
-        suggestions = await _content_suggestions(query, history or [], hits, neighbors, chosen)
+        suggest_task = asyncio.create_task(asyncio.to_thread(_meta_suggestions, query, prior))
+        fallback = lambda: []
+        allow_report = False
+    elif hits or (chosen and neighbors):
+        suggest_task = asyncio.create_task(_query_chip_task(query, prior, hits, neighbors, chosen))
+        fallback = lambda: _title_suggestions(pool, query, prior, 2)
     else:
-        suggestions = await asyncio.to_thread(_weak_suggestions, query, history or [], neighbors)
-    return [parts], sources, True, suggestions
+        weak = _weak_suggestions(query, prior, neighbors)
+
+        async def _ready(items=weak):
+            return items
+
+        suggest_task = asyncio.create_task(_ready())
+        fallback = lambda: []
+        allow_report = False
+    synth_task = asyncio.create_task(_synth())
+    paragraphs = await synth_task
+    if voice:
+        return paragraphs, sources, True, {"task": suggest_task, "fallback": fallback, "allow_report": allow_report}
+    queries = await _join_queries(suggest_task, 0.35, query, prior, fallback)
+    chip = _report_chip(query, sources) if allow_report else None
+    return paragraphs, sources, True, queries + ([chip] if chip else [])
 
 
 def _answer_text(paragraphs: list) -> str:
@@ -959,6 +1019,116 @@ async def rag_chat(body: ChatIn):
     }
 
 
+class BriefReportIn(BaseModel):
+    session_id: str = ""
+    topic: str = ""
+    document_ids: list[int] = Field(default_factory=list)
+    style: str = "thesis_3"
+    custom_instruction: str = ""
+
+
+class ChatReportIn(BaseModel):
+    title: str = ""
+    content_md: str = ""
+    country_code: str = "ALL"
+    doc_count: int = 0
+
+
+def _brief_pack(rows: list[dict]) -> tuple[str, list[dict]]:
+    chunks = []
+    sources = []
+    used = 0
+    for row in rows:
+        header = (row.get("headline") or row.get("file_name") or "Hujjat") + " · " + (row.get("file_name") or "") + " · " + (row.get("country_code") or "")
+        body = " ".join(str(row.get("text") or "").split())
+        room = 8000 - used
+        if room < 80:
+            break
+        piece = body[:room]
+        used += len(header) + len(piece) + 2
+        chunks.append(header + "\n" + piece)
+        sources.append({"document_id": row["id"], "file": row.get("file_name") or "", "cc": row.get("country_code") or ""})
+    return "\n\n".join(chunks), sources
+
+
+def _brief_prompt(style: str, custom: str) -> str:
+    base = (
+        "Faqat oʻzbek lotin yozuvida yoz. Kirill harf ishlatma. "
+        "Faqat berilgan manba hujjatlaridagi fakt, sana, raqam va nomlardan foydalan. "
+        "Tashqaridan birorta maʼlumot qoʻshma. Oxirida ishlatilgan manba fayl nomlarini koʻrsat."
+    )
+    if style == "brief_memo":
+        return base + " Boʻlimlar: Vaziyat; Asosiy faktlar va raqamlar; Eʼtiborli jihatlar / xavflar; Manbalar."
+    if style == "custom":
+        return base + " Foydalanuvchi formati: " + (custom.strip() or "qisqa xulosa")
+    return base + " Aynan 3 ta qisqa, loʻnda rahbariyat tezisi yoz."
+
+
+def _plain_brief(topic: str, rows: list[dict], style: str) -> str:
+    lines = ["# " + (topic or "Qisqacha hisobot"), ""]
+    if style == "brief_memo":
+        lines.append("## Vaziyat")
+    else:
+        lines.append("## Tezislar")
+    for index, row in enumerate(rows, start=1):
+        title = row.get("headline") or row.get("file_name") or "Hujjat"
+        snippet = " ".join(str(row.get("text") or "").split())[:280]
+        lines.append(str(index) + ". " + title + (": " + snippet if snippet else ""))
+    lines.append("")
+    lines.append("## Manbalar")
+    for row in rows:
+        if row.get("file_name"):
+            lines.append("- " + row["file_name"])
+    return "\n".join(lines)
+
+
+@app.post("/api/v1/rag/chat/brief-report")
+async def chat_brief_report(body: BriefReportIn):
+    from app.services.answer_clean import clean_answer
+
+    rows = await asyncio.to_thread(db.documents_for_brief, body.document_ids)
+    if not rows:
+        raise HTTPException(404, "Manba hujjat topilmadi")
+    packed, sources = _brief_pack(rows)
+    topic = body.topic.strip() or (rows[0].get("headline") or "Qisqacha hisobot")
+    style = body.style if body.style in {"thesis_3", "brief_memo", "custom"} else "thesis_3"
+    system = _brief_prompt(style, body.custom_instruction)
+    user = "MAVZU:\n" + topic + "\n\nMANBALAR:\n" + packed
+    model = "gemma"
+    raw = await _complete(GEMMA_URL, GEMMA_MODEL, system, user, 0.05, 750)
+    if not raw.strip() and QWEN_URL:
+        model = "qwen_fallback"
+        raw = await _complete(QWEN_URL, QWEN_MODEL, system, user, 0.05, 750)
+    text = clean_answer(raw)
+    import re
+    if not text or re.search(r"[\u0400-\u04ff]", text) or not _facts_hold(text, packed + "\n" + topic):
+        text = _plain_brief(topic, rows, style)
+        model = "qwen_fallback" if model == "qwen_fallback" and raw.strip() else model
+        if not raw.strip():
+            model = "gemma"
+    title = topic[:160]
+    meta = {"is_brief_report": True, "title": title, "content_md": text, "document_ids": [row["id"] for row in rows]}
+    sid = (body.session_id or "").strip()
+    if sid:
+        if db.chat_session(sid) is None:
+            sid = ""
+        else:
+            await asyncio.to_thread(db.add_chat_message, sid, "assistant", text, {str(i + 1): src for i, src in enumerate(sources)}, [], meta)
+    return {"ok": True, "title": title, "content_md": text, "sources": sources, "model": model, "session_id": sid}
+
+
+@app.post("/api/v1/reports/save-from-chat")
+def save_report_from_chat(body: ChatReportIn):
+    title = body.title.strip() or "Chatdan qisqacha hisobot"
+    content = body.content_md.strip()
+    if not content:
+        raise HTTPException(400, "Hisobot matni yoʻq")
+    html = reports.markdown_html(content)
+    report_id = db.save_report(title, "chat_brief", body.country_code or "ALL", "chat", content, html, int(body.doc_count or 0))
+    db.audit("report", body.country_code or "ALL", title, "Chatdan qisqacha hisobot arxivga saqlandi")
+    return {"ok": True, "report_id": report_id}
+
+
 _TTS_CACHE: dict[str, dict] = {}
 
 
@@ -1076,10 +1246,13 @@ async def voice_turn(
         return {"ok": False, "reason": "stt_empty", "query": "", "stages": stages}
     pinned = source_filter.strip()
     chosen = [pinned] if pinned else [part for part in files.split("|") if part.strip()]
-    paragraphs, sources, rag_ok, suggestions = await _voice_reply(query, (scope or "all").strip(), chosen)
+    paragraphs, sources, rag_ok, pending = await _voice_reply(query, (scope or "all").strip(), chosen)
     stages["rag"] = {"online": rag_ok, "detail": "" if rag_ok else _spoken(paragraphs)[:240]}
     spoken = _spoken(paragraphs)
     tts = await speak(SpeakIn(text=spoken or "Tayyor.", voice="Zilola"))
+    queries = await _join_queries(pending["task"], 0.1, query, [], pending["fallback"])
+    chip = _report_chip(query, sources) if pending.get("allow_report") else None
+    suggestions = queries + ([chip] if chip else [])
     audio = tts.get("audio_wav_base64") if isinstance(tts, dict) else None
     tts_ok = bool(tts.get("ok")) and isinstance(audio, str) and bool(audio)
     stages["tts"] = {"online": tts_ok, "detail": "" if tts_ok else _stage_detail(tts)}
@@ -1157,6 +1330,8 @@ def export_report(body: ExportIn):
         markdown = markdown or row.get("content_md") or ""
         if title in {"", "Hisobot"}:
             title = row.get("title") or title
+    if not html.strip() and markdown.strip():
+        html = reports.markdown_html(markdown)
     if not html.strip() and not markdown.strip():
         raise HTTPException(400, "Hisobot matni yoʻq")
     try:

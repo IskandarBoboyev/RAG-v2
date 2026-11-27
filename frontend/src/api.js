@@ -45,6 +45,8 @@ export const api = {
   flag: (id, important) =>
     send(`/api/v1/documents/${encodeURIComponent(id)}/important`, { method: "POST", body: { important } }),
   chat: (body) => send("/api/v1/rag/chat", { method: "POST", body }),
+  chatBriefReport: (body) => send("/api/v1/rag/chat/brief-report", { method: "POST", body }),
+  saveReportFromChat: (body) => send("/api/v1/reports/save-from-chat", { method: "POST", body }),
   ragStats: () => send("/api/v1/rag/stats"),
   chats: () => send("/api/v1/chats"),
   chatSession: (id) => send("/api/v1/chats/" + encodeURIComponent(id)),

@@ -389,11 +389,12 @@ export function bindPage(name, logic, ctx) {
       pinned: false,
       msgs: [],
     });
-    const aiTurn = (paragraphs, sources, suggestions) => ({
+    const aiTurn = (paragraphs, sources, suggestions, meta) => ({
       role: "ai",
       paras: paragraphs && paragraphs.length ? paragraphs : [["Javob yo‘q"]],
       sources: sources || {},
       suggestions: Array.isArray(suggestions) ? suggestions : [],
+      meta: meta || {},
     });
     const pinnedFromUrl = new URLSearchParams(window.location.search).get("file") || "";
     logic.catalog = [];
@@ -405,7 +406,7 @@ export function bindPage(name, logic, ctx) {
         if (m.role === "user") return { role: "user", text: m.text || "" };
         const sources = m.sources || {};
         const ids = Object.keys(sources).map((key) => Number(key)).filter((n) => !Number.isNaN(n));
-        return { role: "ai", paras: [[m.text || "", ...ids]], sources, suggestions: m.suggestions || [] };
+        return { role: "ai", paras: [[m.text || "", ...ids]], sources, suggestions: m.suggestions || [], meta: m.meta || {} };
       });
       const s = this.state || {};
       const chats = (s.chats || []).some((c) => c.id === id)
@@ -592,6 +593,75 @@ export function bindPage(name, logic, ctx) {
           return;
         }
         place(aiTurn(res.paragraphs, res.sources, res.suggestions), res.session_id, res.kb_stats);
+      });
+    };
+    logic.openBrief = function (item) {
+      const s = this.state || {};
+      const chats = (s.chats || []).map((c) => (c.id !== s.active ? c : {
+        ...c,
+        msgs: (c.msgs || []).map((m) => (m.role === "user" ? m : { ...m, suggestions: [] })),
+      }));
+      this.setState({
+        chats,
+        briefOn: true,
+        briefBusy: false,
+        briefTopic: item.topic || "",
+        briefIds: item.document_ids || [],
+        briefCustom: "",
+      });
+    };
+    logic.runBrief = function (style, custom) {
+      const s = this.state || {};
+      if (s.briefBusy) return;
+      const id = s.active;
+      this.setState({ briefBusy: true });
+      quiet(api.chatBriefReport({
+        session_id: isServerId(id) ? id : "",
+        topic: s.briefTopic || "",
+        document_ids: s.briefIds || [],
+        style,
+        custom_instruction: custom || "",
+      })).then((res) => {
+        if (!res || !res.content_md) {
+          this.setState({ briefBusy: false });
+          return;
+        }
+        const ai = aiTurn([[res.content_md]], {}, [], { is_brief_report: true, title: res.title, content_md: res.content_md, document_ids: s.briefIds || [] });
+        const nextId = res.session_id || id;
+        this.setState({
+          briefBusy: false,
+          briefOn: false,
+          active: nextId || id,
+          chats: (this.state.chats || []).map((c) => (c.id === id ? { ...c, id: nextId || id, msgs: (c.msgs || []).concat([ai]) } : c)),
+        });
+        if (this.scrollEnd) this.scrollEnd();
+      });
+    };
+    logic.downloadBrief = function (message) {
+      const meta = (message && message.meta) || {};
+      const markdown = meta.content_md || "";
+      if (!markdown) return;
+      quiet(api.exportReport({ format: "docx", content_md: markdown, title: meta.title || "Hisobot" }));
+    };
+    logic.archiveBrief = function (chatId, index) {
+      const s = this.state || {};
+      const chat = (s.chats || []).find((c) => c.id === chatId);
+      const message = chat && chat.msgs && chat.msgs[index];
+      const meta = (message && message.meta) || {};
+      if (!meta.content_md || message.archived) return;
+      quiet(api.saveReportFromChat({
+        title: meta.title || "Chatdan qisqacha hisobot",
+        content_md: meta.content_md,
+        country_code: "ALL",
+        doc_count: (meta.document_ids || []).length,
+      })).then((res) => {
+        if (!res || !res.report_id) return;
+        this.setState({
+          chats: (this.state.chats || []).map((c) => (c.id !== chatId ? c : {
+            ...c,
+            msgs: c.msgs.map((m, i) => (i === index ? { ...m, archived: true } : m)),
+          })),
+        });
       });
     };
     const regen = logic.regen.bind(logic);

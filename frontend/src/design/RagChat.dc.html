@@ -220,8 +220,27 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
                     <div class="suggest-block">
                       <p class="suggest-title">Bunga yaqin mavzularni ham bilishni xohlaysizmi?</p>
                       <div class="suggest-row">
-                        <sc-for list="{{m.suggests}}" as="g" hint-placeholder-count="2"><button type="button" class="ui-chip" onClick="{{g.ask}}">{{g.label}}</button></sc-for>
+                        <sc-for list="{{m.suggests}}" as="g" hint-placeholder-count="3"><button type="button" class="ui-chip" onClick="{{g.ask}}">{{g.label}}</button></sc-for>
                       </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{m.showBrief}}" hint-placeholder-val="{{ false }}">
+                    <div class="suggest-block">
+                      <div class="suggest-row">
+                        <button type="button" class="ui-chip" onClick="{{m.thesis}}">3 bandli tezis</button>
+                        <button type="button" class="ui-chip" onClick="{{m.memo}}">Qisqa maʼlumotnoma</button>
+                      </div>
+                      <div class="suggest-row">
+                        <input value="{{briefCustom}}" onChange="{{setBriefCustom}}" placeholder="Masalan: faqat raqamlar va muddatlar jadvali" style="flex: 1; min-width: 180px; height: 40px; border-radius: 8px; border: 1px solid #CBD5E1; padding: 0 12px; font: inherit">
+                        <button type="button" class="ui-chip" onClick="{{m.customGo}}">Tuzish</button>
+                      </div>
+                      <sc-if value="{{m.briefBusy}}" hint-placeholder-val="{{ false }}"><span style="font-size: var(--fs-meta); color: #475467">Gemma hisobot tayyorlamoqda…</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{m.isReport}}" hint-placeholder-val="{{ false }}">
+                    <div class="suggest-row">
+                      <button type="button" class="ui-chip" onClick="{{m.downloadDocx}}">DOCX yuklab olish</button>
+                      <button type="button" class="ui-chip" onClick="{{m.saveArchive}}">{{m.archiveLabel}}</button>
                     </div>
                   </sc-if>
                   <sc-if value="{{m.srcOpen}}" hint-placeholder-val="{{ false }}">
@@ -403,8 +422,20 @@ class Component extends DCLogic {
             };
           }),
           srcs: ids.map((id, k) => ({ n: String(k + 1), file: srcOf(id).file || "manba", country: CN[srcOf(id).cc] || srcOf(id).cc || "", where: srcOf(id).where || "", open: () => openDoc(id) })),
-          showSuggest: i === lastAi && !s.thinking && Array.isArray(m.suggestions) && m.suggestions.length > 0,
-          suggests: (m.suggestions || []).map((item) => ({ label: item.label || item.query, ask: () => this.ask(item.query) })),
+          showSuggest: i === lastAi && !s.thinking && !s.briefOn && Array.isArray(m.suggestions) && m.suggestions.length > 0,
+          suggests: (m.suggestions || []).map((item) => ({
+            label: item.label || item.query,
+            ask: () => (item.type === "report" && this.openBrief ? this.openBrief(item) : this.ask(item.query)),
+          })),
+          showBrief: i === lastAi && !!s.briefOn && !s.thinking,
+          briefBusy: !!s.briefBusy,
+          thesis: () => { if (this.runBrief) this.runBrief("thesis_3", ""); },
+          memo: () => { if (this.runBrief) this.runBrief("brief_memo", ""); },
+          customGo: () => { if (this.runBrief) this.runBrief("custom", s.briefCustom || ""); },
+          isReport: !!(m.meta && m.meta.is_brief_report),
+          archiveLabel: m.archived ? "Arxivga saqlandi ✓" : "Hisobotlar arxiviga saqlash",
+          downloadDocx: () => { if (this.downloadBrief) this.downloadBrief(m); },
+          saveArchive: () => { if (this.archiveBrief) this.archiveBrief(C.id, i); },
           srcLabel: ids.length + " ta manba", srcOpen: srcOn, srcExp: srcOn ? "true" : "false", toggleSrc: () => this.setState({ srcOpenMsg:  { ...s.srcOpenMsg, [key]: !srcOn } }),
           copy: () => this.setState({ notes:  { ...s.notes, [key]: "Nusxalandi" } }),
           listen: () => this.setState({ listen: lis ? null : key }), listenOn: lis ? "true" : "false", listenLabel: lis ? "Oʻqishni toʻxtatish" : "Ovozda tinglash", listenStyle: ib(lis),
@@ -460,6 +491,7 @@ class Component extends DCLogic {
       toggleMic: () => this.setState({ listening: !s.listening }),
       micNote: s.micNote || "",
       micStyle: "width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; " + (s.listening ? "border: 0; background: #B91C1C; color: #FFFFFF;" : "border: 1px solid #E2E8F0; background: #FFFFFF; color: #475467;"),
+      briefCustom: s.briefCustom || "", setBriefCustom: (e) => this.setState({ briefCustom: e.target.value }),
       draft: s.draft, setDraft: (e) => this.setState({ draft: e.target.value }), draftRows: String(Math.min(6, Math.max(1, s.draft.split("\n").length))),
       draftKey: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.ask(this.state.draft); } },
       placeholder: PR ? "«" + PR.name + "» loyihasida savol bering" : C ? "Davom ettiring…" : "Savolingizni yozing yoki ovoz bilan soʻrang",
