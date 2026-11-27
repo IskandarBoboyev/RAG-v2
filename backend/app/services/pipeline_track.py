@@ -816,11 +816,62 @@ def _recompute(conn, doc_id: int) -> None:
     )
 
 
+def _needs_fresh_plan(stages, full_text: str) -> bool:
+    ids = {stage["stage_id"] for stage in stages}
+    if ids & {"translate", "critic"}:
+        return True
+    empty = not str(full_text or "").strip()
+    if not empty:
+        return False
+    return any(
+        stage["stage_id"] in {"ocr", "stt", "extract"} and stage["status"] in {"skipped", "failed"}
+        for stage in stages
+    )
+
+
+def _rebuild_after_accept(conn, doc_id: int, file_type: str, file_hash: str) -> None:
+    now = db._now()
+    accept = conn.execute(
+        "SELECT stage_id FROM pipeline_stages WHERE doc_id = ? AND stage_id = 'accept'",
+        (doc_id,),
+    ).fetchone()
+    conn.execute("DELETE FROM pipeline_stages WHERE doc_id = ? AND stage_id != 'accept'", (doc_id,))
+    kind = file_type if file_type in _ORDER else "document"
+    if accept is None:
+        label, server = _STEPS["accept"]
+        conn.execute(
+            """
+            INSERT INTO pipeline_stages
+                (doc_id, stage_id, position, label, target_server, status, progress_pct,
+                 started_at, finished_at, duration_ms, detail, error)
+            VALUES (?, 'accept', 1, ?, ?, 'done', 100, ?, ?, 1, ?, '')
+            """,
+            (doc_id, label, server, now, now, "SHA-256 " + (file_hash or "")[:12]),
+        )
+    else:
+        conn.execute(
+            "UPDATE pipeline_stages SET position = 1, error = '' WHERE doc_id = ? AND stage_id = 'accept'",
+            (doc_id,),
+        )
+    for stage in stage_plan(kind):
+        if stage["id"] == "accept":
+            continue
+        conn.execute(
+            """
+            INSERT INTO pipeline_stages
+                (doc_id, stage_id, position, label, target_server, status, progress_pct,
+                 started_at, finished_at, duration_ms, detail, error)
+            VALUES (?, ?, ?, ?, ?, 'pending', 0, NULL, NULL, NULL, '', '')
+            """,
+            (doc_id, stage["id"], stage["position"], stage["label"], stage["target_server"]),
+        )
+
+
 def retry_job(doc_id: int, attempts: int = 1) -> dict | None:
     with db._lock:
         conn = db.connect()
         try:
-            job = conn.execute("SELECT status FROM pipeline_jobs WHERE doc_id = ?", (doc_id,)).fetchone()
+            job = conn.execute("SELECT * FROM pipeline_jobs WHERE doc_id = ?", (doc_id,)).fetchone()
             if not job:
                 return None
             if job["status"] not in {"failed", "waiting_server"}:
@@ -829,31 +880,55 @@ def retry_job(doc_id: int, attempts: int = 1) -> dict | None:
                 "SELECT stage_id, status, position FROM pipeline_stages WHERE doc_id = ? ORDER BY position",
                 (doc_id,),
             ).fetchall()
-            reset = False
-            for stage in stages:
-                if not reset and stage["status"] in {"failed", "waiting_server", "running"}:
-                    reset = True
-                if reset:
-                    conn.execute(
-                        """
-                        UPDATE pipeline_stages
-                        SET status = 'pending', progress_pct = 0, started_at = NULL, finished_at = NULL,
-                            duration_ms = NULL, error = '', detail = ?
-                        WHERE doc_id = ? AND stage_id = ?
-                        """,
-                        ("qayta urinish " + str(attempts), doc_id, stage["stage_id"]),
-                    )
+            doc = conn.execute("SELECT full_text FROM documents WHERE id = ?", (doc_id,)).fetchone()
+            full_text = (doc["full_text"] if doc else "") or ""
+            if _needs_fresh_plan(stages, full_text):
+                kind = job["file_type"] or file_type_for(job["filename"] or "")
+                _rebuild_after_accept(conn, doc_id, kind, job["file_hash"] or "")
+            else:
+                reset = False
+                for stage in stages:
+                    if not reset and stage["status"] in {"failed", "waiting_server", "running"}:
+                        reset = True
+                    if reset:
+                        conn.execute(
+                            """
+                            UPDATE pipeline_stages
+                            SET status = 'pending', progress_pct = 0, started_at = NULL, finished_at = NULL,
+                                duration_ms = NULL, error = '', detail = ?
+                            WHERE doc_id = ? AND stage_id = ?
+                            """,
+                            ("qayta urinish " + str(attempts), doc_id, stage["stage_id"]),
+                        )
             conn.execute(
                 "UPDATE pipeline_jobs SET status = 'queued', error = '', updated_at = ? WHERE doc_id = ?",
                 (db._now(), doc_id),
             )
             _recompute(conn, doc_id)
-            conn.execute("UPDATE pipeline_jobs SET status = 'queued' WHERE doc_id = ?", (doc_id,))
+            conn.execute("UPDATE pipeline_jobs SET status = 'queued', error = '' WHERE doc_id = ?", (doc_id,))
             conn.commit()
         finally:
             conn.close()
     schedule(doc_id)
     return job_payload(doc_id)
+
+
+def retry_failed_jobs() -> dict:
+    with db._lock:
+        conn = db.connect()
+        try:
+            rows = conn.execute(
+                "SELECT doc_id FROM pipeline_jobs WHERE status IN ('failed', 'waiting_server') ORDER BY doc_id"
+            ).fetchall()
+        finally:
+            conn.close()
+    queued = []
+    for row in rows:
+        doc_id = int(row["doc_id"])
+        result = retry_job(doc_id)
+        if result and result.get("ok") is not False:
+            queued.append(doc_id)
+    return {"ok": True, "queued": queued, "count": len(queued)}
 
 
 def job_payload(doc_id: int) -> dict | None:
@@ -872,6 +947,17 @@ def job_payload(doc_id: int) -> dict | None:
     return _job(job, stages)
 
 
+def _local_date(stamp: str):
+    local = db._as_local(str(stamp or ""))
+    if local is not None:
+        return local.date()
+    head = str(stamp or "")[:10]
+    try:
+        return datetime.fromisoformat(head).date()
+    except ValueError:
+        return None
+
+
 def live_payload() -> dict:
     folders = db.list_folders()
     watching = sum(1 for folder in folders if folder["auto_enabled"])
@@ -886,14 +972,14 @@ def live_payload() -> dict:
     for stage in stages:
         by_doc.setdefault(stage["doc_id"], []).append(stage)
     items = [_job(job, by_doc.get(job["doc_id"], [])) for job in jobs]
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now().date()
     return {
         "watcher_active": watching > 0,
         "watching_count": watching,
         "folder_count": len(folders),
         "active_count": sum(1 for job in items if job["status"] in {"running", "waiting_server"}),
         "queued_count": sum(1 for job in items if job["status"] == "queued"),
-        "done_today": sum(1 for job in items if job["status"] == "done" and str(job["updated_at"]).startswith(today)),
+        "done_today": sum(1 for job in items if job["status"] == "done" and _local_date(job["updated_at"]) == today),
         "failed_count": sum(1 for job in items if job["status"] == "failed"),
         "folders": [
             {

@@ -389,7 +389,12 @@ export function bindPage(name, logic, ctx) {
       pinned: false,
       msgs: [],
     });
-    const aiTurn = (paragraphs, sources) => ({ role: "ai", paras: paragraphs && paragraphs.length ? paragraphs : [["Javob yo‘q"]], sources: sources || {} });
+    const aiTurn = (paragraphs, sources, suggestions) => ({
+      role: "ai",
+      paras: paragraphs && paragraphs.length ? paragraphs : [["Javob yo‘q"]],
+      sources: sources || {},
+      suggestions: Array.isArray(suggestions) ? suggestions : [],
+    });
     const pinnedFromUrl = new URLSearchParams(window.location.search).get("file") || "";
     logic.catalog = [];
     logic.setState({ chats: [], active: null, projects: [], pinnedFile: pinnedFromUrl, kbDocs: 0, kbChunks: 0 });
@@ -400,7 +405,7 @@ export function bindPage(name, logic, ctx) {
         if (m.role === "user") return { role: "user", text: m.text || "" };
         const sources = m.sources || {};
         const ids = Object.keys(sources).map((key) => Number(key)).filter((n) => !Number.isNaN(n));
-        return { role: "ai", paras: [[m.text || "", ...ids]], sources };
+        return { role: "ai", paras: [[m.text || "", ...ids]], sources, suggestions: m.suggestions || [] };
       });
       const s = this.state || {};
       const chats = (s.chats || []).some((c) => c.id === id)
@@ -428,7 +433,7 @@ export function bindPage(name, logic, ctx) {
       const s = this.state || {};
       const sid = payload.session_id || (isServerId(s.active) ? s.active : "");
       const user = { role: "user", text: q };
-      const ai = aiTurn(payload.paragraphs, payload.sources);
+      const ai = aiTurn(payload.paragraphs, payload.sources, payload.suggestions);
       let chats = s.chats || [];
       if (!sid || !chats.some((c) => c.id === sid)) {
         const id = sid || ("c" + Date.now());
@@ -536,7 +541,8 @@ export function bindPage(name, logic, ctx) {
     logic.ask = function (text) {
       const s = this.state;
       const q = String(text || "").trim();
-      if (!q || s.thinking) return;
+      if (!q || s.thinking || this._askLock) return;
+      this._askLock = true;
       let chats = s.chats;
       let id = s.active;
       if (!id) {
@@ -545,7 +551,10 @@ export function bindPage(name, logic, ctx) {
         const title = q.split(/\s+/).slice(0, 7).join(" ").replace(/[?.!,]$/, "");
         chats = [{ id, title, proj: s.proj, day: 0, when: "hozir", pinned: false, msgs: [] }].concat(chats);
       }
-      chats = chats.map((c) => (c.id === id ? { ...c, msgs: c.msgs.concat([{ role: "user", text: q }]) } : c));
+      chats = chats.map((c) => (c.id === id ? {
+        ...c,
+        msgs: (c.msgs || []).map((m) => (m.role === "ai" ? { ...m, suggestions: [] } : m)).concat([{ role: "user", text: q }]),
+      } : c));
       const proj = (s.chats.find((c) => c.id === id) || {}).proj || s.proj;
       const project = (s.projects || []).find((p) => p.id === proj);
       const pinned = s.pinnedFile ? [s.pinnedFile] : [];
@@ -556,6 +565,7 @@ export function bindPage(name, logic, ctx) {
       if (this.scrollEnd) this.scrollEnd();
       const token = (this._askSeq = (this._askSeq || 0) + 1);
       const place = (ai, sid, kb) => {
+        this._askLock = false;
         if (this._askSeq !== token) return;
         const nextId = sid || id;
         this.setState({
@@ -581,7 +591,7 @@ export function bindPage(name, logic, ctx) {
           place(aiTurn([["Javob olinmadi. Qayta urinib ko‘ring."]], {}), "", null);
           return;
         }
-        place(aiTurn(res.paragraphs, res.sources), res.session_id, res.kb_stats);
+        place(aiTurn(res.paragraphs, res.sources, res.suggestions), res.session_id, res.kb_stats);
       });
     };
     const regen = logic.regen.bind(logic);
@@ -736,27 +746,42 @@ export function bindPage(name, logic, ctx) {
   }
 
   if (name === "Glossary") {
-    const orig = logic.renderVals.bind(logic);
-    logic.renderVals = function () {
-      const v = orig();
-      const wrap = (fn, kind) => () => {
-        if (fn) fn();
-        if (kind === "export") quiet(api.exportGlossary());
-        else quiet(api.glossaryEvent(kind));
-      };
-      v.exportAll = wrap(v.exportAll, "export");
-      v.doImport = wrap(v.doImport, "import");
-      v.edSave = wrap(v.edSave, "save");
-      if (Array.isArray(v.pending)) {
-        v.pending = v.pending.map((p) => ({
-          ...p,
-          approve: wrap(p.approve, "approve"),
-          reject: wrap(p.reject, "reject"),
-        }));
-      }
-      return v;
+    const paint = (items) => logic.setState({ items: items || [], err: "" });
+    logic.boot = () => {
+      api.glossary().then((data) => paint(data?.items || [])).catch((err) => logic.setState({ err: err?.message || "Glossariy yuklanmadi", items: [] }));
     };
-    quiet(api.glossary());
+    logic.saveTerm = () => {
+      const ed = logic.state.ed || {};
+      const body = {
+        source_term: ed.source_term || "",
+        target_term: ed.target_term || "",
+        lang_pair: ed.lang_pair || "uz-ru",
+        domain: ed.domain || "Umumiy",
+        status: ed.status || "approved",
+      };
+      const req = ed.id ? api.patchGlossary(ed.id, body) : api.saveGlossary(body);
+      req.then(() => api.glossary()).then((data) => {
+        logic.setState({ items: data?.items || [], ed: null, note: "Saqlandi", err: "" });
+      }).catch((err) => logic.setState({ err: err?.message || "Saqlanmadi" }));
+    };
+    logic.removeTerm = (id) => {
+      api.deleteGlossary(id).then(() => api.glossary()).then((data) => {
+        logic.setState({ items: data?.items || [], note: "Oʻchirildi", err: "" });
+      }).catch((err) => logic.setState({ err: err?.message || "Oʻchirilmadi" }));
+    };
+    logic.exportTerms = () => {
+      api.exportGlossary().catch((err) => logic.setState({ err: err?.message || "Eksport boʻlmadi" }));
+    };
+    logic.importCsv = (event) => {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (event && event.target) event.target.value = "";
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file, file.name);
+      api.importGlossary(form).then((data) => {
+        logic.setState({ items: data?.items || [], note: (data?.imported || 0) + " ta atama import qilindi", err: "" });
+      }).catch((err) => logic.setState({ err: err?.message || "Import boʻlmadi" }));
+    };
   }
 
   if (name === "Denoise") {
@@ -1019,12 +1044,69 @@ export function bindPage(name, logic, ctx) {
       const typed = input && input.value ? input.value.trim() : "";
       return typed || String(logic.state.kbBrowsePath || "").trim();
     };
-    quiet(api.adminUsers()).then((data) => {
-      if (data?.users?.length) {
-        logic._users = data.users;
-        logic.setState({});
-      }
-    });
+    const pullUsers = () => api.adminUsers().then((data) => logic.setState({ adminUsers: data?.users || [] }));
+    const pullRoles = () => api.roles().then((data) => logic.setState({ roleNames: data?.roles || [], roleCaps: data?.capabilities || [], grants: data?.grants || {} }));
+    const pullAudit = () => api.audit("?limit=100").then((data) => logic.setState({ auditItems: data?.items || [] }));
+    const pullKpi = () => Promise.all([api.ragStats(), api.dashboardSummary()]).then(([stats, dash]) => {
+      const sub = (dash && dash.kpi && dash.kpi.today_received && dash.kpi.today_received.sub) || "";
+      const failSub = (dash && dash.kpi && dash.kpi.processed_done && dash.kpi.processed_done.sub) || "";
+      const totalMatch = /jami\s+(\d+)/.exec(sub);
+      const failMatch = /(\d+)\s+xato/.exec(failSub);
+      const kb = stats && stats.kb_stats ? stats.kb_stats : {};
+      logic.setState({
+        kbKpi: {
+          total: totalMatch ? Number(totalMatch[1]) : 0,
+          indexed: Number(kb.indexed_docs || 0),
+          chunks: Number(kb.total_chunks || 0),
+          failed: failMatch ? Number(failMatch[1]) : 0,
+        },
+      });
+    }).catch(() => {});
+    logic.boot = () => { pullUsers(); pullRoles(); pullAudit(); pullKpi(); };
+    logic.saveUser = () => {
+      const s = logic.state;
+      api.createUser({ username: s.userName || "", full_name: s.userFull || "", role: s.userRole || "Tahlilchi", active: true }).then((data) => {
+        logic.setState({ adminUsers: data?.users || [], userOpen: false, userName: "", userFull: "", note: "" , kbMsg: "Foydalanuvchi qoʻshildi", kbMsgInk: "#15803D" });
+      }).catch((err) => logic.setState({ kbMsg: err?.message || "Foydalanuvchi saqlanmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.removeUser = (id) => {
+      api.deleteUser(id).then((data) => logic.setState({ adminUsers: data?.users || [] })).catch((err) => logic.setState({ kbMsg: err?.message || "Oʻchirilmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.toggleRole = (role, cap) => {
+      const grants = JSON.parse(JSON.stringify(logic.state.grants || {}));
+      grants[role] = grants[role] || {};
+      grants[role][cap] = !grants[role][cap];
+      logic.setState({ grants });
+      api.saveRoles({ grants }).then((data) => logic.setState({ roleNames: data?.roles || [], roleCaps: data?.capabilities || [], grants: data?.grants || grants })).catch((err) => logic.setState({ kbMsg: err?.message || "Rol saqlanmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.addFolder = () => {
+      const s = logic.state;
+      api.createFolder({ code: s.newCode || "", path: s.newPath || "", auto_enabled: s.newAuto !== false, classification: "xizmat_uchun" }).then((data) => {
+        applyFolders(data?.items);
+        logic.setState({ newCode: "", newPath: "", kbMsg: "Papka qoʻshildi", kbMsgInk: "#15803D" });
+      }).catch((err) => logic.setState({ kbMsg: err?.message || "Papka qoʻshilmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.removeFolder = (code) => {
+      api.deleteFolder(code).then((data) => {
+        applyFolders(data?.items);
+        logic.setState({ kbMsg: code + " papkasi oʻchirildi", kbMsgInk: "#0F172A" });
+      }).catch((err) => logic.setState({ kbMsg: err?.message || "Oʻchirilmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.downloadBackup = () => {
+      api.backupDb().then(() => pullAudit()).catch((err) => logic.setState({ kbMsg: err?.message || "Zaxira olinmadi", kbMsgInk: "#B91C1C" }));
+    };
+    logic.restoreBackup = (event) => {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (event && event.target) event.target.value = "";
+      if (!file) return;
+      const form = new FormData();
+      form.append("file", file, file.name);
+      api.restoreDb(form).then((data) => {
+        logic.setState({ kbMsg: "Baza tiklandi. Zaxira: " + (data?.backup_saved || ""), kbMsgInk: "#15803D" });
+        logic.boot();
+        quiet(api.folders()).then((rows) => applyFolders(rows?.items));
+      }).catch((err) => logic.setState({ kbMsg: err?.message || "Tiklash boʻlmadi", kbMsgInk: "#B91C1C" }));
+    };
     quiet(api.folders()).then((data) => applyFolders(data?.items));
     const kinds = { pdf: ["PDF", "#B91C1C"], docx: ["DOCX", "#1D4ED8"], jpg: ["JPG", "#D97706"], jpeg: ["JPG", "#D97706"], png: ["PNG", "#D97706"], txt: ["TXT", "#475569"], xlsx: ["XLSX", "#047857"], mp3: ["MP3", "#6D28D9"], wav: ["WAV", "#6D28D9"], mp4: ["MP4", "#6D28D9"] };
     const take = (list) => {
@@ -1075,7 +1157,7 @@ export function bindPage(name, logic, ctx) {
     const orig = logic.renderVals.bind(logic);
     logic.renderVals = function () {
       const v = orig();
-      if (logic._users) v.users = logic._users;
+      if (Array.isArray(logic.state.adminUsers)) v.users = logic.state.adminUsers.map((user) => ({ ...user, remove: () => logic.removeUser(user.id) }));
       v.kbCountries = (v.kbCountries || []).map((row) => ({
         ...row,
         toggle: () => {
@@ -1108,6 +1190,7 @@ export function bindPage(name, logic, ctx) {
             logic.setState({ kbMsg: "Topildi: " + found + ", Yangi qoʻshildi: " + added + ", Bazada mavjud: " + have, kbMsgInk: "#0F172A" });
           }).catch(() => logic.setState({ kbMsg: "Skaner ishlamadi", kbMsgInk: "#B91C1C" }));
         },
+        remove: () => logic.removeFolder(row.code),
       }));
       v.kbDirs = (logic.state.kbDirItems || []).map((dir) => ({
         name: dir.name,
@@ -1224,18 +1307,33 @@ export function bindPage(name, logic, ctx) {
       };
       v.headAct = () => {
         if (logic.state.tab === "kb") v.kbOpen();
+        else logic.setState({ userOpen: true, tab: "users" });
+      };
+      v.saveUser = () => logic.saveUser();
+      v.downloadBackup = () => logic.downloadBackup();
+      v.restoreBackup = (event) => logic.restoreBackup(event);
+      v.addFolder = () => logic.addFolder();
+      v.openAudit = () => {
+        logic.setState({ tab: "audit" });
+        api.audit("?limit=100").then((data) => logic.setState({ auditItems: data?.items || [] }));
       };
       return v;
     };
   }
 
   if (name === "Settings") {
+    const keys = ["lang", "theme", "font", "voice", "pedal", "translate_lang", "speed", "notify_file", "notify_task", "notify_note", "notify_long", "notify_source"];
+    logic.persist = (patch) => {
+      const next = { ...(logic.state || {}), ...patch };
+      logic.setState(patch);
+      const body = {};
+      keys.forEach((key) => { if (next[key] != null) body[key] = next[key]; });
+      quiet(api.saveSettings(body));
+    };
     quiet(api.settings()).then((data) => {
       if (!data) return;
       const patch = {};
-      if (typeof data.lang === "number") patch.lang = data.lang;
-      if (typeof data.theme === "number") patch.theme = data.theme;
-      if (typeof data.font === "number") patch.font = data.font;
+      keys.forEach((key) => { if (data[key] != null) patch[key] = data[key]; });
       if (Object.keys(patch).length) logic.setState(patch);
     });
   }

@@ -230,13 +230,26 @@ def _by_score(hits: list[dict]) -> list[dict]:
     return kept
 
 
-def search(query: str, scope: str = "all", files: list[str] | None = None, limit: int = 5) -> tuple[list[dict] | None, str]:
+def _hit_file(hit: dict) -> str:
+    payload = hit.get("payload") if isinstance(hit, dict) else {}
+    return str((payload or {}).get("file_name") or "")
+
+
+def _in_files(hit: dict, files: list[str]) -> bool:
+    if not files:
+        return True
+    return _hit_file(hit) in files
+
+
+def search(query: str, scope: str = "all", files: list[str] | None = None, limit: int = 5) -> tuple[list[dict] | None, list[dict], str]:
+    """Asosiy top-5 (score >= 0.45) va qo‘shni bo‘laklar. Xato bo‘lsa (None, [], sabab)."""
     from app.services.answer_clean import dedupe_hits
 
     vectors, err = embed_texts([query], "query")
     if err or not vectors:
-        return None, err or "embeddings yoʻq"
-    body: dict = {"vector": vectors[0], "limit": limit, "score_threshold": 0.45, "with_payload": True}
+        return None, [], err or "embeddings yoʻq"
+    fetch = max(10, limit)
+    body: dict = {"vector": vectors[0], "limit": fetch, "score_threshold": 0.30, "with_payload": True}
     chosen = [name for name in (files or []) if name]
     must = []
     if len(chosen) == 1:
@@ -254,15 +267,58 @@ def search(query: str, scope: str = "all", files: list[str] | None = None, limit
                 json=body,
             )
     except httpx.HTTPError as exc:
-        return None, exc.__class__.__name__
+        return None, [], exc.__class__.__name__
     if response.status_code != 200:
-        return None, _detail(response)
+        return None, [], _detail(response)
     payload = response.json()
     hits = payload.get("result") if isinstance(payload, dict) else None
     if not isinstance(hits, list):
-        return None, "qidiruv javobi yoʻq"
-    ranked = _rerank(query, _by_score([hit for hit in hits if isinstance(hit, dict)]))
-    return dedupe_hits(ranked), ""
+        return None, [], "qidiruv javobi yoʻq"
+    raw = [hit for hit in hits if isinstance(hit, dict) and _in_files(hit, chosen)]
+    file_only = []
+    if chosen and not raw:
+        file_only = _chunks_for_files(chosen)
+    primary_pool = [hit for hit in raw if float(hit.get("score") or 0) >= 0.45]
+    ranked = dedupe_hits(_rerank(query, _by_score(primary_pool)))[:5]
+    used = {id(hit) for hit in ranked}
+    used_text = {str((hit.get("payload") or {}).get("text") or "")[:160] for hit in ranked}
+    neighbors = []
+    for hit in sorted(raw, key=lambda item: float(item.get("score") or 0), reverse=True):
+        score = float(hit.get("score") or 0)
+        text = str((hit.get("payload") or {}).get("text") or "")[:160]
+        if score < 0.30 or hit in ranked or id(hit) in used or text in used_text:
+            continue
+        neighbors.append(hit)
+        if len(neighbors) >= 5:
+            break
+    if not neighbors and file_only:
+        neighbors = file_only[:5]
+    return ranked, neighbors, ""
+
+
+def _chunks_for_files(files: list[str]) -> list[dict]:
+    """Biriktirilgan faylning o‘z bo‘laklari. Vektor bali past bo‘lsa ham taklif shu faylda qoladi."""
+    found = []
+    try:
+        with httpx.Client(timeout=_TIMEOUT) as client:
+            for name in files:
+                response = client.post(
+                    qdrant_url() + "/collections/" + collection() + "/points/scroll",
+                    json={
+                        "filter": {"must": [{"key": "file_name", "match": {"value": name}}]},
+                        "limit": 5,
+                        "with_payload": True,
+                    },
+                )
+                if response.status_code != 200:
+                    continue
+                points = (response.json() or {}).get("result", {}).get("points") or []
+                for point in points:
+                    if isinstance(point, dict):
+                        found.append({"score": 0.32, "payload": point.get("payload") or {}})
+    except httpx.HTTPError:
+        return []
+    return found
 
 
 def _fold(text: str) -> str:

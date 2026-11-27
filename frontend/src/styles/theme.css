@@ -96,6 +96,21 @@ body {
   cursor: pointer;
 }
 
+.suggest-block { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+.suggest-title { margin: 0; font-size: var(--fs-meta); color: var(--text-muted, #64748B); }
+.suggest-row { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.suggest-row .ui-chip {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+  font-size: var(--fs-body);
+}
+.suggest-row .ui-chip:hover { background: #F1F5F9; border-color: #94A3B8; color: #0F172A; }
+
 .ui-chip.active,
 .ui-chip[aria-pressed="true"],
 .ui-chip[aria-selected="true"] {

@@ -4,24 +4,29 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import csv
+import io
 import json
 import logging
 import os
 import shutil
+import sqlite3
 import subprocess
+import tempfile
 import time
 import uuid
 import wave
+from datetime import datetime
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.config import CLASSIFICATIONS
+from app.config import CLASSIFICATIONS, db_path
 from app import db
 from app.services import folder_watcher
 from app.services import ingest
@@ -52,9 +57,7 @@ TTS_URL = os.getenv("TTS_URL", "http://192.168.1.90:8024/tts/synthesize")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://192.168.1.90:6333")
 
 FLAGS: dict[str, bool] = {}
-GLOSSARY_LOG: list[dict] = []
 DATASETS: list[dict] = []
-SETTINGS = {"lang": 0, "theme": 0, "font": 15, "voice": "Zilola", "pedal": "ulanmagan"}
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -480,7 +483,7 @@ async def _complete(url: str, model: str, system: str, user: str, temperature: f
 
 
 
-async def _voice_reply(query: str, scope: str, files: list[str]) -> tuple[list, dict, bool]:
+async def _voice_reply(query: str, scope: str, files: list[str]) -> tuple[list, dict, bool, list]:
     return await _routed_answer(query, scope, files, None, brief=True)
 
 
@@ -606,7 +609,179 @@ _SYNTH_SYSTEM = (
 )
 
 
-async def _routed_answer(query: str, scope: str, files: list[str] | None, history: list[str] | None, brief: bool = False) -> tuple[list, dict, bool]:
+_COUNTRY_NAME = {
+    "KZ": "Qozogʻiston",
+    "KG": "Qirgʻiziston",
+    "TJ": "Tojikiston",
+    "TM": "Turkmaniston",
+    "AF": "Afgʻoniston",
+}
+_SUGGEST_SYSTEM = (
+    "Faqat berilgan parchalar ichida javobi ANIQ BOR 2–3 ta mantiqiy yaqin oʻzbekcha savol yoz. "
+    "Parshalarda yoʻq davlat, shaxs, sana yoki atama qoʻshma. "
+    'Faqat JSON massiv qaytar: [{"label":"...","query":"..."}]'
+)
+
+
+def _norm_q(text: str) -> str:
+    return " ".join((text or "").casefold().replace("ʻ", "'").replace("ʼ", "'").split())
+
+
+def _fresh_suggestions(items: list[dict], query: str, history: list[str] | None, limit: int) -> list[dict]:
+    banned = {_norm_q(query)}
+    banned.update(_norm_q(item) for item in (history or []) if item)
+    out = []
+    seen = set()
+    for item in items:
+        label = " ".join(str(item.get("label") or "").split())[:65]
+        ask = " ".join(str(item.get("query") or "").split())[:180]
+        key = _norm_q(ask)
+        if not label or not ask or key in banned or key in seen:
+            continue
+        out.append({"label": label, "query": ask})
+        seen.add(key)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _meta_suggestions(query: str, history: list[str] | None) -> list[dict]:
+    seeds = db.followup_seeds()
+    items = []
+    for code, _count in seeds["countries"]:
+        name = _COUNTRY_NAME.get(code, code)
+        items.append({
+            "label": (name + " materiallari")[:65],
+            "query": name + " boʻyicha soʻnggi materiallar nima haqida?",
+        })
+    for headline, file_name in seeds["headlines"]:
+        title = " ".join(str(headline or "").split())
+        if len(title) < 12 or title == file_name or title.lower().endswith((".txt", ".wav", ".png", ".pdf", ".docx")):
+            continue
+        items.append({"label": title[:65], "query": title + " boʻyicha asosiy faktlar qanday?"})
+    if seeds["important"]:
+        items.append({"label": "Muhim materiallar", "query": "Muhim deb belgilangan materiallar nima haqida?"})
+    return _fresh_suggestions(items, query, history, 3)
+
+
+def _snippet_block(hits: list[dict]) -> str:
+    lines = []
+    for hit in hits:
+        payload = hit.get("payload") if isinstance(hit, dict) else {}
+        if not isinstance(payload, dict):
+            continue
+        text = " ".join(str(payload.get("text") or "").split())[:250]
+        name = str(payload.get("file_name") or "")
+        if text:
+            lines.append(name + ": " + text)
+    return "\n".join(lines)
+
+
+def _title_suggestions(hits: list[dict], query: str, history: list[str] | None, limit: int) -> list[dict]:
+    names = []
+    for hit in hits:
+        payload = hit.get("payload") if isinstance(hit, dict) else {}
+        name = str((payload or {}).get("file_name") or "")
+        if name and name not in names:
+            names.append(name)
+    titles = db.headlines_by_file(names)
+    items = []
+    seen = set()
+    for name in names:
+        title = " ".join((titles.get(name) or name).split())
+        if not title or title in seen:
+            continue
+        seen.add(title)
+        items.append({"label": title[:65], "query": title + " haqida batafsil"})
+        if len(items) < limit:
+            items.append({"label": title[:65], "query": title + " boʻyicha asosiy faktlar qanday?"})
+    return _fresh_suggestions(items, query, history, limit)
+
+
+def _ground_suggestions(items: list[dict], snippets: str, query: str, history: list[str] | None) -> list[dict]:
+    import re
+    words = set(re.findall(r"[0-9a-zʻʼ'\u0400-\u04ff]{4,}", snippets.casefold().replace("ʻ", "'").replace("ʼ", "'")))
+    kept = []
+    for item in items:
+        ask = str(item.get("query") or "").casefold().replace("ʻ", "'").replace("ʼ", "'")
+        if words and not any(word in ask for word in words):
+            continue
+        kept.append(item)
+    return _fresh_suggestions(kept, query, history, 3)
+
+
+async def _qwen_suggestions(snippets: str) -> list[dict]:
+    if not QWEN_URL or not snippets.strip():
+        return []
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=3.0, read=8.0, write=8.0, pool=3.0)) as client:
+            response = await client.post(
+                QWEN_URL.rstrip("/") + "/v1/chat/completions",
+                json={
+                    "model": QWEN_MODEL,
+                    "messages": [
+                        {"role": "system", "content": _SUGGEST_SYSTEM},
+                        {"role": "user", "content": "PARCHALAR:\n" + snippets},
+                    ],
+                    "temperature": 0.1,
+                    "max_tokens": 150,
+                    "chat_template_kwargs": {"enable_thinking": False},
+                },
+            )
+        body = response.json()
+        raw = str(body["choices"][0]["message"]["content"] or "")
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+        return []
+    import re
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL)
+    found = re.search(r"\[.*\]", raw, flags=re.DOTALL)
+    if not found:
+        return []
+    try:
+        data = json.loads(found.group(0))
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [item for item in data if isinstance(item, dict)]
+
+
+def _stays_in_files(item: dict, snippets: str, files: list[str]) -> bool:
+    if not files:
+        return True
+    folded = _norm_q(snippets)
+    ask = _norm_q(str(item.get("query") or ""))
+    for code, name in _COUNTRY_NAME.items():
+        token = _norm_q(name)
+        if token and token in ask and token not in folded and code.casefold() not in folded:
+            return False
+    return True
+
+
+async def _content_suggestions(query: str, history: list[str] | None, primary: list[dict], neighbors: list[dict], files: list[str] | None = None) -> list[dict]:
+    pool = neighbors or primary
+    snippets = _snippet_block(pool)
+    chosen = [name for name in (files or []) if name]
+    try:
+        drafted = await _qwen_suggestions(snippets)
+    except Exception:
+        drafted = []
+    drafted = [item for item in drafted if _stays_in_files(item, snippets, chosen)]
+    ideas = _ground_suggestions(drafted, snippets, query, history)
+    if len(ideas) < 2:
+        extra = await asyncio.to_thread(_title_suggestions, pool, query, history, 3)
+        ideas = _fresh_suggestions(ideas + extra, query, history, 3)
+    return ideas[:3]
+
+
+def _weak_suggestions(query: str, history: list[str] | None, neighbors: list[dict]) -> list[dict]:
+    weak = [hit for hit in neighbors if float(hit.get("score") or 0) >= 0.30]
+    if not weak:
+        return []
+    return _title_suggestions(weak, query, history, 2)
+
+
+async def _routed_answer(query: str, scope: str, files: list[str] | None, history: list[str] | None, brief: bool = False) -> tuple[list, dict, bool, list]:
     from app import db
     from app.services.answer_clean import clean_answer
     from app.services.knowledge import inventory_text, route_question_with_llm, search
@@ -619,16 +794,17 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
     when = route["time"]
     blocks = []
     sources: dict = {}
+    neighbors: list[dict] = []
     if intent in {"meta", "both"} or chosen:
         blocks.append(await asyncio.to_thread(inventory_text, country, when))
     hits: list[dict] = []
-    if intent in {"search", "both"}:
+    if intent in {"search", "both"} or chosen:
         asked = route["search_query"] or query
         if history:
             prior = [item.strip() for item in history if item and item.strip()]
             if prior and not _query_words(asked):
                 asked = prior[-1] + ". " + asked
-        found, err = await asyncio.to_thread(search, asked, country or (scope or "all"), chosen or None)
+        found, neighbors, err = await asyncio.to_thread(search, asked, country or (scope or "all"), chosen or None)
         if err:
             blocks.append("Qidiruv xatosi: " + err)
         else:
@@ -649,7 +825,13 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
     parts: list = [text]
     for key in list(sources.keys())[:4]:
         parts.append(int(key))
-    return [parts], sources, True
+    if intent == "meta" and not chosen:
+        suggestions = await asyncio.to_thread(_meta_suggestions, query, history or [])
+    elif hits:
+        suggestions = await _content_suggestions(query, history or [], hits, neighbors, chosen)
+    else:
+        suggestions = await asyncio.to_thread(_weak_suggestions, query, history or [], neighbors)
+    return [parts], sources, True, suggestions
 
 
 def _answer_text(paragraphs: list) -> str:
@@ -676,7 +858,7 @@ def _chat_title(query: str) -> str:
     return (title or "Yangi chat")[:160]
 
 
-def _store_turn(session_id: str, query: str, paragraphs: list, sources: dict, pinned: str) -> str:
+def _store_turn(session_id: str, query: str, paragraphs: list, sources: dict, pinned: str, suggestions: list | None = None) -> str:
     sid = (session_id or "").strip()
     if not sid or db.chat_session(sid) is None:
         sid = uuid.uuid4().hex
@@ -684,7 +866,7 @@ def _store_turn(session_id: str, query: str, paragraphs: list, sources: dict, pi
     elif pinned:
         db.touch_chat(sid, pinned)
     db.add_chat_message(sid, "user", query, {})
-    db.add_chat_message(sid, "ai", _answer_text(paragraphs), sources)
+    db.add_chat_message(sid, "ai", _answer_text(paragraphs), sources, suggestions or [])
     return sid
 
 
@@ -761,9 +943,9 @@ async def rag_chat(body: ChatIn):
         raise HTTPException(400, "Savol kerak")
     chosen = [body.source_filter.strip()] if body.source_filter.strip() else list(body.files)
     scope = "all" if chosen else body.scope
-    paragraphs, sources, online = await _routed_answer(query, scope, chosen, body.history, brief=False)
+    paragraphs, sources, online, suggestions = await _routed_answer(query, scope, chosen, body.history, brief=False)
     pinned = body.source_filter.strip() or (chosen[0] if len(chosen) == 1 else "")
-    sid = await asyncio.to_thread(_store_turn, body.session_id, query, paragraphs, sources, pinned)
+    sid = await asyncio.to_thread(_store_turn, body.session_id, query, paragraphs, sources, pinned, suggestions)
     stats = await asyncio.to_thread(_kb_stats)
     return {
         "ok": online,
@@ -771,6 +953,7 @@ async def rag_chat(body: ChatIn):
         "scope": body.scope,
         "paragraphs": paragraphs,
         "sources": sources,
+        "suggestions": suggestions,
         "session_id": sid,
         "kb_stats": stats,
     }
@@ -893,20 +1076,21 @@ async def voice_turn(
         return {"ok": False, "reason": "stt_empty", "query": "", "stages": stages}
     pinned = source_filter.strip()
     chosen = [pinned] if pinned else [part for part in files.split("|") if part.strip()]
-    paragraphs, sources, rag_ok = await _voice_reply(query, (scope or "all").strip(), chosen)
+    paragraphs, sources, rag_ok, suggestions = await _voice_reply(query, (scope or "all").strip(), chosen)
     stages["rag"] = {"online": rag_ok, "detail": "" if rag_ok else _spoken(paragraphs)[:240]}
     spoken = _spoken(paragraphs)
     tts = await speak(SpeakIn(text=spoken or "Tayyor.", voice="Zilola"))
     audio = tts.get("audio_wav_base64") if isinstance(tts, dict) else None
     tts_ok = bool(tts.get("ok")) and isinstance(audio, str) and bool(audio)
     stages["tts"] = {"online": tts_ok, "detail": "" if tts_ok else _stage_detail(tts)}
-    sid = await asyncio.to_thread(_store_turn, session_id, query, paragraphs, sources, pinned)
+    sid = await asyncio.to_thread(_store_turn, session_id, query, paragraphs, sources, pinned, suggestions)
     stats = await asyncio.to_thread(_kb_stats)
     return {
         "ok": True,
         "query": query,
         "paragraphs": paragraphs,
         "sources": sources,
+        "suggestions": suggestions,
         "session_id": sid,
         "kb_stats": stats,
         "offline": not rag_ok,
@@ -1030,43 +1214,202 @@ def inbox():
     }
 
 
+class GlossaryIn(BaseModel):
+    source_term: str
+    target_term: str
+    lang_pair: str = "uz-ru"
+    domain: str = "Umumiy"
+    status: str = "approved"
+
+
+class GlossaryPatch(BaseModel):
+    source_term: str | None = None
+    target_term: str | None = None
+    lang_pair: str | None = None
+    domain: str | None = None
+    status: str | None = None
+
+
 @app.get("/api/v1/glossary")
 def glossary():
-    return {
-        "ok": True,
-        "langs": ["kk", "ky", "tg", "tk", "prs", "ps", "ru", "en"],
-        "pending": 4,
-    }
+    items = db.list_glossary()
+    return {"ok": True, "items": items, "pending": sum(1 for item in items if item["status"] != "approved")}
 
 
-@app.post("/api/v1/glossary/{kind}")
-def glossary_event(kind: str, body: dict | None = None):
-    GLOSSARY_LOG.append({"kind": kind, "body": body or {}})
-    return {"ok": True, "kind": kind}
+@app.post("/api/v1/glossary")
+def glossary_create(body: GlossaryIn):
+    if not body.source_term.strip() or not body.target_term.strip():
+        raise HTTPException(400, "Atama va tarjima boʻsh boʻlmasin")
+    item = db.create_glossary(body.source_term, body.target_term, body.lang_pair, body.domain, body.status)
+    db.audit("glossary", None, item["source_term"], "Atama qoʻshildi")
+    return {"ok": True, "item": item}
+
+
+@app.patch("/api/v1/glossary/{term_id}")
+def glossary_patch(term_id: int, body: GlossaryPatch):
+    item = db.update_glossary(term_id, body.model_dump(exclude_unset=True))
+    if not item:
+        raise HTTPException(404, "Atama topilmadi")
+    db.audit("glossary", None, item["source_term"], "Atama yangilandi")
+    return {"ok": True, "item": item}
+
+
+@app.delete("/api/v1/glossary/{term_id}")
+def glossary_delete(term_id: int):
+    if not db.delete_glossary(term_id):
+        raise HTTPException(404, "Atama topilmadi")
+    db.audit("glossary", None, str(term_id), "Atama oʻchirildi")
+    return {"ok": True}
+
+
+@app.post("/api/v1/glossary/import")
+async def glossary_import(file: UploadFile = File(...)):
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(400, "CSV boʻsh")
+    text = raw.decode("utf-8-sig")
+    parsed = []
+    for row in csv.reader(io.StringIO(text)):
+        cells = [cell.strip() for cell in row]
+        if not cells or not any(cells):
+            continue
+        if cells[0].lower() in {"source_term", "uz", "atama"}:
+            continue
+        source = cells[0] if len(cells) > 0 else ""
+        target = cells[1] if len(cells) > 1 else ""
+        pair = cells[2] if len(cells) > 2 and cells[2] else "uz-ru"
+        domain = cells[3] if len(cells) > 3 and cells[3] else "Umumiy"
+        status = cells[4] if len(cells) > 4 and cells[4] else "approved"
+        parsed.append((source, target, pair, domain, status))
+    saved = db.import_glossary_rows(parsed)
+    db.audit("glossary", None, file.filename or "glossariy.csv", str(saved) + " ta atama import qilindi")
+    return {"ok": True, "imported": saved, "items": db.list_glossary()}
 
 
 @app.get("/api/v1/glossary/export")
-def glossary_export(fmt: str = "csv"):
-    rows = ["uz,kk,ky,tg,tk,prs,ps,ru,en", "chegara o‘tish punkti,шекара өткізу пункті,чек ара өткөөл пункту,гузаргоҳи сарҳадӣ,serhet geçelgesi,گذرگاه مرزی,د پولې تېرېدو ځای,пункт пропуска,border crossing point"]
-    if fmt == "tbx":
-        xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><martif type=\"TBX\"><text><body><termEntry><langSet xml:lang=\"uz\"><tig><term>chegara o‘tish punkti</term></tig></langSet></termEntry></body></text></martif>"
-        return Response(xml, media_type="application/xml", headers={"Content-Disposition": "attachment; filename=glossariy.tbx"})
-    return Response("\n".join(rows) + "\n", media_type="text/csv", headers={"Content-Disposition": "attachment; filename=glossariy.csv"})
+def glossary_export():
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["source_term", "target_term", "lang_pair", "domain", "status"])
+    for item in reversed(db.list_glossary()):
+        writer.writerow([item["source_term"], item["target_term"], item["lang_pair"], item["domain"], item["status"]])
+    payload = buf.getvalue().encode("utf-8")
+    return Response(
+        payload,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=glossariy.csv"},
+    )
 
 
-USERS = [
-    {"ini": "TA", "name": "[Tahlilchi F.I.Sh.]", "login": "tahlilchi1", "role": "Tahlilchi", "folders": "AF, TJ", "lvl": "Maxfiy", "last": "Bugun 10:14", "state": "Faol", "dot": "#17B26A", "ink": "#067647"},
-    {"ini": "TB", "name": "[Tahlilchi F.I.Sh.]", "login": "tahlilchi2", "role": "Tahlilchi", "folders": "KZ, KG, TM", "lvl": "Maxfiy", "last": "Bugun 09:48", "state": "Faol", "dot": "#17B26A", "ink": "#067647"},
-    {"ini": "FO", "name": "[Foydalanuvchi F.I.Sh.]", "login": "foydalanuvchi1", "role": "Oddiy foydalanuvchi", "folders": "Hammasi", "lvl": "Xizmat uchun", "last": "Bugun 08:55", "state": "Faol", "dot": "#17B26A", "ink": "#067647"},
-    {"ini": "FB", "name": "[Foydalanuvchi F.I.Sh.]", "login": "foydalanuvchi2", "role": "Oddiy foydalanuvchi", "folders": "AF", "lvl": "Ichki", "last": "Kecha 17:02", "state": "Faol", "dot": "#17B26A", "ink": "#067647"},
-    {"ini": "AD", "name": "[Administrator]", "login": "admin", "role": "Admin", "folders": "Hammasi", "lvl": "Oʻta maxfiy", "last": "Bugun 07:40", "state": "Faol", "dot": "#17B26A", "ink": "#067647"},
-    {"ini": "SA", "name": "[Sobiq xodim]", "login": "amaliyot3", "role": "Oddiy foydalanuvchi", "folders": "—", "lvl": "Ochiq", "last": "12-oktabr", "state": "Bloklangan", "dot": "#D92D20", "ink": "#B42318"},
-]
+class UserIn(BaseModel):
+    username: str
+    full_name: str = ""
+    role: str = "Tahlilchi"
+    active: bool = True
+
+
+class UserPatch(BaseModel):
+    full_name: str | None = None
+    role: str | None = None
+    active: bool | None = None
 
 
 @app.get("/api/v1/admin/users")
 def admin_users():
-    return {"ok": True, "users": USERS}
+    return {"ok": True, "users": db.list_users()}
+
+
+@app.post("/api/v1/admin/users")
+def admin_user_create(body: UserIn):
+    if not body.username.strip():
+        raise HTTPException(400, "Login boʻsh boʻlmasin")
+    item = db.create_user(body.username, body.full_name, body.role, body.active)
+    if not item:
+        raise HTTPException(409, "Bu login band")
+    db.audit("user", None, item["username"], "Foydalanuvchi qoʻshildi")
+    return {"ok": True, "user": item, "users": db.list_users()}
+
+
+@app.patch("/api/v1/admin/users/{user_id}")
+def admin_user_patch(user_id: int, body: UserPatch):
+    item = db.update_user(user_id, body.model_dump(exclude_unset=True))
+    if not item:
+        raise HTTPException(404, "Foydalanuvchi topilmadi")
+    db.audit("user", None, item["username"], "Foydalanuvchi yangilandi")
+    return {"ok": True, "user": item, "users": db.list_users()}
+
+
+@app.delete("/api/v1/admin/users/{user_id}")
+def admin_user_delete(user_id: int):
+    if not db.delete_user(user_id):
+        raise HTTPException(404, "Foydalanuvchi topilmadi")
+    db.audit("user", None, str(user_id), "Foydalanuvchi oʻchirildi")
+    return {"ok": True, "users": db.list_users()}
+
+
+@app.get("/api/v1/admin/roles")
+def admin_roles():
+    return {"ok": True, **db.role_matrix()}
+
+
+@app.put("/api/v1/admin/roles")
+def admin_roles_save(body: dict):
+    grants = body.get("grants") if isinstance(body, dict) else None
+    if not isinstance(grants, dict):
+        raise HTTPException(400, "grants kerak")
+    saved = db.save_role_matrix(grants)
+    db.audit("roles", None, "", "Rol ruxsatlari saqlandi")
+    return {"ok": True, **saved}
+
+
+@app.get("/api/v1/admin/audit")
+def admin_audit(action: str = "", country_code: str = "", limit: int = 100):
+    return {"ok": True, "items": db.list_audit(action, country_code, limit)}
+
+
+def _drop_file(path: str) -> None:
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+@app.get("/api/v1/admin/backup")
+def admin_backup(background: BackgroundTasks):
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    dest = Path(tempfile.gettempdir()) / ("maxsus-ai-backup-" + stamp + ".db")
+    db.sqlite_backup(dest)
+    db.audit("backup", None, dest.name, "Zaxira olindi")
+    background.add_task(_drop_file, str(dest))
+    return FileResponse(dest, media_type="application/octet-stream", filename=dest.name)
+
+
+@app.post("/api/v1/admin/restore")
+async def admin_restore(file: UploadFile = File(...)):
+    raw = await file.read()
+    if len(raw) < 16 or not raw.startswith(b"SQLite format 3\x00"):
+        raise HTTPException(400, "Bu SQLite fayli emas")
+    handle = tempfile.NamedTemporaryFile(prefix="maxsus-restore-", suffix=".db", delete=False)
+    handle.write(raw)
+    handle.close()
+    probe = sqlite3.connect(handle.name)
+    try:
+        found = probe.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'documents'"
+        ).fetchone()
+    finally:
+        probe.close()
+    if not found:
+        _drop_file(handle.name)
+        raise HTTPException(400, "Faylda documents jadvali yoʻq")
+    current = db_path()
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    bak = current.with_name(current.name + ".bak-" + stamp)
+    db.sqlite_backup(bak)
+    os.replace(handle.name, current)
+    db.init_db()
+    db.audit("restore", None, bak.name, "Baza tiklandi")
+    return {"ok": True, "backup_saved": str(bak)}
 
 
 def require_admin(authorization: str | None = Header(default=None)) -> str:
@@ -1159,6 +1502,40 @@ def admin_patch_folder(country_code: str, body: FolderPatch, _user: str = Depend
         default_classification=body.default_classification,
     )
     return {"ok": True, "item": updated, "items": db.list_folders()}
+
+
+class FolderCreate(BaseModel):
+    code: str
+    path: str
+    auto_enabled: bool = True
+    classification: str = "xizmat_uchun"
+    name: str = ""
+
+
+@app.post("/api/v1/admin/folders")
+def admin_create_folder(body: FolderCreate, _user: str = Depends(require_local)):
+    code = body.code.strip().upper()
+    if not code or not code.replace("_", "").isalnum():
+        raise HTTPException(400, "Papka kodi harf va raqamdan iborat boʻlsin")
+    if body.classification not in CLASSIFICATIONS:
+        raise HTTPException(400, "Maxfiylik: ochiq, xizmat_uchun yoki maxfiy")
+    target = Path(body.path.strip()).expanduser()
+    if not target.is_dir():
+        raise HTTPException(400, "Bu yoʻl papka emas: " + body.path)
+    item = db.create_folder(code, body.name.strip() or code, str(target.resolve()), body.auto_enabled, body.classification)
+    if not item:
+        raise HTTPException(409, "Bu kod band")
+    db.audit("folder", code, item["folder_path"], "Papka qoʻshildi")
+    return {"ok": True, "item": item, "items": db.list_folders()}
+
+
+@app.delete("/api/v1/admin/folders/{country_code}")
+def admin_delete_folder(country_code: str, _user: str = Depends(require_local)):
+    code = country_code.strip().upper()
+    if not db.delete_folder(code):
+        raise HTTPException(404, "Davlat papkasi topilmadi")
+    db.audit("folder", code, "", "Papka oʻchirildi")
+    return {"ok": True, "items": db.list_folders()}
 
 
 @app.post("/api/v1/rag/ingest")
@@ -1266,16 +1643,13 @@ def admin_scan_folder(country_code: str, force: bool = False):
 
 
 @app.get("/api/v1/settings")
-def get_settings():
-    return {"ok": True, **SETTINGS}
+def read_settings():
+    return {"ok": True, **db.get_settings()}
 
 
 @app.put("/api/v1/settings")
-def put_settings(body: dict):
-    for key in ("lang", "theme", "font", "voice", "pedal"):
-        if key in body:
-            SETTINGS[key] = body[key]
-    return {"ok": True, **SETTINGS}
+def write_settings(body: dict):
+    return {"ok": True, **db.save_settings(body or {})}
 
 
 @app.get("/api/v1/ocr")
@@ -1980,6 +2354,11 @@ async def pipeline_stream():
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@app.post("/api/v1/pipeline/retry-failed")
+def pipeline_retry_failed():
+    return pipeline_track.retry_failed_jobs()
 
 
 @app.post("/api/v1/pipeline/{doc_id}/retry")

@@ -136,6 +136,34 @@ def init_db() -> None:
                     doc_count INTEGER DEFAULT 0,
                     created_at TEXT
                 );
+                CREATE TABLE IF NOT EXISTS glossary_terms (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    source_term TEXT NOT NULL,
+                    target_term TEXT NOT NULL,
+                    lang_pair TEXT DEFAULT 'uz-ru',
+                    domain TEXT DEFAULT 'Umumiy',
+                    status TEXT DEFAULT 'approved',
+                    created_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT UNIQUE,
+                    full_name TEXT,
+                    role TEXT,
+                    active INTEGER DEFAULT 1,
+                    last_seen TEXT,
+                    created_at TEXT
+                );
+                CREATE TABLE IF NOT EXISTS role_permissions (
+                    role TEXT NOT NULL,
+                    capability TEXT NOT NULL,
+                    allowed INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (role, capability)
+                );
+                CREATE TABLE IF NOT EXISTS app_settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                );
                 """
             )
             _ensure_column(conn, "country_folders", "last_error", "TEXT")
@@ -153,10 +181,14 @@ def init_db() -> None:
             _ensure_column(conn, "documents", "translation_edited", "INTEGER DEFAULT 0")
             _ensure_column(conn, "documents", "translated_text", "TEXT DEFAULT ''")
             _ensure_column(conn, "documents", "analyst_note", "TEXT DEFAULT ''")
+            _ensure_column(conn, "chat_messages", "suggestions_json", "TEXT DEFAULT '[]'")
             conn.commit()
         finally:
             conn.close()
     seed_folders()
+    seed_users()
+    seed_roles()
+    seed_settings()
 
 
 def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
@@ -232,6 +264,21 @@ def list_folders() -> list[dict[str, Any]]:
             conn.close()
     items = [_row_folder(row) for row in rows]
     items.sort(key=lambda item: order.get(item["country_code"], 99))
+    stale = [item for item in items if int(item["files_count"] or 0) != int(item["supported_count"] or 0)]
+    if stale:
+        with _lock:
+            conn = connect()
+            try:
+                for item in stale:
+                    count = int(item["supported_count"] or 0)
+                    conn.execute(
+                        "UPDATE country_folders SET files_count = ? WHERE country_code = ?",
+                        (count, item["country_code"]),
+                    )
+                    item["files_count"] = count
+                conn.commit()
+            finally:
+                conn.close()
     return items
 
 
@@ -276,6 +323,39 @@ def update_folder(
         finally:
             conn.close()
     return get_folder(country_code)
+
+
+def create_folder(country_code: str, name: str, folder_path: str, auto_enabled: bool, classification: str) -> dict[str, Any] | None:
+    code = (country_code or "").strip().upper()
+    if get_folder(code):
+        return None
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO country_folders
+                    (country_code, name, folder_path, auto_enabled, default_classification, files_count)
+                VALUES (?, ?, ?, ?, ?, 0)
+                """,
+                (code, name or code, folder_path, 1 if auto_enabled else 0, classification),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return get_folder(code)
+
+
+def delete_folder(country_code: str) -> bool:
+    code = (country_code or "").strip().upper()
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute("DELETE FROM country_folders WHERE country_code = ?", (code,))
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
 
 
 def document_id_by_hash(file_hash: str) -> int | None:
@@ -422,6 +502,62 @@ def document_catalog() -> list[dict[str, str]]:
         }
         for row in rows
     ]
+
+
+def followup_seeds() -> dict[str, Any]:
+    """Meta takliflar uchun real davlat, sarlavha va muhimlik soni."""
+    with _lock:
+        conn = connect()
+        try:
+            countries = conn.execute(
+                """
+                SELECT country_code, COUNT(*) AS n
+                FROM documents
+                WHERE country_code NOT IN ('', 'ALL')
+                GROUP BY country_code
+                ORDER BY n DESC, country_code
+                LIMIT 3
+                """
+            ).fetchall()
+            headlines = conn.execute(
+                """
+                SELECT headline, file_name
+                FROM documents
+                WHERE rag_indexed = 1 AND TRIM(COALESCE(headline, '')) != ''
+                ORDER BY id DESC
+                LIMIT 8
+                """
+            ).fetchall()
+            important = conn.execute(
+                """
+                SELECT COUNT(*) AS n FROM documents
+                WHERE ai_important = 1 OR analyst_important = 1
+                """
+            ).fetchone()
+        finally:
+            conn.close()
+    return {
+        "countries": [(row["country_code"] or "", int(row["n"] or 0)) for row in countries],
+        "headlines": [(row["headline"] or "", row["file_name"] or "") for row in headlines],
+        "important": int(important["n"] or 0) if important else 0,
+    }
+
+
+def headlines_by_file(names: list[str]) -> dict[str, str]:
+    wanted = [name for name in names if name]
+    if not wanted:
+        return {}
+    marks = ",".join("?" for _ in wanted)
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT file_name, headline FROM documents WHERE file_name IN (" + marks + ")",
+                wanted,
+            ).fetchall()
+        finally:
+            conn.close()
+    return {row["file_name"]: (row["headline"] or "") for row in rows if row["file_name"]}
 
 
 def _local_zone():
@@ -1099,16 +1235,23 @@ def touch_chat(session_id: str, pinned_file: str | None = None) -> None:
             conn.close()
 
 
-def add_chat_message(session_id: str, role: str, text: str, sources: dict | None) -> None:
+def add_chat_message(session_id: str, role: str, text: str, sources: dict | None, suggestions: list | None = None) -> None:
     with _lock:
         conn = connect()
         try:
             conn.execute(
                 """
-                INSERT INTO chat_messages (session_id, role, text, sources_json, created_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO chat_messages (session_id, role, text, sources_json, suggestions_json, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (session_id, role, text or "", json.dumps(sources or {}, ensure_ascii=False), _now()),
+                (
+                    session_id,
+                    role,
+                    text or "",
+                    json.dumps(sources or {}, ensure_ascii=False),
+                    json.dumps(suggestions or [], ensure_ascii=False),
+                    _now(),
+                ),
             )
             conn.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (_now(), session_id))
             conn.commit()
@@ -1122,7 +1265,7 @@ def chat_messages(session_id: str) -> list[dict[str, Any]]:
         try:
             rows = conn.execute(
                 """
-                SELECT role, text, sources_json, created_at
+                SELECT role, text, sources_json, suggestions_json, created_at
                 FROM chat_messages
                 WHERE session_id = ?
                 ORDER BY id
@@ -1140,10 +1283,18 @@ def chat_messages(session_id: str) -> list[dict[str, Any]]:
             sources = {}
         if not isinstance(sources, dict):
             sources = {}
+        raw_ideas = row["suggestions_json"] if "suggestions_json" in row.keys() else "[]"
+        try:
+            ideas = json.loads(raw_ideas or "[]")
+        except json.JSONDecodeError:
+            ideas = []
+        if not isinstance(ideas, list):
+            ideas = []
         items.append({
             "role": row["role"] or "",
             "text": row["text"] or "",
             "sources": sources,
+            "suggestions": ideas,
             "created_at": row["created_at"] or "",
         })
     return items
@@ -1346,3 +1497,424 @@ def audit_count(action: str) -> int:
             )
         finally:
             conn.close()
+
+
+def list_audit(action: str = "", country_code: str = "", limit: int = 100) -> list[dict[str, Any]]:
+    cap = max(1, min(100, int(limit or 100)))
+    sql = "SELECT id, at, action, country_code, file_name, detail FROM audit_log WHERE 1=1"
+    params: list[Any] = []
+    if (action or "").strip():
+        sql += " AND action = ?"
+        params.append(action.strip())
+    if (country_code or "").strip():
+        sql += " AND country_code = ?"
+        params.append(country_code.strip().upper())
+    sql += " ORDER BY id DESC LIMIT ?"
+    params.append(cap)
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(sql, params).fetchall()
+        finally:
+            conn.close()
+    return [
+        {
+            "id": int(row["id"]),
+            "at": row["at"] or "",
+            "action": row["action"] or "",
+            "country_code": row["country_code"] or "",
+            "file_name": row["file_name"] or "",
+            "detail": row["detail"] or "",
+        }
+        for row in rows
+    ]
+
+
+def sqlite_backup(dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with _lock:
+        source = connect()
+        try:
+            target = sqlite3.connect(dest)
+            try:
+                source.backup(target)
+            finally:
+                target.close()
+        finally:
+            source.close()
+
+
+def _glossary_row(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": int(row["id"]),
+        "source_term": row["source_term"] or "",
+        "target_term": row["target_term"] or "",
+        "lang_pair": row["lang_pair"] or "uz-ru",
+        "domain": row["domain"] or "Umumiy",
+        "status": row["status"] or "approved",
+        "created_at": row["created_at"] or "",
+    }
+
+
+def list_glossary() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT * FROM glossary_terms ORDER BY id DESC").fetchall()
+        finally:
+            conn.close()
+    return [_glossary_row(row) for row in rows]
+
+
+def create_glossary(source_term: str, target_term: str, lang_pair: str, domain: str, status: str) -> dict[str, Any]:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute(
+                """
+                INSERT INTO glossary_terms (source_term, target_term, lang_pair, domain, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    source_term.strip(),
+                    target_term.strip(),
+                    (lang_pair or "uz-ru").strip() or "uz-ru",
+                    (domain or "Umumiy").strip() or "Umumiy",
+                    (status or "approved").strip() or "approved",
+                    _now(),
+                ),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM glossary_terms WHERE id = ?", (cur.lastrowid,)).fetchone()
+        finally:
+            conn.close()
+    return _glossary_row(row)
+
+
+def update_glossary(term_id: int, fields: dict[str, Any]) -> dict[str, Any] | None:
+    allowed = ("source_term", "target_term", "lang_pair", "domain", "status")
+    current = None
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute("SELECT * FROM glossary_terms WHERE id = ?", (term_id,)).fetchone()
+            if not row:
+                return None
+            values = {key: row[key] for key in allowed}
+            for key in allowed:
+                if key in fields and fields[key] is not None:
+                    values[key] = str(fields[key]).strip()
+            conn.execute(
+                """
+                UPDATE glossary_terms
+                SET source_term = ?, target_term = ?, lang_pair = ?, domain = ?, status = ?
+                WHERE id = ?
+                """,
+                (values["source_term"], values["target_term"], values["lang_pair"] or "uz-ru", values["domain"] or "Umumiy", values["status"] or "approved", term_id),
+            )
+            conn.commit()
+            current = conn.execute("SELECT * FROM glossary_terms WHERE id = ?", (term_id,)).fetchone()
+        finally:
+            conn.close()
+    return _glossary_row(current) if current else None
+
+
+def delete_glossary(term_id: int) -> bool:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute("DELETE FROM glossary_terms WHERE id = ?", (term_id,))
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
+
+
+def import_glossary_rows(rows: list[tuple[str, str, str, str, str]]) -> int:
+    saved = 0
+    with _lock:
+        conn = connect()
+        try:
+            for source, target, pair, domain, status in rows:
+                if not source.strip() or not target.strip():
+                    continue
+                conn.execute(
+                    """
+                    INSERT INTO glossary_terms (source_term, target_term, lang_pair, domain, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (source.strip(), target.strip(), pair.strip() or "uz-ru", domain.strip() or "Umumiy", status.strip() or "approved", _now()),
+                )
+                saved += 1
+            conn.commit()
+        finally:
+            conn.close()
+    return saved
+
+
+_ROLE_NAMES = ("Tahlilchi", "Oddiy foydalanuvchi", "Admin")
+_ROLE_CAPS = (
+    "Bosh sahifa (kelgan materiallar, AI xulosasi)",
+    "Material oynasi (asl + tarjima, asl fayl)",
+    "Tahlilchi oynasi",
+    "Hujjatni muhim deb belgilash",
+    "Tarjimani tahrirlash va tasdiqlash",
+    "Tahliliy monitoring",
+    "AI xizmatlar",
+    "Bilim chati",
+    "Hisobot tayyorlash va tahrirlash",
+    "Yuborilgan hisobotlarni koʻrish",
+    "Glossariyni tahrirlash",
+    "Barcha materiallarni koʻrish",
+    "Foydalanuvchilar, papkalar va rollarni boshqarish",
+)
+_ROLE_MATRIX = {
+    "Tahlilchi": (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0),
+    "Oddiy foydalanuvchi": (1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0),
+    "Admin": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1),
+}
+
+
+def seed_roles() -> None:
+    with _lock:
+        conn = connect()
+        try:
+            count = conn.execute("SELECT COUNT(*) AS n FROM role_permissions").fetchone()["n"]
+            if count:
+                return
+            for role, flags in _ROLE_MATRIX.items():
+                for cap, allowed in zip(_ROLE_CAPS, flags):
+                    conn.execute(
+                        "INSERT INTO role_permissions (role, capability, allowed) VALUES (?, ?, ?)",
+                        (role, cap, int(allowed)),
+                    )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def role_matrix() -> dict[str, Any]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                "SELECT role, capability, allowed FROM role_permissions ORDER BY role, capability"
+            ).fetchall()
+        finally:
+            conn.close()
+    grants: dict[str, dict[str, bool]] = {role: {} for role in _ROLE_NAMES}
+    caps: list[str] = []
+    for row in rows:
+        role = row["role"] or ""
+        cap = row["capability"] or ""
+        grants.setdefault(role, {})[cap] = bool(row["allowed"])
+        if cap not in caps:
+            caps.append(cap)
+    roles = [role for role in _ROLE_NAMES if role in grants] or sorted(grants)
+    return {"roles": roles, "capabilities": caps or list(_ROLE_CAPS), "grants": grants}
+
+
+def save_role_matrix(grants: dict[str, Any]) -> dict[str, Any]:
+    with _lock:
+        conn = connect()
+        try:
+            for role, caps in (grants or {}).items():
+                if not isinstance(caps, dict):
+                    continue
+                for cap, allowed in caps.items():
+                    conn.execute(
+                        """
+                        INSERT INTO role_permissions (role, capability, allowed)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT(role, capability) DO UPDATE SET allowed = excluded.allowed
+                        """,
+                        (str(role), str(cap), 1 if allowed else 0),
+                    )
+            conn.commit()
+        finally:
+            conn.close()
+    return role_matrix()
+
+
+def _user_row(row: sqlite3.Row) -> dict[str, Any]:
+    name = row["full_name"] or row["username"] or ""
+    active = int(row["active"] or 0) == 1
+    ini = "".join(part[:1] for part in name.split()[:2]).upper() or (row["username"] or "U")[:2].upper()
+    return {
+        "id": int(row["id"]),
+        "username": row["username"] or "",
+        "full_name": row["full_name"] or "",
+        "role": row["role"] or "",
+        "active": 1 if active else 0,
+        "last_seen": row["last_seen"] or "",
+        "created_at": row["created_at"] or "",
+        "ini": ini[:2],
+        "name": name,
+        "login": row["username"] or "",
+        "folders": "",
+        "last": row["last_seen"] or "—",
+        "state": "Faol" if active else "Bloklangan",
+        "dot": "#15803D" if active else "#991B1B",
+        "ink": "#334155" if active else "#991B1B",
+    }
+
+
+def seed_users() -> None:
+    with _lock:
+        conn = connect()
+        try:
+            count = conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+            if count:
+                return
+            conn.execute(
+                """
+                INSERT INTO users (username, full_name, role, active, last_seen, created_at)
+                VALUES ('admin', 'Administrator', 'Admin', 1, '', ?)
+                """,
+                (_now(),),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def list_users() -> list[dict[str, Any]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT * FROM users ORDER BY id").fetchall()
+        finally:
+            conn.close()
+    return [_user_row(row) for row in rows]
+
+
+def create_user(username: str, full_name: str, role: str, active: bool = True) -> dict[str, Any] | None:
+    login = (username or "").strip()
+    if not login:
+        return None
+    with _lock:
+        conn = connect()
+        try:
+            exists = conn.execute("SELECT id FROM users WHERE username = ?", (login,)).fetchone()
+            if exists:
+                return None
+            cur = conn.execute(
+                """
+                INSERT INTO users (username, full_name, role, active, last_seen, created_at)
+                VALUES (?, ?, ?, ?, '', ?)
+                """,
+                (login, (full_name or login).strip(), (role or "Tahlilchi").strip(), 1 if active else 0, _now()),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
+        finally:
+            conn.close()
+    return _user_row(row)
+
+
+def update_user(user_id: int, fields: dict[str, Any]) -> dict[str, Any] | None:
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not row:
+                return None
+            full_name = row["full_name"] if "full_name" not in fields else str(fields.get("full_name") or "")
+            role = row["role"] if "role" not in fields else str(fields.get("role") or "")
+            active = int(row["active"] or 0)
+            if "active" in fields:
+                active = 1 if fields.get("active") else 0
+            last_seen = row["last_seen"] if "last_seen" not in fields else str(fields.get("last_seen") or "")
+            conn.execute(
+                "UPDATE users SET full_name = ?, role = ?, active = ?, last_seen = ? WHERE id = ?",
+                (full_name, role, active, last_seen, user_id),
+            )
+            conn.commit()
+            current = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        finally:
+            conn.close()
+    return _user_row(current) if current else None
+
+
+def delete_user(user_id: int) -> bool:
+    with _lock:
+        conn = connect()
+        try:
+            cur = conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
+
+
+_SETTING_DEFAULTS = {
+    "lang": "0",
+    "theme": "0",
+    "font": "15",
+    "voice": "Zilola",
+    "pedal": "ulanmagan",
+    "translate_lang": "0",
+    "speed": "100",
+    "notify_file": "1",
+    "notify_task": "1",
+    "notify_note": "1",
+    "notify_long": "0",
+    "notify_source": "1",
+}
+_SETTING_NUMBERS = {"lang", "theme", "font", "translate_lang", "speed"}
+
+
+def seed_settings() -> None:
+    with _lock:
+        conn = connect()
+        try:
+            for key, value in _SETTING_DEFAULTS.items():
+                conn.execute(
+                    "INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+                    (key, value),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def get_settings() -> dict[str, Any]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute("SELECT key, value FROM app_settings").fetchall()
+        finally:
+            conn.close()
+    raw = dict(_SETTING_DEFAULTS)
+    for row in rows:
+        raw[row["key"]] = row["value"] if row["value"] is not None else ""
+    out: dict[str, Any] = {}
+    for key, value in raw.items():
+        if key in _SETTING_NUMBERS:
+            try:
+                out[key] = int(value)
+            except (TypeError, ValueError):
+                out[key] = int(_SETTING_DEFAULTS.get(key, "0"))
+        else:
+            out[key] = value
+    return out
+
+
+def save_settings(body: dict[str, Any]) -> dict[str, Any]:
+    with _lock:
+        conn = connect()
+        try:
+            for key, value in (body or {}).items():
+                if key not in _SETTING_DEFAULTS:
+                    continue
+                conn.execute(
+                    """
+                    INSERT INTO app_settings (key, value) VALUES (?, ?)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                    """,
+                    (key, "" if value is None else str(value)),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+    return get_settings()

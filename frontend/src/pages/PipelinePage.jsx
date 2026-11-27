@@ -294,6 +294,11 @@ export function PipelinePage() {
           <Filter options={COUNTRIES} value={country} onChange={setCountry} />
           <Filter options={TYPES.map(([label]) => label)} value={TYPES.find((item) => item[1] === kind)?.[0]} onChange={(label) => setKind(TYPES.find((item) => item[0] === label)[1])} />
           <Filter options={STATUSES.map(([label]) => label)} value={STATUSES.find((item) => item[1] === status)?.[0]} onChange={(label) => setStatus(STATUSES.find((item) => item[0] === label)[1])} />
+          {status === "failed" ? (
+            <button type="button" onClick={() => api.pipelineRetryFailed().then(() => api.pipelineLive().then(setLive)).catch((e) => setErr(e.message || "Qayta urinish boʻlmadi"))} style={{ height: 32, padding: "0 12px", border: 0, borderRadius: 6, background: "#111827", color: "#FFFFFF", font: "inherit", fontSize: 12, fontWeight: 700 }}>
+              Barcha xatolarni qayta urinish
+            </button>
+          ) : null}
         </div>
 
         <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>

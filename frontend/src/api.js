@@ -94,13 +94,34 @@ export const api = {
   health: () => send("/api/v1/system/health"),
   inbox: () => send("/api/v1/inbox"),
   glossary: () => send("/api/v1/glossary"),
-  glossaryEvent: (kind, body) => send("/api/v1/glossary/" + kind, { method: "POST", body: body || {} }),
+  saveGlossary: (body) => send("/api/v1/glossary", { method: "POST", body }),
+  patchGlossary: (id, body) => send("/api/v1/glossary/" + encodeURIComponent(id), { method: "PATCH", body }),
+  deleteGlossary: (id) => send("/api/v1/glossary/" + encodeURIComponent(id), { method: "DELETE" }),
+  importGlossary: (form) => send("/api/v1/glossary/import", { method: "POST", body: form }),
   exportGlossary: async () => {
-    const blob = await send("/api/v1/glossary/export?fmt=csv");
+    const blob = await send("/api/v1/glossary/export");
     saveBlob(blob, "glossariy.csv");
   },
   adminUsers: () => send("/api/v1/admin/users"),
+  createUser: (body) => send("/api/v1/admin/users", { method: "POST", body }),
+  patchUser: (id, body) => send("/api/v1/admin/users/" + encodeURIComponent(id), { method: "PATCH", body }),
+  deleteUser: (id) => send("/api/v1/admin/users/" + encodeURIComponent(id), { method: "DELETE" }),
+  roles: () => send("/api/v1/admin/roles"),
+  saveRoles: (body) => send("/api/v1/admin/roles", { method: "PUT", body }),
+  audit: (query) => send("/api/v1/admin/audit" + (query || "")),
+  backupDb: async () => {
+    const headers = {};
+    const token = typeof localStorage !== "undefined" ? localStorage.getItem("lingvo.token") : "";
+    if (token) headers.Authorization = "Bearer " + token;
+    const res = await fetch("/api/v1/admin/backup", { headers });
+    if (!res.ok) throw new Error("Zaxira olinmadi");
+    const match = /filename="?([^";]+)"?/i.exec(res.headers.get("content-disposition") || "");
+    saveBlob(await res.blob(), match ? match[1] : "maxsus-ai-backup.db");
+  },
+  restoreDb: (form) => send("/api/v1/admin/restore", { method: "POST", body: form }),
   folders: () => send("/api/v1/admin/folders"),
+  createFolder: (body) => send("/api/v1/admin/folders", { method: "POST", body }),
+  deleteFolder: (code) => send("/api/v1/admin/folders/" + encodeURIComponent(code), { method: "DELETE" }),
   browseFolders: (path) => send("/api/v1/admin/folders/browse?path=" + encodeURIComponent(path || "")),
   patchFolder: (code, body) => send("/api/v1/admin/folders/" + encodeURIComponent(code), { method: "PATCH", body }),
   scanFolder: (code) => send("/api/v1/admin/folders/" + encodeURIComponent(code) + "/scan", { method: "POST" }),
@@ -118,5 +139,6 @@ export const api = {
   saveDataset: (body) => send("/api/v1/stt/dataset", { method: "POST", body }),
   pipelineLive: () => send("/api/v1/pipeline/live"),
   pipelineRetry: (id) => send("/api/v1/pipeline/" + encodeURIComponent(id) + "/retry", { method: "POST" }),
+  pipelineRetryFailed: () => send("/api/v1/pipeline/retry-failed", { method: "POST" }),
   pipelineScan: () => send("/api/v1/pipeline/scan", { method: "POST" }),
 };
