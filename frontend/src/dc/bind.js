@@ -213,11 +213,17 @@ async function ingestPicked(event, logic) {
 export function bindPage(name, logic, ctx) {
   if (name === "Main") {
     const pull = () => {
+      const strip = (raw) => String(raw || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1");
       quiet(api.documents()).then((data) => {
         logic.ITEMS = (data?.items || []).map((d) => ({
           ...d,
           day: d.day || "Bugun",
           file: d.file,
+          head: strip(d.head || d.headline || d.title_uz || ""),
+          headline: strip(d.headline || ""),
+          title_uz: strip(d.title_uz || ""),
+          summary: strip(d.summary || d.summary_uz || ""),
+          sum: strip(d.sum || d.summary_uz || d.summary || ""),
         }));
         logic.setState({});
       });
@@ -242,7 +248,9 @@ export function bindPage(name, logic, ctx) {
           noteChip: unread ? (unread + " ta yangi") : "Yangi yoʻq",
           noteOn: unread > 0,
           noteLabel: unread ? ("Bildirishnomalar, " + unread + " ta yangi") : "Yangi yoʻq",
-          brief: data.brief || [],
+          brief: (data.brief || []).map((row) => (typeof row === "string"
+            ? strip(row)
+            : { ...row, text: strip(row?.text || row?.title || "") })),
           briefAt: data.brief_updated_at ? ("AI · " + data.brief_updated_at) : "AI",
           actions: data.recent_actions || [],
         });
@@ -276,16 +284,24 @@ export function bindPage(name, logic, ctx) {
       try {
         const doc = await api.documentDetail(key);
         window.history.replaceState(null, "", "/analyst?id=" + encodeURIComponent(key));
+        const translated = doc.translated_text || doc.translation_text || "";
         logic.setState({
           docId: String(doc.id),
           doc,
           fullText: doc.full_text || "",
-          translated: doc.translated_text || "",
+          translated,
           note: doc.analyst_note || "",
-          busy: "",
+          busy: String(translated).trim() ? "" : "tarjima",
           err: "",
-          saveNote: "",
+          saveNote: String(translated).trim() ? "" : "Автоматик таржима қилинмоқда...",
         });
+        requestAnimationFrame(() => {
+          document.querySelectorAll("[data-pane]").forEach((pane) => { pane.scrollTop = 0; });
+        });
+        if (!String(translated).trim()) {
+          if (String(doc.full_text || "").trim()) await logic.translateDoc();
+          else logic.setState({ busy: "", saveNote: "", err: "Tarjima uchun matn yo‘q" });
+        }
       } catch (err) {
         logic.setState({ busy: "", err: err && err.message ? err.message : "Hujjat ochilmadi" });
       }
@@ -1093,21 +1109,30 @@ export function bindPage(name, logic, ctx) {
       logic.setState({ kbRemote: items, kbAuto });
     };
     let browseToken = 0;
-    const loadBrowse = (path) => {
+    const loadBrowse = (path, hostOverride) => {
       const token = ++browseToken;
       const chosen = String(path || "");
-      logic.setState({ kbBrowsePath: chosen });
-      api.browseFolders(chosen).then((data) => {
+      const host = hostOverride !== undefined ? hostOverride : (logic.state.kbHost || "");
+      logic.setState({ kbBrowsePath: chosen, kbHost: host });
+      api.browseFolders(chosen, host).then((data) => {
         if (token !== browseToken) return;
         logic.setState({
           kbBrowsePath: data.path || chosen,
           kbBrowseParent: data.parent || "",
           kbDirItems: data.dirs || [],
         });
-      }).catch(() => {
+      }).catch((err) => {
         if (token !== browseToken) return;
-        logic.setState({ kbDirItems: [], kbMsg: "Papka oynasi ochilmadi. Administrator sifatida kiring.", kbMsgInk: "#B91C1C" });
+        const detail = (err && (err.detail || err.message)) || "Papka ochilmadi";
+        logic.setState({ kbDirItems: [], kbMsg: detail, kbMsgInk: "#B91C1C" });
       });
+    };
+    const storedPath = (path) => {
+      const host = logic.state.kbHost || "";
+      const clean = path.startsWith("/") ? path : "/" + path;
+      if (host.startsWith("net:")) return "net://" + host.slice(4) + clean;
+      if (host.startsWith("ssh:")) return "ssh://" + host.slice(4) + clean;
+      return path;
     };
     const typedPath = () => {
       const input = document.querySelector('div[role="dialog"][aria-label="Papka tanlash"] input');
@@ -1243,9 +1268,17 @@ export function bindPage(name, logic, ctx) {
           loadBrowse(row.path || "/");
         },
         pickComputer: () => {
-          logic.setState({ kbBrowseCode: row.code, kbPickMode: "computer", kbCountry: row.code, kbMsg: "" });
-          const input = document.getElementById("kb-computer-folder");
-          if (input) input.click();
+          const host = "net:" + (window.location.hostname || "127.0.0.1");
+          logic.setState({
+            kbBrowseCode: row.code,
+            kbPickMode: "server",
+            kbCountry: row.code,
+            kbHost: host,
+            kbBrowsePath: "/mnt/lexar-data",
+            kbMsg: "Shu kompyuter. Papkani tanlab saqlang.",
+            kbMsgInk: "#1E3A5F",
+          });
+          loadBrowse("/mnt/lexar-data", host);
         },
         openBrowse: () => {
           logic.setState({ kbBrowseCode: row.code, kbPickMode: "server", kbMsg: "" });
@@ -1277,15 +1310,49 @@ export function bindPage(name, logic, ctx) {
       v.setKbBrowsePath = (event) => logic.setState({ kbBrowsePath: event.target.value });
       v.typeKbBrowsePath = (event) => logic.setState({ kbBrowsePath: event.target.value });
       v.kbBrowseOpen = () => loadBrowse(logic.state.kbBrowsePath || "/");
-      v.kbPickComputer = () => {
-        const input = document.getElementById("kb-computer-folder");
-        if (input) input.click();
+      v.kbUseServer = () => {
+        logic.setState({ kbHost: "", kbBrowsePath: "/home/admin1", kbMsg: "Lingvo serverining o‘z diski.", kbMsgInk: "#1E3A5F" });
+        loadBrowse("/home/admin1", "");
       };
+      v.kbUseHere = () => {
+        const host = "net:" + (window.location.hostname || "127.0.0.1");
+        logic.setState({ kbHost: host, kbBrowsePath: "/mnt/lexar-data", kbMsg: "Shu kompyuter: " + window.location.hostname, kbMsgInk: "#1E3A5F" });
+        loadBrowse("/mnt/lexar-data", host);
+      };
+      v.kbUseSsh = () => {
+        const typed = window.prompt("user@server, masalan admin1@192.168.1.47", "admin1@192.168.1.47");
+        if (!typed) return;
+        const host = "ssh:" + typed.trim();
+        logic.setState({ kbHost: host, kbBrowsePath: "/", kbMsg: "SSH: " + typed.trim(), kbMsgInk: "#1E3A5F" });
+        loadBrowse("/", host);
+      };
+      v.kbRootMnt = () => loadBrowse("/mnt");
+      v.kbRootHome = () => loadBrowse(logic.state.kbHost ? "/home" : "/home/admin1");
+      v.kbRootLexar = () => loadBrowse("/mnt/lexar-data");
+      v.kbPickLocal = () => {
+        const raw = logic.state.kbCountry || "AF";
+        const code = raw === "ALL" || raw === "AUTO_FROM_SUBFOLDER" ? "AF" : raw;
+        const host = "net:" + (window.location.hostname || "127.0.0.1");
+        logic.setState({
+          kbBrowseCode: code,
+          kbPickMode: "server",
+          kbCountry: code,
+          kbHost: host,
+          kbBrowsePath: "/mnt/lexar-data",
+          kbMsg: "Shu kompyuterdagi papkani tanlang va saqlang.",
+          kbMsgInk: "#1E3A5F",
+        });
+        loadBrowse("/mnt/lexar-data", host);
+      };
+      v.kbPickComputer = () => v.kbPickLocal();
       v.kbComputerPick = (event) => {
         const files = event && event.target && event.target.files;
         const code = logic.state.kbBrowseCode || logic.state.kbCountry || "AF";
         if (event && event.target) event.target.value = "";
-        if (!files || !files.length) return;
+        if (!files || !files.length) {
+          logic.setState({ kbMsg: "Tanlangan papkada fayl ko‘rinmadi. Kuzatish uchun ro‘yxatdan yo‘lni saqlang.", kbMsgInk: "#1E3A5F" });
+          return;
+        }
         const form = new FormData();
         Array.from(files).forEach((file) => {
           form.append("files", file, file.name);
@@ -1311,7 +1378,7 @@ export function bindPage(name, logic, ctx) {
         const path = typedPath();
         if (!code || !path) return;
         logic.setState({ kbBrowsePath: path });
-        api.patchFolder(code, { folder_path: path, create_if_missing: true }).then((saved) => {
+        api.patchFolder(code, { folder_path: storedPath(path), create_if_missing: true }).then((saved) => {
           const items = saved?.items || [];
           const item = items.find((row) => row.country_code === code) || saved?.item;
           if (!item || !item.folder_path) {
@@ -1322,7 +1389,10 @@ export function bindPage(name, logic, ctx) {
           logic.setState({ kbBrowseCode: "", kbDirItems: [], kbBrowsePath: item.folder_path, kbMsg: code + " papkasi saqlandi: " + item.folder_path, kbMsgInk: "#15803D" });
         }).catch((err) => {
           const status = err && err.status ? err.status + " " : "";
-          const detail = (err && (err.detail || err.message)) || "Saqlanmadi";
+          let detail = (err && (err.detail || err.message)) || "Saqlanmadi";
+          if (/papka emas|topilmadi/i.test(String(detail)) && path.startsWith("/mnt/lexar-data")) {
+            detail += ". Bu papka shu kompyuterda bor, lekin Lingvo serveri (192.168.1.47) da /mnt/lexar-data ulanmagan. Server ko‘radigan yo‘lni tanlang, masalan /home/admin1.";
+          }
           logic.setState({ kbMsg: status + detail, kbMsgInk: "#B91C1C" });
         });
       };
@@ -1333,8 +1403,11 @@ export function bindPage(name, logic, ctx) {
         if (event && event.target) event.target.value = "";
       };
       v.kbOpen = () => {
-        const folder = (logic.state.kbMode || "file") === "folder";
-        const input = document.querySelector(folder ? "label.dropzone input[webkitdirectory]" : "label.dropzone input[type=file]:not([webkitdirectory])");
+        if ((logic.state.kbMode || "file") === "folder") {
+          v.kbPickLocal();
+          return;
+        }
+        const input = document.querySelector("label.dropzone input[type=file]");
         if (input) input.click();
       };
       v.kbDrop = (event) => {
@@ -1393,18 +1466,30 @@ export function bindPage(name, logic, ctx) {
 
   if (name === "Settings") {
     const keys = ["lang", "theme", "font", "voice", "pedal", "translate_lang", "speed", "notify_file", "notify_task", "notify_note", "notify_long", "notify_source"];
+    const appearance = () => (typeof window !== "undefined" ? window.__lingvoAppearance : null);
+    const saved = appearance()?.read?.();
+    if (saved) {
+      logic.setState({ lang: saved.lang, font: saved.fontSize, font_family: saved.fontFamily });
+    }
     logic.persist = (patch) => {
       const next = { ...(logic.state || {}), ...patch };
       logic.setState(patch);
       const body = {};
       keys.forEach((key) => { if (next[key] != null) body[key] = next[key]; });
+      appearance()?.applyFromSettings?.(next);
       quiet(api.saveSettings(body));
     };
     quiet(api.settings()).then((data) => {
-      if (!data) return;
+      const local = appearance()?.read?.();
       const patch = {};
-      keys.forEach((key) => { if (data[key] != null) patch[key] = data[key]; });
-      if (Object.keys(patch).length) logic.setState(patch);
+      if (data) keys.forEach((key) => { if (data[key] != null) patch[key] = data[key]; });
+      if (local?.hasLang) patch.lang = local.lang;
+      if (local?.hasFont) patch.font = local.fontSize;
+      patch.font_family = local?.fontFamily || logic.state.font_family || "inter";
+      if (Object.keys(patch).length) {
+        logic.setState(patch);
+        appearance()?.applyFromSettings?.({ ...(logic.state || {}), ...patch });
+      }
     });
   }
 
@@ -1488,42 +1573,74 @@ export function bindPage(name, logic, ctx) {
       v.copiedTx = logic.state.copied === "tx";
       v.copiedOut = logic.state.copied === "out";
       v.kbNote = logic.state.kbNote || "";
+      v.reportLang = logic.state.reportLang || "uz";
+      v.setReportLang = (event) => {
+        const value = String(event && event.target ? event.target.value : event || "uz");
+        const next = value === "original" || value === "bilingual" ? value : "uz";
+        logic.setState({ reportLang: next });
+      };
       v.exportStudio = (event) => {
         const format = String(event.target.value || "").toLowerCase();
         event.target.value = "";
-        if (format !== "docx" && format !== "txt") return;
+        if (format !== "docx" && format !== "txt" && format !== "md") return;
         const transcript = String(logic.state.fullTranscript || "").trim();
-        const result = String(logic.state.studioOut || "").trim();
-        if (!transcript && !result) {
+        const result = String(logic.state.studioOut || logic.state.summaryUz || "").trim();
+        const translated = String(logic.state.translatedText || "").trim();
+        const reportLang = String(logic.state.reportLang || document.getElementById("studio-report-lang")?.value || "uz");
+        if (!transcript && !result && !translated) {
           logic.setState({ studioErr: "Eksport uchun matn yoʻq" });
           return;
         }
-        logic.setState({ studioErr: "" });
+        logic.setState({ studioErr: "", reportLang });
+        if (format === "md" || format === "txt") {
+          const parts = ["# " + (logic.state.titleUz || logic.state.fileName || "AI Studio"), ""];
+          if (reportLang === "original") {
+            parts.push("## Asl tilida", transcript || result || translated);
+          } else if (reportLang === "bilingual") {
+            parts.push("## O‘zbekcha", result || translated, "", "## Asl tilida", transcript);
+          } else {
+            parts.push("## Xulosa", result || translated, "", "## Tarjima", translated, "", "## Transkripsiya", transcript);
+          }
+          const body = parts.join("\n");
+          const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = format === "md" ? "ai-studio.md" : "ai-studio.txt";
+          link.click();
+          URL.revokeObjectURL(link.href);
+          return;
+        }
         api.studioExport({
           format,
           title: logic.state.fileName || "AI Studio",
           transcript,
           result,
+          translated_text: translated,
+          report_lang: reportLang,
         }).catch((err) => logic.setState({ studioErr: err?.message || "Eksport boʻlmadi" }));
       };
       v.saveKb = () => {
         const transcript = String(logic.state.fullTranscript || "").trim();
         const summary = String(logic.state.studioOut || "").trim();
-        if (!transcript && !summary) {
+        if (!transcript && !summary && !String(logic.state.translatedText || "").trim()) {
           logic.setState({ studioErr: "Bazaga qoʻshish uchun matn yoʻq" });
           return;
         }
         logic.setState({ studioErr: "", kbNote: "" });
         api.studioSaveKb({
-          title: logic.state.fileName || "AI Studio",
-          country_code: "UZ",
+          title: logic.state.titleUz || logic.state.fileName || "AI Studio",
+          title_uz: logic.state.titleUz || "",
+          summary_uz: logic.state.summaryUz || summary,
+          country_code: logic.state.countryCode || "ALL",
           transcript,
-          summary,
+          translated_text: logic.state.translatedText || "",
+          summary: logic.state.summaryUz || summary,
         }).then((res) => {
           const n = res && res.rag_chunks_count != null ? res.rag_chunks_count : 0;
           logic.setState({ kbNote: "Bazaga qoʻshildi (" + n + " boʻlak)", studioErr: "" });
         }).catch((err) => logic.setState({ studioErr: err?.message || "Bazaga qoʻshilmadi" }));
       };
+      logic.saveKb = v.saveKb;
       v.saveRep = () => {
         const text = logic.state.studioOut || "";
         if (!text) {

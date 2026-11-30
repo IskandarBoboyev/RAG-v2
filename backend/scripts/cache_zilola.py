@@ -12,6 +12,8 @@ from pathlib import Path
 
 import httpx
 
+from app.services.uz_tts_normalizer import normalize_for_tts
+
 TTS_URL = os.getenv("TTS_URL", "http://192.168.1.90:8024/tts/synthesize")
 OUT = Path(__file__).resolve().parents[2] / "frontend" / "public" / "audio" / "zilola"
 
@@ -32,7 +34,7 @@ def main() -> int:
     with httpx.Client(timeout=60) as client:
         for name, text in PHRASES.items():
             try:
-                res = client.post(TTS_URL, json={"text": text, "voice": "Zilola"})
+                res = client.post(TTS_URL, json={"text": normalize_for_tts(text), "voice": "Zilola"})
                 body = res.json() if "json" in res.headers.get("content-type", "") else {}
             except Exception as exc:
                 print(f"{name}: {type(exc).__name__}: {exc}")

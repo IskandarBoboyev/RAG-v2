@@ -46,6 +46,9 @@ export async function startVoiceSession(onChange) {
     stream = await openMic();
   } catch (err) {
     ctx.close();
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
+      throw new Error("Mikrofon ruxsati berilmadi. Brauzerda mikrofon tugmasini bosing.");
+    }
     throw err;
   }
   const analyser = ctx.createAnalyser();
@@ -83,6 +86,9 @@ export async function startVoiceSession(onChange) {
   let stopped = false;
   let mode = "mute";
   let playToken = 0;
+  let playerNode = null;
+  let turnId = 0;
+  let activeAbort = null;
   let again = 0;
   let listenSince = 0;
   const state = { on: true, phase: "idle", face: "idle", greeted: false, lastExchange: 0, silenceTries: 0, label: LABEL.idle, detail: "", audioElement: null, micStream: stream };
@@ -124,6 +130,7 @@ export async function startVoiceSession(onChange) {
         resolve();
       };
       const node = ctx.createBufferSource();
+      playerNode = node;
       node.buffer = audioBuf;
       node.connect(player);
       player.connect(ctx.destination);
@@ -142,9 +149,19 @@ export async function startVoiceSession(onChange) {
     try { window.__lingvoChat?.stopMic?.(); } catch (err) { /* chat mikrofoni yopiq */ }
   }
 
-  async function speak(clip, face) {
+  function cancelTurn() {
+    turnId += 1;
+    try { activeAbort?.abort(); } catch (err) { /* so‘rov allaqachon tugagan */ }
+    activeAbort = null;
+    playToken += 1;
+    try { playerNode?.stop(); } catch (err) { /* ijro allaqachon to‘xtagan */ }
+    playerNode = null;
+  }
+
+  async function speak(clip, face, ownerTurn) {
     hushChatMic();
     const token = ++playToken;
+    const owner = ownerTurn || turnId;
     state.playbackAnalyser = null;
     state.phase = "searching";
     state.face = face === "retry" ? "retry" : "thinking";
@@ -154,16 +171,21 @@ export async function startVoiceSession(onChange) {
       let raw = null;
       if (clip.text) {
         const res = await api.speak(clip.text);
-        if (token !== playToken) return;
+        if (token !== playToken || owner !== turnId) return;
         if (res?.audio_wav_base64) raw = bytesOf(res.audio_wav_base64);
       }
       if (!raw && clip.src) {
         const res = await fetch(clip.src);
         if (res.ok) raw = await res.arrayBuffer();
       }
-      if (raw && token === playToken) await playBuffer(raw, face || "speaking");
+      if (raw && token === playToken && owner === turnId) await playBuffer(raw, face || "speaking");
     } catch (err) {
-      /* Zilola javob bermasa ham keyingi buyruq qabul qilinadi */
+      const blocked = err && (err.name === "NotAllowedError" || err.name === "SecurityError");
+      state.phase = "idle";
+      state.face = "retry";
+      state.label = blocked ? "Ovoz chiqarish bloklandi. Sahifada ovoz tugmasini bosing." : "Ovoz ijro etilmadi";
+      state.playbackAnalyser = null;
+      emit();
     }
   }
 
@@ -290,6 +312,9 @@ export async function startVoiceSession(onChange) {
 
   async function finish(pcm) {
     if (stopped || mode !== "listen") return;
+    const mine = turnId;
+    const ctrl = new AbortController();
+    activeAbort = ctrl;
     mode = "mute";
     state.phase = "thinking";
     state.face = "thinking";
@@ -307,12 +332,13 @@ export async function startVoiceSession(onChange) {
     form.append("session_id", ctxInfo.sessionId || "");
     let body;
     try {
-      body = await api.voiceTurn(form);
+      body = await api.voiceTurn(form, ctrl.signal);
     } catch (err) {
+      if (err?.name === "AbortError" || mine !== turnId) return;
       await onUnclear("");
       return;
     }
-    if (stopped) return;
+    if (stopped || mine !== turnId) return;
     const query = String(body?.query || "").trim();
     if (!query || (body?.reason && body.reason !== "denoise_offline")) {
       const detail = body?.stages?.stt?.online === false ? (body.stages.stt.detail || "Nutq xizmati ulangan emas") : "";
@@ -324,16 +350,30 @@ export async function startVoiceSession(onChange) {
       await onWake();
       return;
     }
-    hook?.accept?.(body);
+    const override = await Promise.resolve(hook?.accept?.(body));
     state.lastExchange = Date.now();
     state.silenceTries = 0;
     const spoken = (body.paragraphs || []).map((para) => (Array.isArray(para) ? para.filter((part) => typeof part === "string").join(" ") : "")).join(" ").replace(/^Javob bilim bazasidagi parchalar asosida yozildi\.?\s*/, "").trim();
-    if (body.audio_wav_base64) {
+    const commandLine = typeof override === "string" ? override.trim() : "";
+    if (commandLine) {
+      await speak({ text: commandLine }, "speaking", mine);
+    } else if (body.audio_wav_base64) {
+      const rest = Array.isArray(body.follow_up) ? body.follow_up.filter(Boolean) : [];
+      const upcoming = rest.map((line) => api.speak(line));
       const url = wavUrl(body.audio_wav_base64);
       await speak({ src: url, text: "" });
       URL.revokeObjectURL(url);
+      for (const job of upcoming) {
+        if (stopped || mine !== turnId) break;
+        const ready = await job;
+        const clip = ready?.audio_wav_base64;
+        if (!clip || mine !== turnId) continue;
+        const nextUrl = wavUrl(clip);
+        await speak({ src: nextUrl, text: "" }, "speaking", mine);
+        URL.revokeObjectURL(nextUrl);
+      }
     } else if (spoken) {
-      await speak({ text: spoken });
+      await speak({ text: spoken }, "speaking", mine);
     }
     if (stopped) return;
     await kickMic();
@@ -351,10 +391,10 @@ export async function startVoiceSession(onChange) {
     const level = Math.sqrt(sum / Math.max(1, bins.length));
     const ms = (bins.length / ctx.sampleRate) * 1000;
     if (mode === "wake") {
-      const gate = Math.max(0.006, noise * 2.2);
+      const gate = Math.max(0.012, noise * 2.5);
       if (level > gate) {
         hotMs += ms;
-        if (hotMs >= 220) onWake();
+        if (hotMs >= 450) onWake();
       } else {
         hotMs = 0;
         noise = noise * 0.9 + level * 0.1;
@@ -373,7 +413,7 @@ export async function startVoiceSession(onChange) {
       speechMs += frameMs;
     } else if (heard) {
       quietMs += frameMs;
-      if (quietMs >= 1500 && speechMs >= 280) {
+      if (quietMs >= 1800 && speechMs >= 450) {
         finish(concatRec(rec));
       }
     } else if (performance.now() - listenSince >= SILENCE_MS) {
@@ -386,10 +426,14 @@ export async function startVoiceSession(onChange) {
   return {
     listenNow() {
       if (stopped) return;
-      if (state.phase === "speaking" || state.phase === "searching") return;
+      if (state.phase === "speaking" || state.phase === "searching" || state.phase === "thinking") {
+        cancelTurn();
+        mode = "mute";
+        beginListen();
+        return;
+      }
       if (mode === "listen") {
-        const said = concatRec(rec);
-        if (said.length >= 1600) finish(said);
+        finish(concatRec(rec));
         return;
       }
       beginListen();

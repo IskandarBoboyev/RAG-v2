@@ -17,9 +17,15 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App.jsx";
+import { bootAppearance } from "./appearance.js";
+import { bootTheme } from "./theme/theme.js";
 import "./styles/theme.css";
+import "./styles/theme-modes.css";
 import "./styles/motion.css";
 import "./styles.css";
+
+bootTheme();
+bootAppearance();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import threading
 from datetime import datetime, timezone
@@ -180,9 +181,22 @@ def init_db() -> None:
             _ensure_column(conn, "documents", "analyst_reviewed", "INTEGER DEFAULT 0")
             _ensure_column(conn, "documents", "translation_edited", "INTEGER DEFAULT 0")
             _ensure_column(conn, "documents", "translated_text", "TEXT DEFAULT ''")
+            _ensure_column(conn, "documents", "title_uz", "TEXT DEFAULT ''")
+            _ensure_column(conn, "documents", "summary_uz", "TEXT DEFAULT ''")
             _ensure_column(conn, "documents", "analyst_note", "TEXT DEFAULT ''")
+            _ensure_column(conn, "documents", "detected_language", "TEXT DEFAULT ''")
+            _ensure_column(conn, "documents", "stt_segments", "TEXT DEFAULT ''")
             _ensure_column(conn, "chat_messages", "suggestions_json", "TEXT DEFAULT '[]'")
             _ensure_column(conn, "chat_messages", "meta_json", "TEXT DEFAULT '{}'")
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS content_hashes (
+                    content_hash TEXT PRIMARY KEY,
+                    document_id INTEGER NOT NULL,
+                    created_at TEXT
+                )
+                """
+            )
             conn.commit()
         finally:
             conn.close()
@@ -217,8 +231,19 @@ def seed_folders() -> None:
             conn.close()
 
 
+def _path_exists(path: str) -> bool:
+    from app.services.remote_fs import exists_dir
+    return exists_dir(path)
+
+
 def _supported_count(path: str) -> int:
     from app.config import WATCH_EXTENSIONS
+    from app.services.remote_fs import is_remote, list_files
+    if is_remote(path):
+        try:
+            return sum(1 for item in list_files(path) if Path(item["name"]).suffix.lower() in WATCH_EXTENSIONS)
+        except Exception:
+            return 0
     root = Path(path)
     if not root.is_dir():
         return 0
@@ -245,7 +270,7 @@ def _row_folder(row: sqlite3.Row) -> dict[str, Any]:
         "folder_path": path,
         "auto_enabled": bool(row["auto_enabled"]),
         "default_classification": row["default_classification"],
-        "path_exists": Path(path).is_dir(),
+        "path_exists": _path_exists(path),
         "files_count": row["files_count"] or 0,
         "supported_count": _supported_count(path),
         "last_scan_at": row["last_scan_at"],
@@ -385,6 +410,80 @@ def hash_exists(file_hash: str) -> bool:
     return row is not None
 
 
+def _norm_content(text: str) -> str:
+    value = re.sub(r"\s+", " ", (text or "").casefold())
+    return value.replace("ʻ", "").replace("ʼ", "").replace("'", "").replace("`", "").strip()
+
+
+def content_digest(text: str) -> str:
+    import hashlib
+
+    body = _norm_content(text)[:8000]
+    if len(body) < 80:
+        return ""
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def content_hash_owner(content_hash: str) -> int | None:
+    if not content_hash:
+        return None
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS content_hashes (
+                    content_hash TEXT PRIMARY KEY,
+                    document_id INTEGER NOT NULL,
+                    created_at TEXT
+                )
+                """
+            )
+            row = conn.execute(
+                "SELECT document_id FROM content_hashes WHERE content_hash = ? LIMIT 1",
+                (content_hash,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return int(row["document_id"]) if row else None
+
+
+def register_content_hash(document_id: int, text: str) -> int | None:
+    """Matn SHA-256 ni yozadi. Agar boshqa hujjat egasi bo‘lsa — o‘sha id ni qaytaradi."""
+    digest = content_digest(text)
+    if not digest:
+        return None
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS content_hashes (
+                    content_hash TEXT PRIMARY KEY,
+                    document_id INTEGER NOT NULL,
+                    created_at TEXT
+                )
+                """
+            )
+            row = conn.execute(
+                "SELECT document_id FROM content_hashes WHERE content_hash = ? LIMIT 1",
+                (digest,),
+            ).fetchone()
+            if row:
+                owner = int(row["document_id"])
+                if owner != int(document_id):
+                    return owner
+                return None
+            conn.execute(
+                "INSERT INTO content_hashes(content_hash, document_id, created_at) VALUES (?, ?, ?)",
+                (digest, int(document_id), _now()),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return None
+
+
 def insert_document(
     *,
     file_name: str,
@@ -485,14 +584,24 @@ def audit(action: str, country_code: str | None, file_name: str | None, detail: 
             conn.close()
 
 
+def _active_sql() -> str:
+    return """
+        SELECT d.file_name, d.country_code, d.created_at, d.summary_uz, d.title_uz
+        FROM documents d
+        LEFT JOIN pipeline_jobs j ON j.doc_id = d.id
+        WHERE d.rag_indexed = 1
+          AND COALESCE(j.status, '') != 'failed'
+          AND length(trim(COALESCE(d.full_text, '') || COALESCE(d.translated_text, ''))) > 20
+        ORDER BY d.id DESC
+    """
+
+
 def document_catalog() -> list[dict[str, str]]:
-    """Bilim bazasidagi hujjatlar: fayl nomi, davlat kodi, qabul vaqti."""
+    """Faqat tasdiqlangan, indekslangan hujjatlar."""
     with _lock:
         conn = connect()
         try:
-            rows = conn.execute(
-                "SELECT file_name, country_code, created_at FROM documents ORDER BY id DESC"
-            ).fetchall()
+            rows = conn.execute(_active_sql()).fetchall()
         finally:
             conn.close()
     return [
@@ -503,6 +612,31 @@ def document_catalog() -> list[dict[str, str]]:
         }
         for row in rows
     ]
+
+
+def active_catalog() -> list[dict[str, str]]:
+    return document_catalog()
+
+
+def active_briefs() -> list[dict[str, str]]:
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(_active_sql()).fetchall()
+        finally:
+            conn.close()
+    seen = set()
+    briefs = []
+    for row in rows:
+        code = (row["country_code"] or "ALL").upper()
+        if code in seen:
+            continue
+        text = (row["summary_uz"] or row["title_uz"] or "").strip()
+        if not text:
+            continue
+        seen.add(code)
+        briefs.append({"country_code": code, "summary_uz": text})
+    return briefs
 
 
 def documents_for_brief(ids: list[int]) -> list[dict[str, Any]]:
@@ -652,6 +786,7 @@ def save_digest(document_id: int, headline: str, summary: str, category: str, fu
             conn.commit()
         finally:
             conn.close()
+    refresh_uz_card(document_id)
 
 
 def set_analyst_important(document_id: int, important: bool) -> dict[str, str] | None:
@@ -690,6 +825,311 @@ def _kind_from_name(name: str) -> str:
     return "txt"
 
 
+def _cell(row: sqlite3.Row, key: str) -> str:
+    return (row[key] or "") if key in row.keys() else ""
+
+
+def _uz_view(row: sqlite3.Row) -> tuple[str, str]:
+    from app.services.knowledge import derive_uz
+
+    title = _cell(row, "title_uz").strip()
+    summary = _cell(row, "summary_uz").strip()
+    if title and summary:
+        return title, summary
+    derived_title, derived_summary = derive_uz(_cell(row, "translated_text"), _cell(row, "full_text"))
+    return title or derived_title, summary or derived_summary
+
+
+def write_uz_card(document_id: int, title: str, summary: str, translated: str, language: str = "") -> None:
+    """O‘zbekcha sarlavha, xulosa va tarjimani birga yozadi."""
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents
+                SET title_uz = ?, summary_uz = ?, headline = ?, summary = ?, translated_text = ?,
+                    detected_language = CASE WHEN ? != '' THEN ? ELSE detected_language END
+                WHERE id = ?
+                """,
+                (
+                    (title or "")[:240],
+                    (summary or "")[:1200],
+                    (title or "")[:240],
+                    (summary or "")[:1200],
+                    translated or "",
+                    language or "",
+                    language or "",
+                    document_id,
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def refresh_uz_card(document_id: int) -> None:
+    """Tarjimadan o‘zbekcha sarlavha/xulosa yozadi va matnga zid sarlavhani almashtiradi."""
+    from app.services.knowledge import uz_card
+
+    current = document_record(document_id)
+    if current is None:
+        return
+    card = uz_card(current["translated_text"], current["full_text"], current["headline"], current["summary"])
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents
+                SET title_uz = ?, summary_uz = ?, headline = ?, summary = ?
+                WHERE id = ?
+                """,
+                (card["title_uz"][:240], card["summary_uz"][:1200], card["headline"][:240], card["summary"][:1200], document_id),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def count_by_country(code: str) -> int:
+    wanted = (code or "").strip().upper()
+    if not wanted:
+        return 0
+    with _lock:
+        conn = connect()
+        try:
+            row = conn.execute(
+                """
+                SELECT COUNT(*) AS n
+                FROM documents d
+                LEFT JOIN pipeline_jobs j ON j.doc_id = d.id
+                WHERE UPPER(COALESCE(d.country_code, '')) = ?
+                  AND d.rag_indexed = 1
+                  AND COALESCE(j.status, '') != 'failed'
+                  AND length(trim(COALESCE(d.full_text, '') || COALESCE(d.translated_text, ''))) > 20
+                """,
+                (wanted,),
+            ).fetchone()
+        finally:
+            conn.close()
+    return int(row["n"] if row else 0)
+
+
+def country_hits(code: str, limit: int = 8) -> list[dict[str, Any]]:
+    """Davlat hujjatlaridan qisqa RAG parchasi. Vektor bo‘sh bo‘lsa ham manba qoladi."""
+    from app.services.knowledge import _TAJIK_MARK, derive_uz
+
+    wanted = (code or "").strip().upper()
+    cap = max(1, min(12, int(limit or 8)))
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, file_name, country_code, headline, summary, full_text, translated_text, title_uz, summary_uz
+                FROM documents
+                WHERE UPPER(COALESCE(country_code, '')) = ?
+                  AND rag_indexed = 1
+                  AND length(trim(COALESCE(translated_text, '') || COALESCE(full_text, ''))) > 20
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (wanted, cap),
+            ).fetchall()
+        finally:
+            conn.close()
+    hits = []
+    for row in rows:
+        title, brief = _uz_view(row)
+        translated = _cell(row, "translated_text").strip()
+        full = _cell(row, "full_text").strip()
+        if not title and not brief:
+            title, brief = derive_uz(translated, full)
+        from app.services.knowledge import script_foreign
+        text = " ".join((translated or brief or title or "").split())
+        if script_foreign(text):
+            text = ""
+        if not text and full and not script_foreign(full) and not _TAJIK_MARK.search(full):
+            text = " ".join(full.split())
+        if not text:
+            continue
+        hits.append({
+            "score": 0.8,
+            "payload": {
+                "document_id": int(row["id"]),
+                "file_name": row["file_name"] or "",
+                "country_code": wanted,
+                "text": text[:850],
+            },
+        })
+    return hits
+
+
+_STEM_SUFFIXES = (
+    "laridan", "larining", "lariga", "larida", "lardan", "larni", "lari", "lar",
+    "likdan", "likni", "likka", "likda", "lik",
+    "dan", "ning", "ga", "ni", "da", "di", "ib",
+)
+
+_DATE_STEMS = {
+    "yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul",
+    "avgust", "sentabr", "oktabr", "noyabr", "dekabr",
+}
+
+
+def _keyword_stems(query: str) -> list[str]:
+    from app.services.knowledge import _fold_query
+
+    folded = _fold_query(query or "")
+    raw = re.findall(r"[a-z0-9ʻʼ']{3,}", folded.replace("-", " "))
+    stop = {
+        "kuni", "haqida", "haqi", "malumot", "bor", "qanday", "nechta", "necha",
+        "uchun", "bilan", "yoki", "ham", "bo'yicha", "boyicha", "savol", "javob",
+        "qisqa", "umumiy", "xulosa", "ber", "yozing",
+    }
+    out: list[str] = []
+    seen: set[str] = set()
+    for token in raw:
+        if token in stop or len(token) < 3:
+            continue
+        stem = token
+        for suf in _STEM_SUFFIXES:
+            if stem.endswith(suf) and len(stem) - len(suf) >= 4:
+                stem = stem[: -len(suf)]
+                break
+        if stem in stop or len(stem) < 3 or stem in seen:
+            continue
+        seen.add(stem)
+        out.append(stem)
+        if len(out) >= 8:
+            break
+    # Noyob/uzun ildizlar oldinga — panjshir, kobul, hasht...
+    out.sort(key=lambda item: (-(len(item) >= 5), -len(item)))
+    return out
+
+
+def keyword_hits(query: str, scope: str = "all", limit: int = 8) -> list[dict[str, Any]]:
+    """SQLite matn/sarlavha bo‘yicha ildiz so‘z qidiruvi (vektor bo‘sh qolsa ham)."""
+    stems = _keyword_stems(query)
+    if not stems:
+        return []
+    wanted = (scope or "").strip().upper()
+    cap = max(1, min(12, int(limit or 8)))
+    clauses = []
+    params: list[Any] = []
+    for stem in stems:
+        like = "%" + stem + "%"
+        clauses.append(
+            "(lower(ifnull(translated_text,'')||' '||ifnull(title_uz,'')||' '||ifnull(summary_uz,'')||' '||ifnull(headline,'')||' '||ifnull(full_text,'')) like ?)"
+        )
+        params.append(like)
+    where = "(" + " OR ".join(clauses) + ")"
+    if wanted and wanted not in {"", "ALL", "PROJ"}:
+        where += " AND UPPER(COALESCE(country_code, '')) = ?"
+        params.append(wanted)
+    where += " AND length(trim(COALESCE(translated_text, '') || COALESCE(full_text, ''))) > 20"
+    with _lock:
+        conn = connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, file_name, country_code, headline, summary, full_text, translated_text, title_uz, summary_uz
+                FROM documents
+                WHERE """ + where + """
+                ORDER BY id DESC
+                LIMIT 40
+                """,
+                params,
+            ).fetchall()
+        finally:
+            conn.close()
+    hits = []
+    for row in rows:
+        blob = " ".join([
+            _cell(row, "title_uz"),
+            _cell(row, "summary_uz"),
+            _cell(row, "translated_text"),
+            _cell(row, "headline"),
+            _cell(row, "full_text"),
+        ]).casefold()
+        rare = [stem for stem in stems if len(stem) >= 5]
+        content_rare = [stem for stem in rare if stem not in _DATE_STEMS]
+        matched = [stem for stem in stems if stem in blob]
+        if not matched:
+            continue
+        rare_hit = [stem for stem in rare if stem in blob]
+        content_hit = [stem for stem in content_rare if stem in blob]
+        # Faqat sana ("dekabr") bilan yopishib qolmasin — mazmun ildizi bo‘lsa u shart
+        if content_rare and not content_hit:
+            continue
+        # Juda xos ildiz (panjshir, konferensiya...) majburiy
+        key_stems = [stem for stem in content_rare if len(stem) >= 7]
+        if key_stems and not any(stem in blob for stem in key_stems):
+            continue
+        longest = max(content_rare or rare, key=len) if (content_rare or rare) else ""
+        if longest and len(longest) >= 6 and longest not in blob and len(matched) < 2:
+            continue
+        full = " ".join((_cell(row, "translated_text") or _cell(row, "summary_uz") or _cell(row, "title_uz") or "").split())
+        if not full:
+            continue
+        anchor = (content_hit[0] if content_hit else None) or (rare_hit[0] if rare_hit else matched[0])
+        at = full.casefold().find(anchor)
+        if at < 0:
+            text = full[:850]
+        else:
+            left = max(0, at - 120)
+            text = full[left:left + 850]
+        name = (row["file_name"] or "").lower()
+        noisy = ("shovqinli" in full.casefold()) or name.endswith((".wav", ".mp3", ".m4a", ".ogg"))
+        score = 0.50 + 0.10 * len(matched) + 0.14 * len(content_hit)
+        if longest and longest in blob:
+            score += 0.16
+        if content_rare and len(content_hit) == len(content_rare):
+            score += 0.08
+        if content_rare and not content_hit:
+            score -= 0.40
+        if noisy:
+            score -= 0.14
+        hits.append({
+            "score": min(0.95, score),
+            "payload": {
+                "document_id": int(row["id"]),
+                "file_name": row["file_name"] or "",
+                "country_code": (row["country_code"] or "").upper(),
+                "text": text,
+                "via": "keyword",
+            },
+        })
+    hits.sort(key=lambda item: float(item.get("score") or 0), reverse=True)
+    return hits[:cap]
+
+
+def delete_documents(ids: list[int]) -> int:
+    """SQLite dan hujjatlarni o‘chiradi (Qdrant alohida tozalanadi)."""
+    wanted = []
+    for item in ids:
+        try:
+            number = int(item)
+        except (TypeError, ValueError):
+            continue
+        if number > 0 and number not in wanted:
+            wanted.append(number)
+    if not wanted:
+        return 0
+    marks = ",".join("?" for _ in wanted)
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute("DELETE FROM pipeline_jobs WHERE doc_id IN (" + marks + ")", wanted)
+            conn.execute("DELETE FROM document_chunks WHERE document_id IN (" + marks + ")", wanted)
+            cur = conn.execute("DELETE FROM documents WHERE id IN (" + marks + ")", wanted)
+            conn.commit()
+            return int(cur.rowcount or 0)
+        finally:
+            conn.close()
+
+
 def document_record(document_id: int) -> dict[str, Any] | None:
     with _lock:
         conn = connect()
@@ -708,6 +1148,7 @@ def document_record(document_id: int) -> dict[str, Any] | None:
     if not row:
         return None
     file_type = row["job_type"] or _kind_from_name(row["file_name"] or "")
+    title_uz, summary_uz = _uz_view(row)
     return {
         "id": int(row["id"]),
         "file_name": row["file_name"] or "",
@@ -719,6 +1160,8 @@ def document_record(document_id: int) -> dict[str, Any] | None:
         "category": row["category"] or "",
         "full_text": row["full_text"] or "",
         "translated_text": row["translated_text"] or "",
+        "title_uz": title_uz,
+        "summary_uz": summary_uz,
         "analyst_note": row["analyst_note"] or "",
         "ai_important": bool(row["ai_important"]),
         "analyst_important": bool(row["analyst_important"]),
@@ -760,6 +1203,7 @@ def set_translated_text(document_id: int, text: str) -> None:
             conn.commit()
         finally:
             conn.close()
+    refresh_uz_card(document_id)
 
 
 def set_translated_text_by_path(path: str, text: str) -> None:
@@ -768,12 +1212,53 @@ def set_translated_text_by_path(path: str, text: str) -> None:
     with _lock:
         conn = connect()
         try:
+            found = conn.execute(
+                "SELECT id FROM documents WHERE file_path = ? OR file_path = ?",
+                (target, resolved),
+            ).fetchall()
             conn.execute(
                 """
                 UPDATE documents SET translated_text = ?
                 WHERE file_path = ? OR file_path = ?
                 """,
                 (text[:20000], target, resolved),
+            )
+            conn.commit()
+            ids = [int(row["id"]) for row in found]
+        finally:
+            conn.close()
+    for number in ids:
+        refresh_uz_card(number)
+
+
+def set_detected_language_by_path(path: str, language: str) -> None:
+    target = str(Path(path))
+    resolved = str(Path(path).resolve()) if path else ""
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                "UPDATE documents SET detected_language = ? WHERE file_path = ? OR file_path = ?",
+                ((language or "")[:16], target, resolved),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def set_stt_meta_by_path(path: str, language: str, segments_json: str) -> None:
+    target = str(Path(path))
+    resolved = str(Path(path).resolve()) if path else ""
+    with _lock:
+        conn = connect()
+        try:
+            conn.execute(
+                """
+                UPDATE documents
+                SET detected_language = ?, stt_segments = ?
+                WHERE file_path = ? OR file_path = ?
+                """,
+                ((language or "")[:16], (segments_json or "")[:20000], target, resolved),
             )
             conn.commit()
         finally:
@@ -826,6 +1311,7 @@ def update_document_text(document_id: int, full_text: str | None, translated_tex
             conn.commit()
         finally:
             conn.close()
+    refresh_uz_card(document_id)
     updated = document_record(document_id)
     if updated is None:
         return None
@@ -907,6 +1393,7 @@ def feed_items() -> list[dict[str, Any]]:
         clock = local_clock(created)
         label = CLASS_LABEL.get(row["classification"], row["classification"])
         job_status = row["job_status"] or ""
+        title_uz, summary_uz = _uz_view(row)
         items.append({
             "id": "in-" + str(row["id"]),
             "t": clock,
@@ -920,14 +1407,17 @@ def feed_items() -> list[dict[str, Any]]:
             "st": "ver" if job_status == "done" else "edit" if job_status == "failed" else "ai",
             "file": row["file_name"],
             "file_hash": row["file_hash"],
-            "head": row["headline"] or row["file_name"],
+            "head": title_uz or row["headline"] or row["file_name"],
             "headline": row["headline"] or "",
-            "summary": row["summary"] or "",
+            "title_uz": title_uz,
+            "summary_uz": summary_uz,
+            "summary": summary_uz or row["summary"] or "",
             "category": row["category"] or "",
             "full_text": row["full_text"] or "",
+            "translated_text": row["translated_text"] or "",
             "rag_indexed": bool(row["rag_indexed"]),
             "rag_chunks_count": int(row["rag_chunks_count"] or 0),
-            "sum": row["summary"] or label,
+            "sum": summary_uz or row["summary"] or label,
             "classification": row["classification"],
             "status": row["job_status"] or "",
             "source": row["job_source"] or "",
@@ -1437,7 +1927,8 @@ def monitoring_analytics() -> dict[str, Any]:
         try:
             rows = conn.execute(
                 """
-                SELECT d.id, d.file_name, d.headline, d.country_code, d.category, d.created_at,
+                SELECT d.id, d.file_name, d.headline, d.summary, d.country_code, d.category, d.created_at,
+                       d.full_text, d.translated_text, d.title_uz, d.summary_uz,
                        d.rag_indexed, d.ai_important, d.analyst_important, d.analyst_reviewed,
                        j.status AS job_status
                 FROM documents d
@@ -1503,10 +1994,15 @@ def monitoring_analytics() -> dict[str, Any]:
         is_important = int(row["ai_important"] or 0) == 1 or int(row["analyst_important"] or 0) == 1
         if not is_failed and not is_important:
             continue
+        title_uz, summary_uz = _uz_view(row)
+        shown = title_uz or summary_uz or row["headline"] or row["file_name"] or ""
         signals.append({
             "id": int(row["id"]),
             "file_name": row["file_name"] or "",
-            "headline": row["headline"] or row["file_name"] or "",
+            "headline": shown,
+            "title_uz": title_uz,
+            "summary_uz": summary_uz,
+            "translated_text": (row["translated_text"] or "")[:700],
             "country_code": (row["country_code"] or "").upper(),
             "status": "failed" if is_failed else "important",
             "created_at": row["created_at"] or "",

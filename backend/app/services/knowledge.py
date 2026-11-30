@@ -241,54 +241,152 @@ def _in_files(hit: dict, files: list[str]) -> bool:
     return _hit_file(hit) in files
 
 
+def _hit_key(hit: dict) -> str:
+    payload = hit.get("payload") if isinstance(hit, dict) else {}
+    payload = payload or {}
+    doc = payload.get("document_id")
+    if doc is not None:
+        return "doc:" + str(doc)
+    return "file:" + str(payload.get("file_name") or "") + ":" + str(payload.get("text") or "")[:80]
+
+
+def _rrf_merge(dense: list[dict], keyword: list[dict], limit: int = 8) -> list[dict]:
+    """Reciprocal Rank Fusion: Qdrant vektor + SQLite keyword."""
+    bag: dict[str, dict] = {}
+    score: dict[str, float] = {}
+    for rank, hit in enumerate(dense or []):
+        if not isinstance(hit, dict):
+            continue
+        key = _hit_key(hit)
+        bag[key] = hit
+        score[key] = score.get(key, 0.0) + 1.0 / (60 + rank + 1)
+    for rank, hit in enumerate(keyword or []):
+        if not isinstance(hit, dict):
+            continue
+        key = _hit_key(hit)
+        if key not in bag:
+            bag[key] = hit
+        else:
+            # Keyword parchasi joy nomi atrofida bo‘lsa — uni ustun qo‘yamiz
+            old = str(((bag[key].get("payload") or {}).get("text") or ""))
+            new = str(((hit.get("payload") or {}).get("text") or ""))
+            via = str(((hit.get("payload") or {}).get("via") or ""))
+            if via == "keyword" or len(new) > len(old) + 40:
+                bag[key] = hit
+        # Keyword hitlarga biroz ko‘proq RRF vazn
+        score[key] = score.get(key, 0.0) + 1.35 / (60 + rank + 1)
+        name = str(((hit.get("payload") or {}).get("file_name") or "")).lower()
+        text = str(((hit.get("payload") or {}).get("text") or "")).casefold()
+        if name.endswith((".wav", ".mp3", ".m4a", ".ogg")) or "shovqinli" in text:
+            score[key] -= 0.008
+        if float(hit.get("score") or 0) >= 0.72:
+            score[key] += 0.02
+    ordered = sorted(bag.keys(), key=lambda key: score.get(key, 0.0), reverse=True)
+    out = []
+    for key in ordered[: max(1, limit)]:
+        hit = dict(bag[key])
+        hit["score"] = max(float(hit.get("score") or 0), 0.48 + score.get(key, 0.0))
+        out.append(hit)
+    return out
+
+
+def _pin_keyword_leaders(ranked: list[dict], keyword: list[dict], limit: int = 5) -> list[dict]:
+    """Yuqori keyword hitlarni rerankdan keyin ham birinchi o‘rinda saqlaydi."""
+    leaders = []
+    for hit in keyword or []:
+        if not isinstance(hit, dict):
+            continue
+        if float(hit.get("score") or 0) < 0.70:
+            continue
+        leaders.append(hit)
+        if len(leaders) >= 2:
+            break
+    if not leaders:
+        return ranked or []
+    seen = set()
+    out = []
+    for hit in leaders + list(ranked or []):
+        key = _hit_key(hit)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(hit)
+        if len(out) >= max(1, limit):
+            break
+    return out
+
+
 def search(query: str, scope: str = "all", files: list[str] | None = None, limit: int = 5) -> tuple[list[dict] | None, list[dict], str]:
-    """Asosiy top-5 (score >= 0.45) va qo‘shni bo‘laklar. Xato bo‘lsa (None, [], sabab)."""
+    """Gibrid: Qdrant vektor + SQLite keyword (RRF). Xato bo‘lsa (None, [], sabab)."""
+    from app import db
     from app.services.answer_clean import dedupe_hits
 
-    vectors, err = embed_texts([query], "query")
-    if err or not vectors:
-        return None, [], err or "embeddings yoʻq"
-    fetch = max(10, limit)
-    body: dict = {"vector": vectors[0], "limit": fetch, "score_threshold": 0.30, "with_payload": True}
     chosen = [name for name in (files or []) if name]
-    must = []
-    if len(chosen) == 1:
-        must.append({"key": "file_name", "match": {"value": chosen[0]}})
-    elif chosen:
-        body["filter"] = {"should": [{"key": "file_name", "match": {"value": name}} for name in chosen]}
-    elif scope and scope not in {"", "all", "proj"}:
-        must.append({"key": "country_code", "match": {"value": scope}})
-    if must:
-        body["filter"] = {"must": must}
+    keyword = []
     try:
-        with httpx.Client(timeout=_TIMEOUT) as client:
-            response = client.post(
-                qdrant_url() + "/collections/" + collection() + "/points/search",
-                json=body,
-            )
-    except httpx.HTTPError as exc:
-        return None, [], exc.__class__.__name__
-    if response.status_code != 200:
-        return None, [], _detail(response)
-    payload = response.json()
-    hits = payload.get("result") if isinstance(payload, dict) else None
-    if not isinstance(hits, list):
-        return None, [], "qidiruv javobi yoʻq"
-    raw = [hit for hit in hits if isinstance(hit, dict) and _in_files(hit, chosen)]
+        if not chosen:
+            keyword = db.keyword_hits(query, scope=scope or "all", limit=max(8, limit))
+    except Exception:
+        keyword = []
+
+    vectors, err = embed_texts([query], "query")
+    dense: list[dict] = []
+    dense_err = ""
+    if err or not vectors:
+        dense_err = err or "embeddings yoʻq"
+    else:
+        fetch = max(12, limit)
+        body: dict = {"vector": vectors[0], "limit": fetch, "score_threshold": 0.28, "with_payload": True}
+        must = []
+        if len(chosen) == 1:
+            must.append({"key": "file_name", "match": {"value": chosen[0]}})
+        elif chosen:
+            body["filter"] = {"should": [{"key": "file_name", "match": {"value": name}} for name in chosen]}
+        elif scope and scope not in {"", "all", "proj"}:
+            must.append({"key": "country_code", "match": {"value": scope}})
+        if must:
+            body["filter"] = {"must": must}
+        try:
+            with httpx.Client(timeout=_TIMEOUT) as client:
+                response = client.post(
+                    qdrant_url() + "/collections/" + collection() + "/points/search",
+                    json=body,
+                )
+        except httpx.HTTPError as exc:
+            dense_err = exc.__class__.__name__
+            response = None
+        if response is not None:
+            if response.status_code != 200:
+                dense_err = _detail(response)
+            else:
+                payload = response.json()
+                hits = payload.get("result") if isinstance(payload, dict) else None
+                if isinstance(hits, list):
+                    dense = [hit for hit in hits if isinstance(hit, dict) and _in_files(hit, chosen)]
+
     file_only = []
-    if chosen and not raw:
+    if chosen and not dense:
         file_only = _chunks_for_files(chosen)
-    primary_pool = [hit for hit in raw if float(hit.get("score") or 0) >= 0.45]
-    ranked = dedupe_hits(_rerank(query, _by_score(primary_pool)))[:5]
-    used = {id(hit) for hit in ranked}
+
+    if not dense and not keyword and not file_only:
+        return None if dense_err and not keyword else [], [], dense_err
+
+    primary_pool = [hit for hit in dense if float(hit.get("score") or 0) >= 0.42]
+    merged = _rrf_merge(primary_pool or dense, keyword, limit=max(8, limit))
+    if not merged and file_only:
+        merged = file_only
+    ranked = dedupe_hits(_rerank(query, merged))
+    # Rerank noyob keyword hitlarni yutib yubormasin (Panjshir/in-146 holati)
+    ranked = _pin_keyword_leaders(ranked, keyword, limit=max(5, limit))[:5]
     used_text = {str((hit.get("payload") or {}).get("text") or "")[:160] for hit in ranked}
     neighbors = []
-    for hit in sorted(raw, key=lambda item: float(item.get("score") or 0), reverse=True):
+    for hit in sorted((dense or []) + (keyword or []), key=lambda item: float(item.get("score") or 0), reverse=True):
         score = float(hit.get("score") or 0)
         text = str((hit.get("payload") or {}).get("text") or "")[:160]
-        if score < 0.30 or hit in ranked or id(hit) in used or text in used_text:
+        if score < 0.28 or text in used_text:
             continue
         neighbors.append(hit)
+        used_text.add(text)
         if len(neighbors) >= 5:
             break
     if not neighbors and file_only:
@@ -324,6 +422,23 @@ def _chunks_for_files(files: list[str]) -> list[dict]:
 def _fold(text: str) -> str:
     table = str.maketrans({"ʻ": "", "ʼ": "", "’": "", "'": "", "`": "", "‘": ""})
     return (text or "").casefold().translate(table)
+
+
+_CYR_FOLD = (
+    ("ш", "sh"), ("ч", "ch"), ("ё", "yo"), ("ю", "yu"), ("я", "ya"),
+    ("ў", "o"), ("ӯ", "u"), ("ғ", "g"), ("қ", "q"), ("ҳ", "h"), ("ҷ", "j"), ("ӣ", "i"),
+    ("ж", "j"), ("ц", "ts"), ("э", "e"),
+    ("а", "a"), ("б", "b"), ("в", "v"), ("г", "g"), ("д", "d"), ("е", "e"), ("з", "z"),
+    ("и", "i"), ("й", "y"), ("к", "k"), ("л", "l"), ("м", "m"), ("н", "n"), ("о", "o"),
+    ("п", "p"), ("р", "r"), ("с", "s"), ("т", "t"), ("у", "u"), ("ф", "f"), ("х", "x"), ("ы", "i"),
+)
+
+
+def _fold_query(text: str) -> str:
+    value = _fold(text)
+    for src, dst in _CYR_FOLD:
+        value = value.replace(src, dst)
+    return value
 
 
 _COUNTRY_ALIASES = (
@@ -364,6 +479,297 @@ def _detect_country(question: str, folders: list[dict]) -> tuple[str, str, bool]
     found.sort(key=lambda item: (item[0], -len(item[2])))
     _at, code, name, known = found[0]
     return code, name, known
+
+
+_LATIN_NAME = {
+    "UZ": "Oʻzbekiston",
+    "KZ": "Qozogʻiston",
+    "KG": "Qirgʻiziston",
+    "TJ": "Tojikiston",
+    "TM": "Turkmaniston",
+    "AF": "Afgʻoniston",
+}
+_CYR_NAME = {
+    "UZ": "Ўзбекистон",
+    "KZ": "Қозоғистон",
+    "KG": "Қирғизистон",
+    "TJ": "Тожикистон",
+    "TM": "Туркманистон",
+    "AF": "Афғонистон",
+}
+_EXTRA_ALIASES = (
+    ("tojiiston", "TJ"),
+    ("tojiston", "TJ"),
+    ("qirgiston", "KG"),
+    ("kirgiziston", "KG"),
+    ("qozoqiston", "KZ"),
+    ("turkmeniston", "TM"),
+    ("afganiston", "AF"),
+    ("uzbekiston", "UZ"),
+)
+_TAJIK_MARK = re.compile(r"[ҷӯӣҶӮӢ]")
+_PLACES = (
+    ("toshkent", "tashkent", "тошкент", "ташкент"),
+    ("dushanbe", "dushanb", "душанбе"),
+    ("moskva", "moscow", "москва"),
+    ("astana", "астана"),
+    ("bishkek", "бишкек"),
+    ("qobul", "kabul", "кобул", "кабул"),
+)
+
+
+def asked_country(question: str) -> dict:
+    """Savoldagi bitta davlat. Imlo xatolari va kirill yozuv ham hisobga olinadi."""
+    folded = _fold_query(question)
+    found: list[tuple[int, str]] = []
+    for alias, code, _name in _COUNTRY_ALIASES:
+        at = folded.find(alias)
+        if at >= 0:
+            found.append((at, code))
+    for alias, code in _EXTRA_ALIASES:
+        at = folded.find(alias)
+        if at >= 0:
+            found.append((at, code))
+    codes = []
+    for _at, code in sorted(found):
+        if code not in codes:
+            codes.append(code)
+    if len(codes) != 1:
+        return {"code": "", "bare": False, "latin": "", "cyr": ""}
+    code = codes[0]
+    stripped = folded
+    for alias, alias_code, _name in _COUNTRY_ALIASES:
+        if alias_code == code:
+            stripped = stripped.replace(alias, " ")
+    for alias, alias_code in _EXTRA_ALIASES:
+        if alias_code == code:
+            stripped = stripped.replace(alias, " ")
+    bare = len(re.sub(r"[^a-z0-9]+", "", stripped)) < 3
+    return {"code": code, "bare": bare, "latin": _LATIN_NAME[code], "cyr": _CYR_NAME[code]}
+
+
+POLITE_MISS = (
+    "Kechirasiz, so‘ralgan mavzu bo‘yicha hozircha bazada tasdiqlangan ma’lumot topilmadi. "
+    "Agar istasangiz, mavjud davlatlar kesimida boshqa ma’lumotlarni tahlil qilib berishim mumkin."
+)
+
+
+def empty_country_text(code: str) -> str:
+    name = _LATIN_NAME.get((code or "").upper(), code or "Bu yo‘nalish")
+    return (
+        "Kechirasiz, " + name + " bo‘yicha hozircha bazada tasdiqlangan ma’lumot topilmadi. "
+        "Agar istasangiz, mavjud davlatlar kesimida boshqa ma’lumotlarni tahlil qilib berishim mumkin."
+    )
+
+
+def _active_rows() -> list[dict]:
+    from app import db
+    return db.active_catalog()
+
+
+def greeting_inventory() -> str:
+    rows = _active_rows()
+    counts: dict[str, int] = {}
+    for row in rows:
+        code = (row.get("country_code") or "ALL").upper() or "ALL"
+        counts[code] = counts.get(code, 0) + 1
+    if not counts:
+        return "Assalomu alaykum! Hozircha bazada tasdiqlangan hujjat yo‘q."
+    order = ["AF", "TJ", "KG", "KZ", "TM", "UZ", "ALL"]
+    lines = ["Assalomu alaykum! Hozirda tizim bazasida quyidagi davlatlar bo‘yicha tasdiqlangan ma’lumotlar mavjud:"]
+    for code in order:
+        if code not in counts:
+            continue
+        label = "Umumiy" if code == "ALL" else _LATIN_NAME.get(code, code)
+        lines.append("— " + label + ": " + str(counts[code]) + " ta hujjat")
+    for code, count in counts.items():
+        if code not in order:
+            lines.append("— " + code + ": " + str(count) + " ta hujjat")
+    return "\n".join(lines)
+
+
+def brief_from_summaries() -> str:
+    from app import db
+    rows = db.active_briefs()
+    if not rows:
+        return "Marhamat. Hozircha tasdiqlangan xulosa yig‘ilmagan. Mavjud davlatni aytsangiz, shu bo‘yicha tahlil qilaman."
+    lines = ["Marhamat, hozirgi bazadagi asosiy materiallar bo‘yicha qisqa tahliliy xulosa:"]
+    for row in rows[:6]:
+        code = (row.get("country_code") or "").upper()
+        label = _LATIN_NAME.get(code, code or "Umumiy")
+        text = " ".join(str(row.get("summary_uz") or "").split())
+        if text:
+            lines.append(label + ": " + text[:280])
+    return "\n".join(lines)
+
+
+def fast_route(query: str, chosen: list | None = None, folders: list | None = None) -> dict | None:
+    """Aniq davlat savolini modelga yubormasdan yo‘naltiradi."""
+    folded = _fold_query(query)
+    ask = asked_country(query)
+    when = "today" if "bugun" in folded else "all"
+    if ask["code"]:
+        bare = bool(ask["bare"])
+        phrase = ask["latin"] + " bo‘yicha qisqa tahliliy xulosa"
+        return {
+            "intent": "search" if bare else "both",
+            "country": ask["code"],
+            "time": when,
+            "search_query": phrase if bare else (query or ""),
+        }
+    if any(token in folded for token in ("nechta fayl", "bazada nima", "inventar")):
+        return {"intent": "meta", "country": None, "time": when, "search_query": query or ""}
+    words = [word for word in folded.split() if len(word) >= 4]
+    if any(ch.isdigit() for ch in (query or "")) or len(words) >= 3:
+        return {"intent": "search", "country": None, "time": when, "search_query": query or ""}
+    return None
+
+
+def direct_reply(query: str) -> str | None:
+    folded = _fold_query(query)
+    if "assalom" in folded:
+        from app.services.voice_guard import GREET
+        return GREET
+    if "qaysi davlat" in folded:
+        return greeting_inventory()
+    asks_brief = "rahmat" in folded or "qisqa tahlil" in folded or "umumiy tahlil" in folded
+    if asks_brief and not asked_country(query)["code"]:
+        return brief_from_summaries()
+    return None
+
+
+def _clip_sentences(text: str, count: int, limit: int) -> str:
+    clean = " ".join((text or "").split())
+    parts = [part.strip() for part in re.split(r"(?<=[.!?])\s+", clean) if part.strip()]
+    chosen = " ".join(parts[:count]) if parts else clean
+    if len(chosen) > limit:
+        chosen = chosen[:limit].rsplit(" ", 1)[0].strip()
+    return chosen.strip()
+
+
+_ARAB = re.compile(r"[\u0600-\u06FF]")
+_CYR = re.compile(r"[\u0400-\u04FF]")
+
+
+_EN_WORD = re.compile(
+    r"\b(the|and|of|in|to|for|with|from|that|this|which|political|government|relations|volume|issue|central)\b",
+    re.IGNORECASE,
+)
+_UZ_WORD = re.compile(
+    r"\b(va|ning|uchun|bilan|haqida|davlat|mamlakat|respublika|prezident|bo‘yicha|bo'yicha|qilindi|bo‘ldi|bo'ldi)\b",
+    re.IGNORECASE,
+)
+_TG_LATIN = re.compile(
+    r"(meguy|parvanda|bovar|nador|kabiri|gunohkor|vazorat|xostasi|jandar|"
+    r"mavzuoy|pechida|darmis|darunjo|jumlad|voyati|kuzatishmaydi|shea\s+kane|"
+    r"xabarxo|griftashu|yovta|namerikov)",
+    re.IGNORECASE,
+)
+
+
+def phonetic_noise(text: str, *, low_confidence: bool = False) -> bool:
+    """Faqat haqiqatan bo‘sh / low_confidence yoki lotin fonetik axlat.
+
+    MMS-1B-all tojik kirill matnini (_TAJIK_MARK / kirill) bloklamaydi.
+    """
+    raw = (text or "").strip()
+    if low_confidence:
+        return True
+    if not raw:
+        return True
+    # Haqiqiy tojik/rus/dariy yozuv — fonetik shovqin emas
+    if _TAJIK_MARK.search(raw) or len(_CYR.findall(raw)) >= 8 or len(_ARAB.findall(raw)) >= 8:
+        return False
+    hits = _TG_LATIN.findall(raw)
+    if len(hits) >= 2:
+        return True
+    words = re.findall(r"[A-Za-zʻʼ']{4,}", raw)
+    return bool(hits) and len(_UZ_WORD.findall(raw)) == 0 and len(words) >= 8
+
+def script_foreign(text: str) -> bool:
+    """Dariy, arab, rus va tojik matn o‘zbekcha hisoblanmaydi."""
+    raw = text or ""
+    if _TAJIK_MARK.search(raw):
+        return True
+    arab = len(_ARAB.findall(raw))
+    cyr = len(_CYR.findall(raw))
+    latin = len(re.findall(r"[A-Za-z]", raw))
+    if arab >= 20 or (arab > 12 and arab > latin):
+        return True
+    return cyr > 12 and cyr > latin
+
+
+def needs_translation(text: str) -> bool:
+    """O‘zbekcha bo‘lmagan matn — arab, kirill, ingliz yoki tojik lotin transkripsiyasi."""
+    if script_foreign(text):
+        return True
+    raw = text or ""
+    uz = len(_UZ_WORD.findall(raw))
+    en = len(_EN_WORD.findall(raw))
+    tg = len(_TG_LATIN.findall(raw))
+    words = re.findall(r"[A-Za-z]{3,}", raw)
+    if en >= 3 and en > uz:
+        return True
+    if tg >= 2 and tg >= uz:
+        return True
+    if phonetic_noise(raw):
+        return True
+    return len(words) >= 12 and uz == 0
+
+
+def guess_lang(text: str) -> str:
+    raw = text or ""
+    if _TAJIK_MARK.search(raw):
+        return "tg"
+    if _ARAB.search(raw):
+        return "fa"
+    if script_foreign(raw):
+        return "ru"
+    if len(_TG_LATIN.findall(raw)) >= 2 or phonetic_noise(raw):
+        return "tg"
+    uz = len(_UZ_WORD.findall(raw))
+    en = len(_EN_WORD.findall(raw))
+    if en >= 3 and en > uz:
+        return "en"
+    if needs_translation(raw):
+        return "und"
+    return "uz"
+
+
+def derive_uz(translated: str, full: str) -> tuple[str, str]:
+    """Sarlavha va xulosa faqat o‘zbekcha tarjimadan olinadi."""
+    source = re.sub(r"[#*_`]+", " ", translated or "")
+    source = " ".join(source.split())
+    if not source or script_foreign(source) or needs_translation(source) or phonetic_noise(source):
+        return "", ""
+    return _clip_sentences(source, 2, 220), _clip_sentences(source, 3, 700)
+
+
+def _has_place(text: str, keys: tuple[str, ...]) -> bool:
+    low = (text or "").casefold()
+    return any(key in low for key in keys)
+
+
+def headline_conflicts(headline: str, body: str) -> bool:
+    """Sarlavhadagi shahar matnda yo‘q bo‘lsa, sarlavha noto‘g‘ri."""
+    for keys in _PLACES:
+        if _has_place(headline, keys) and not _has_place(body, keys):
+            return True
+    return False
+
+
+def uz_card(translated: str, full: str, headline: str, summary: str) -> dict[str, str]:
+    title, brief = derive_uz(translated, full)
+    head = headline or ""
+    summ = summary or ""
+    body = ((translated or "") + "\n" + (full or "")).strip()
+    if title and (headline_conflicts(head, body) or (_TAJIK_MARK.search(head) and title)):
+        head = title
+    if brief and (headline_conflicts(summ, body) or (_TAJIK_MARK.search(summ) and brief)):
+        summ = brief
+    elif not summ and brief:
+        summ = brief
+    return {"title_uz": title, "summary_uz": brief or summ, "headline": head, "summary": summ}
 
 
 def get_kb_metadata_context(question: str) -> dict:

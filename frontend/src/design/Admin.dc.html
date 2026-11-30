@@ -105,23 +105,26 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
             <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475467; cursor: pointer"><input type="checkbox" checked="{{c.on}}" onChange="{{c.toggle}}" aria-label="{{c.aria}}" style="width: 16px; height: 16px; margin: 0; accent-color: #1E3A5F">Avto</label>
             <span style="flex: 1 1 180px; min-width: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.path}}</span>
             <button class="btn-quiet" onClick="{{c.pickServer}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Server</button>
-            <button class="btn-quiet" onClick="{{c.pickComputer}}" title="Bir martalik yuklash (kuzatilmaydi)" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Kompyuter</button>
+            <button class="btn-quiet" onClick="{{c.pickComputer}}" title="Shu kompyuterdagi papka yo‘lini tanlash" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Kompyuter</button>
             <button class="btn-act" onClick="{{c.scan}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Skanerlash</button>
             <button type="button" onClick="{{c.remove}}" style="height: 32px; padding: 0 12px; border: 0; background: transparent; color: #991B1B; font: inherit; font-size: 12px; font-weight: 600">Oʻchirish</button>
           </div>
         </div>
       </sc-for>
-      <input id="kb-computer-folder" class="file-hit" type="file" webkitdirectory directory multiple onChange="{{kbComputerPick}}" aria-label="Kompyuterdagi papka" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden">
       <sc-if value="{{kbPicking}}" hint-placeholder-val="{{ false }}">
         <div role="dialog" aria-label="Papka tanlash" style="margin-top: 8px; border: 1px solid #CBD5E1; border-radius: 8px; background: #F8FAFC; padding: 12px; display: flex; flex-direction: column; gap: 8px">
           <div style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 13px">{{kbBrowseTitle}}</b><button class="btn-quiet" onClick="{{kbBrowseClose}}" style="margin-left: auto; height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Bekor</button></div>
-          <div style="display: flex; gap: 8px">
-            <button class="btn-act" onClick="{{kbModeServer}}" style="height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Serverdagi papka</button>
-            <button class="btn-quiet" onClick="{{kbModeComputer}}" style="height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Kompyuterdagi papka</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button class="btn-act" onClick="{{kbUseServer}}" style="height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Lingvo serveri</button>
+            <button class="btn-quiet" onClick="{{kbUseHere}}" style="height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Shu kompyuter</button>
+            <button class="btn-quiet" onClick="{{kbUseSsh}}" style="height: 34px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Boshqa server (SSH)</button>
           </div>
           <sc-if value="{{kbServerMode}}" hint-placeholder-val="{{ true }}">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Server yoʻli<input value="{{kbBrowsePath}}" onChange="{{setKbBrowsePath}}" onInput="{{typeKbBrowsePath}}" placeholder="/mnt/lexar-data/Projects/RAG" style="height: 40px; box-sizing: border-box; border-radius: 8px; border: 1px solid #94A3B8; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #0F172A; padding: 0 12px"></label>
             <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button class="btn-quiet" onClick="{{kbRootMnt}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">/mnt</button>
+              <button class="btn-quiet" onClick="{{kbRootHome}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">/home</button>
+              <button class="btn-quiet" onClick="{{kbRootLexar}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">/mnt/lexar-data</button>
               <button class="btn-quiet" onClick="{{kbBrowseOpen}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Ochish</button>
               <button class="btn-quiet" onClick="{{kbBrowseUp}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Yuqoriga</button>
               <button class="btn-act" onClick="{{kbBrowseChoose}}" style="height: 32px; padding: 0 12px; font: inherit; font-size: 12px; font-weight: 600">Shu yoʻlni saqlash</button>
@@ -134,8 +137,8 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
             </div>
           </sc-if>
           <sc-if value="{{kbComputerMode}}" hint-placeholder-val="{{ false }}">
-            <span style="font-size: 13px; color: #475467">Bir martalik yuklash (kuzatilmaydi). Kuzatish faqat server yoʻlida.</span>
-            <button class="btn-act" onClick="{{kbPickComputer}}" style="height: 36px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; align-self: flex-start">Papkani tanlash</button>
+            <span style="font-size: 13px; color: #475467">Brauzer papka ichidagi fayllarni «0 ta» deb ko‘rsatishi mumkin. Kuzatish uchun shu kompyuterdagi yo‘lni ro‘yxatdan tanlang.</span>
+            <button class="btn-act" onClick="{{kbPickLocal}}" style="height: 36px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; align-self: flex-start">Shu kompyuterdan papka tanlash</button>
           </sc-if>
         </div>
       </sc-if>
@@ -185,8 +188,11 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       <section aria-labelledby="kbu" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="kbu" style="margin: 0; font-size: 16px; font-weight: 600">Qoʻlda material yuklash</h2></div>
         <div class="seg" role="tablist" aria-label="Yuklash rejimi"><sc-for list="{{kbModes}}" as="m" hint-placeholder-count="3"><button role="tab" class="{{m.cls}}" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px"><sc-if value="{{m.on}}" hint-placeholder-val="{{ true }}"><span class="seg-mark"></span></sc-if>{{m.label}}</button></sc-for></div>
-        <sc-if value="{{kbLocalMode}}" hint-placeholder-val="{{ true }}">
-          <label class="dropzone {{kbDragClass}}" onDragOver="{{kbDragOn}}" onDragLeave="{{kbDragOff}}" onDrop="{{kbDrop}}" style="position: relative; width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 12px; font: inherit; cursor: pointer; box-sizing: border-box"><span class="drop-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; pointer-events: none"><b style="font-size: 14px">{{kbDropTitle}}</b><span style="font-size: 12px; color: #64748B">{{kbDropNote}}</span></span><sc-if value="{{kbIsFile}}" hint-placeholder-val="{{ true }}"><input class="file-hit" type="file" multiple accept=".docx,.pdf,.jpg,.jpeg,.png,.txt,.xlsx,.mp3,.wav,.mp4" onChange="{{kbFiles}}" aria-label="Fayllarni tanlash"></sc-if><sc-if value="{{kbIsFolder}}" hint-placeholder-val="{{ false }}"><input class="file-hit" type="file" multiple webkitdirectory directory onChange="{{kbFiles}}" aria-label="Kompyuterdagi papkani tanlash"></sc-if></label>
+        <sc-if value="{{kbIsFile}}" hint-placeholder-val="{{ true }}">
+          <label class="dropzone {{kbDragClass}}" onDragOver="{{kbDragOn}}" onDragLeave="{{kbDragOff}}" onDrop="{{kbDrop}}" style="position: relative; width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 12px; font: inherit; cursor: pointer; box-sizing: border-box"><span class="drop-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; pointer-events: none"><b style="font-size: 14px">{{kbDropTitle}}</b><span style="font-size: 12px; color: #64748B">{{kbDropNote}}</span></span><input class="file-hit" type="file" multiple accept=".docx,.pdf,.jpg,.jpeg,.png,.txt,.xlsx,.mp3,.wav,.mp4" onChange="{{kbFiles}}" aria-label="Fayllarni tanlash"></label>
+        </sc-if>
+        <sc-if value="{{kbIsFolder}}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="dropzone" onClick="{{kbPickLocal}}" style="width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 12px; font: inherit; cursor: pointer; box-sizing: border-box"><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><b style="font-size: 14px">Shu kompyuterdan papka tanlash</b><span style="font-size: 12px; color: #64748B">Brauzerning «0 ta fayl» oynasi emas. Yo‘l ro‘yxatdan tanlanadi va saqlanadi.</span></span></button>
         </sc-if>
         <sc-if value="{{kbIsServer}}" hint-placeholder-val="{{ false }}">
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475467">Serverdagi arxiv papkasi<input value="{{kbServerPath}}" onChange="{{setKbServerPath}}" placeholder="/srv/lingvo-archive/2020-2026" style="height: 40px; box-sizing: border-box; border-radius: 8px; border: 1px solid #94A3B8; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #0F172A; padding: 0 12px"><span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px"><input type="checkbox" checked="{{kbRecursive}}" onChange="{{toggleKbRecursive}}" style="width: 15px; height: 15px; accent-color: #2563EB">Ichki papkalarni ham olish</span></label>

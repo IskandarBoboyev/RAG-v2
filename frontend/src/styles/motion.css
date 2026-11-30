@@ -102,8 +102,8 @@
   height: 36px;
   box-sizing: border-box;
   border-radius: 6px;
-  border: 1px solid #1F2937;
-  background: #111827;
+  border: 1px solid var(--border-subtle, #1F2937);
+  background: var(--bg-surface, #111827);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -111,7 +111,7 @@
   padding: 0 10px;
   font-size: 12px;
   font-weight: 600;
-  color: #94A3B8;
+  color: var(--text-secondary, #94A3B8);
 }
 
 .flow-node span {

@@ -55,7 +55,7 @@ export const api = {
     const blob = await send("/api/v1/chats/" + encodeURIComponent(id) + "/export-docx", { method: "POST", body: {} });
     saveBlob(blob, "bilim-chati.docx");
   },
-  voiceTurn: (form) => send("/api/v1/voice/turn", { method: "POST", body: form }),
+  voiceTurn: (form, signal) => send("/api/v1/voice/turn", { method: "POST", body: form, signal }),
   transcribe: (form) => send("/api/v1/stt/transcribe", { method: "POST", body: form }),
   studio: (form) => send("/api/v1/studio/process", { method: "POST", body: form }),
   studioSave: (body) => send("/api/v1/studio/save", { method: "POST", body }),
@@ -124,7 +124,7 @@ export const api = {
   folders: () => send("/api/v1/admin/folders"),
   createFolder: (body) => send("/api/v1/admin/folders", { method: "POST", body }),
   deleteFolder: (code) => send("/api/v1/admin/folders/" + encodeURIComponent(code), { method: "DELETE" }),
-  browseFolders: (path) => send("/api/v1/admin/folders/browse?path=" + encodeURIComponent(path || "")),
+  browseFolders: (path, host) => send("/api/v1/admin/folders/browse?path=" + encodeURIComponent(path || "") + (host ? "&host=" + encodeURIComponent(host) : "")),
   patchFolder: (code, body) => send("/api/v1/admin/folders/" + encodeURIComponent(code), { method: "PATCH", body }),
   scanFolder: (code) => send("/api/v1/admin/folders/" + encodeURIComponent(code) + "/scan", { method: "POST" }),
   uploadBatch: (form) => send("/api/v1/ingest/upload-batch", { method: "POST", body: form }),

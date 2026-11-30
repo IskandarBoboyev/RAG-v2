@@ -19,7 +19,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 .x-side{}details[data-x]>summary{list-style: none}details[data-x]>summary: :-webkit-details-marker{display: none}details[data-x][open]>summary: :before{content: "";position: fixed;inset: 0;z-index: 999;cursor: default}.sbx: hover,details[open]>summary.sbx{background: #E2E8F0;color: #0F172A}.nti: hover{background: #F1F5F9}.ng>summary{list-style: none}.ng>summary: :-webkit-details-marker{display: none}.ngs: hover{background: #E2E8F0}.ng[open]>summary .chev{transform: rotate(90deg)}.ngdot{display: none}.ng: not([open]) .ngdot{display: block}summary: focus-visible{outline: 2px solid #1E3A5F;outline-offset: 2px}@media (min-width: 840px){.xs-panel{position: sticky;top: 0;height: 100vh;z-index: 40}.xs-nav{flex: 0 1 auto;min-height: 0;overflow-y: auto;margin: -4px;padding: 4px;scrollbar-width: thin}}
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+<div style="display: flex; flex-wrap: wrap; height: 100%; min-height: 0; font-family: var(--app-font-family, Inter, system-ui, sans-serif); color: #0F172A; background: #EEF2F6">
 
 <aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
 <div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
@@ -62,12 +62,12 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 </div>
 </aside>
 
-<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box">
+<main style="flex: 1 1 auto; min-width: 0; min-height: 0; height: 100%; overflow-x: hidden; overflow-y: auto; padding: 24px 32px 48px; box-sizing: border-box">
 <div style="width: 100%; max-width: none; display: flex; flex-direction: column; gap: 18px">
 
   <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
     <div style="display: flex; flex-direction: column; gap: 6px">
-      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Sozlamalar</h1>
+      <h1 style="margin: 0; font-family: var(--app-font-family, 'Space Grotesk', sans-serif); font-size: var(--fs-page-title); font-weight: 600; letter-spacing: -0.02em">Sozlamalar</h1>
       <p style="margin: 0; font-size: 14px; color: #475467"><who-name></who-name> · Tahlilchi</p>
     </div>
     <a href="Login.dc.html" style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 6px; border: 1px solid #FCA5A5; background: #FFFFFF; color: #991B1B; font-size: 14px; font-weight: 500; text-decoration: none">Tizimdan chiqish</a>
@@ -92,8 +92,9 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
         </button>
       </sc-for>
     </div>
+    <label style="display: flex; align-items: center; gap: 14px; font-size: 14px">Shrift turi<select data-no-script value="{{fontFamily}}" onChange="{{setFontFamily}}" style="height: 40px; min-width: 180px; border-radius: 6px; border: 1px solid #CBD5E1; font: inherit; font-size: 14px; padding: 0 10px; background: #FFFFFF; color: #0F172A"><option value="inter">Inter</option><option value="grotesk">Space Grotesk</option><option value="serif">Source Serif</option><option value="mono">JetBrains Mono</option><option value="system">Tizim shrifti</option></select></label>
     <label style="display: flex; align-items: center; gap: 14px; font-size: 14px">Shrift oʻlchami<input type="range" min="12" max="20" value="{{font}}" onInput="{{setFont}}" style="flex: 1; max-width: 320px; accent-color: #1E3A5F"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; width: 44px">{{font}} px</span></label>
-    <p style="margin: 0; padding: 12px 14px; border-radius: 6px; background: #F1F5F9; font-size:  {{font}}px; line-height: 1.55">Namuna: Bundestag Markaziy Osiyo strategiyasini ilk bor muhokama qildi.</p>
+    <p style="margin: 0; padding: 12px 14px; border-radius: 6px; background: #F1F5F9; font-family: var(--app-font-family, Inter, system-ui, sans-serif); font-size: {{font}}px; line-height: 1.55">Namuna: Bundestag Markaziy Osiyo strategiyasini ilk bor muhokama qildi.</p>
   </section>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
@@ -135,7 +136,8 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { lang: 0, theme: 0, font: 15, voice: "Zilola", pedal: "ulanmagan", translate_lang: 0, speed: 100, notify_file: 1, notify_task: 1, notify_note: 1, notify_long: 0, notify_source: 1 };
+    const saved = (typeof window !== "undefined" && window.__lingvoAppearance && window.__lingvoAppearance.read()) || {};
+    this.state = { lang: saved.lang || 0, theme: 0, font: saved.fontSize || 15, font_family: saved.fontFamily || "inter", voice: "Zilola", pedal: "ulanmagan", translate_lang: 0, speed: 100, notify_file: 1, notify_task: 1, notify_note: 1, notify_long: 0, notify_source: 1 };
   }
   keep(patch) { if (this.persist) this.persist(patch); else this.setState(patch); }
   renderVals() {
@@ -149,6 +151,7 @@ class Component extends DCLogic {
     const speed = Number(s.speed) || 100;
     return {
       langs, themes, font: s.font, setFont: (e) => this.keep({ font: Number(e.target.value) }),
+      fontFamily: s.font_family || "inter", setFontFamily: (e) => this.keep({ font_family: e.target.value }),
       translateLang: String(s.translate_lang ?? 0), setTranslate: (e) => this.keep({ translate_lang: Number(e.target.value) }),
       voice: s.voice || "Zilola", setVoice: (e) => this.keep({ voice: e.target.value }),
       speed, setSpeed: (e) => this.keep({ speed: Number(e.target.value) }),

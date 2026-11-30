@@ -9,3 +9,4 @@ backend/data/
 *.wav
 *.mp4
 .env
+.env.local

@@ -35,9 +35,29 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 @keyframes livep{0%,100%{opacity: 1}50%{opacity: .3}}
 .spin{animation: spin 1s linear infinite;transform-origin: 50% 50%}
 @keyframes spin{to{transform: rotate(360deg)}}
+.an-sticky{position: sticky;top: 0;z-index: 20;background: #EEF2F6;padding-bottom: 10px;display: flex;flex-direction: column;gap: 10px;width: 100%;max-width: 100%;min-width: 0;box-sizing: border-box}
+.an-head{width: 100%;max-width: 100%;min-width: 0;box-sizing: border-box}
+.an-head h1{margin: 0;font-family: 'Space Grotesk', sans-serif;font-size: var(--fs-page-title);font-weight: 600;max-width: 100%;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+.an-audio{display: flex;flex-direction: column;gap: 6px;margin: 0 0 12px;padding: 10px 12px;border: 1px solid #E2E8F0;border-radius: 10px;background: #F8FAFC;width: 100%;max-width: 100%;box-sizing: border-box}
+.an-audio b{font-size: var(--fs-meta);color: #334155;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+.an-audio audio{display: block;width: 100%;height: 44px;min-height: 40px}
+.an-body{flex: 1 1 auto;min-height: 0;display: grid;grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);gap: 12px}
+.an-split{min-width: 0;min-height: 0;display: grid;grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);gap: 12px}
+.an-list,.an-col{min-height: 0;overflow-y: auto}
+.an-colhead{position: sticky;top: 0;z-index: 2;background: #FFFFFF;padding-bottom: 8px;display: flex;align-items: center;justify-content: space-between;gap: 8px}
+.an-h3{margin: 0 0 8px;font-size: 18px;line-height: 1.35}
+.an-h4{margin: 12px 0 6px;font-size: 15px;line-height: 1.4;color: #1E3A5F}
+.an-p{margin: 0 0 12px;font-size: var(--fs-body);line-height: 1.65;white-space: pre-wrap;overflow-wrap: anywhere}
+.an-table{width: 100%;border-collapse: collapse;margin: 0 0 14px;font-size: var(--fs-body)}
+.an-table td,.an-table th{border: 1px solid #E2E8F0;padding: 6px 8px;text-align: left;vertical-align: top}
+.an-media{max-height: 180px;width: 100%;object-fit: contain;border-radius: 10px;background: #F8FAFC}
+@media (max-width: 980px){
+  .an-body,.an-split{grid-template-columns: minmax(0, 1fr)}
+  .an-list{max-height: 220px}
+}
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+<div class="analyst-lock" style="display: flex; flex-wrap: nowrap; height: 100%; min-height: 0; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
 
 <aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
 <div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
@@ -80,83 +100,228 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 </div>
 </aside>
 
-<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
-  <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
-    <div style="min-width: 0">
-      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: var(--fs-page-title); font-weight: 600">Tahlilchi oynasi</h1>
-      <p style="margin: 6px 0 0; font-size: var(--fs-body); color: #475467">{{docTitle}}</p>
+<main class="pane-fill" style="flex: 999 1 560px; min-width: 0; min-height: 0; height: 100%; padding: 16px 24px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 0; overflow: hidden">
+  <header class="an-sticky">
+    <div class="an-head" style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0">
+      <h1>Tahlilchi oynasi</h1>
+      <span style="font-size: var(--fs-meta); color: #64748B; flex: none">{{saveNote}}</span>
     </div>
-    <span style="font-size: var(--fs-meta); color: #64748B">{{saveNote}}</span>
+    <input value="{{q}}" onInput="{{setQ}}" placeholder="Fayl, sarlavha yoki xulosa" aria-label="Hujjatlarda qidirish" style="height: 36px; width: min(420px, 100%); max-width: 100%; box-sizing: border-box; border-radius: var(--radius-chip); border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: var(--fs-body)">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 100%; box-sizing: border-box">
+      <sc-for list="{{countries}}" as="c" hint-placeholder-count="3"><button type="button" class="ui-chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+      <sc-for list="{{states}}" as="c" hint-placeholder-count="4"><button type="button" class="ui-chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box">
+      <b style="font-size: var(--fs-body); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{docTitle}}</b>
+      <span style="font-size: var(--fs-meta); color: #64748B">{{sourceKind}}</span>
+      <button type="button" class="ui-chip" aria-pressed="{{syncOn}}" onClick="{{toggleSync}}">Sinxron skroll</button>
+      <button type="button" class="ui-chip active" onClick="{{saveDoc}}" disabled="{{saving}}">Saqlash</button>
+      <button type="button" class="ui-chip" aria-pressed="{{impOn}}" onClick="{{markDoc}}">Muhim</button>
+      <button type="button" class="ui-chip" aria-pressed="{{reviewedOn}}" onClick="{{reviewDoc}}">Tekshirildi</button>
+      <a href="{{fileUrl}}" download="{{fileName}}" style="font-size: var(--fs-meta); font-weight: 700">Asl fayl</a>
+      <button type="button" class="ui-chip" onClick="{{openChat}}">Chatda soʻrash</button>
+    </div>
+    <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state" style="color: #991B1B">{{err}}</p></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Hozircha hujjat yoʻq</p></sc-if>
+      <sc-if value="{{translating}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Автоматик таржима қилинмоқда...</p></sc-if>
   </header>
-  <sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state" style="color: #991B1B">{{err}}</p></sc-if>
-  <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Hozircha hujjat yoʻq</p></sc-if>
-  <div style="display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr) minmax(280px, 380px); gap: 16px; align-items: start; min-width: 0">
-    <section aria-label="Hujjatlar" style="min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 12px; display: flex; flex-direction: column; gap: 10px">
-      <input value="{{q}}" onInput="{{setQ}}" placeholder="Fayl, sarlavha yoki xulosa" aria-label="Hujjatlarda qidirish" style="height: 36px; border-radius: var(--radius-chip); border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: var(--fs-body); min-width: 0">
-      <div style="display: flex; flex-wrap: wrap; gap: 6px">
-        <sc-for list="{{countries}}" as="c" hint-placeholder-count="3"><button type="button" class="ui-chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
-      </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 6px">
-        <sc-for list="{{states}}" as="c" hint-placeholder-count="4"><button type="button" class="ui-chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
-      </div>
-      <div class="scrl" style="max-height: 640px; display: flex; flex-direction: column; gap: 4px">
-        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
-          <button type="button" onClick="{{r.pick}}" aria-current="{{r.current}}" style="display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; text-align: left; border: 0; border-radius: 8px; padding: 8px; background: {{r.bg}}; font: inherit; cursor: pointer">
-            <b style="font-size: var(--fs-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.title}}</b>
-            <span title="{{r.file}}" style="display: block; max-width: 100%; font-size: var(--fs-meta); color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.file}}</span>
-          </button>
+  <div class="an-body">
+    <section class="an-list scrl" aria-label="Hujjatlar" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 8px; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+        <button type="button" onClick="{{r.pick}}" aria-current="{{r.current}}" style="display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; text-align: left; border: 0; border-radius: 8px; padding: 8px; background: {{r.bg}}; font: inherit; cursor: pointer">
+          <b style="font-size: var(--fs-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.title}}</b>
+          <span title="{{r.file}}" style="display: block; max-width: 100%; font-size: var(--fs-meta); color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.file}}</span>
+        </button>
+      </sc-for>
+      <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Tanlangan filtr boʻyicha material topilmadi</p></sc-if>
+    </section>
+    <div class="an-split">
+      <section class="an-col scrl" data-pane="source" aria-label="Asl nusxa" onScroll="{{syncSource}}" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 14px">
+        <div class="an-colhead"><h2 style="margin: 0; font-size: var(--fs-card-title)">Asl nusxa</h2><span style="font-size: var(--fs-meta); color: #64748B">{{sourceKind}}</span></div>
+        <sc-if value="{{isAudio}}" hint-placeholder-val="{{ false }}">
+          <div class="an-audio" data-analyst-audio>
+            <b title="{{fileName}}">{{fileName}}</b>
+            <audio controls="true" preload="metadata" src="{{fileUrl}}"></audio>
+          </div>
+        </sc-if>
+        <sc-if value="{{isImage}}" hint-placeholder-val="{{ false }}"><img class="an-media" alt="{{docTitle}}" src="{{fileUrl}}"></sc-if>
+        <sc-if value="{{isPdf}}" hint-placeholder-val="{{ false }}"><a href="{{fileUrl}}" target="_blank" rel="noopener" style="font-size: var(--fs-meta); font-weight: 700">PDF ni yangi oynada ochish</a></sc-if>
+        <sc-if value="{{noFile}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Fayl tanlanmagan</p></sc-if>
+        <sc-if value="{{sourceEmpty}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">{{sourceEmptyText}}</p></sc-if>
+        <sc-for list="{{sourceBlocks}}" as="b" hint-placeholder-count="2">
+          <sc-if value="{{b.isH3}}" hint-placeholder-val="{{ false }}"><h3 class="an-h3">{{b.text}}</h3></sc-if>
+          <sc-if value="{{b.isH4}}" hint-placeholder-val="{{ false }}"><h4 class="an-h4">{{b.text}}</h4></sc-if>
+          <sc-if value="{{b.isP}}" hint-placeholder-val="{{ false }}"><p class="an-p">{{b.text}}</p></sc-if>
+          <sc-if value="{{b.isTable}}" hint-placeholder-val="{{ false }}">
+            <table class="an-table">
+              <tbody>
+                <sc-for list="{{b.rows}}" as="row" hint-placeholder-count="1">
+                  <tr><sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="2"><td>{{cell}}</td></sc-for></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </sc-if>
         </sc-for>
-        <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Tanlangan filtr boʻyicha material topilmadi</p></sc-if>
-      </div>
-    </section>
-    <section aria-label="Asl fayl" style="min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 14px; display: flex; flex-direction: column; gap: 12px">
-      <h2 style="margin: 0; font-size: var(--fs-card-title)">Asl fayl</h2>
-      <sc-if value="{{isAudio}}" hint-placeholder-val="{{ false }}"><audio controls style="width: 100%" src="{{fileUrl}}"></audio></sc-if>
-      <sc-if value="{{isImage}}" hint-placeholder-val="{{ false }}"><img alt="{{docTitle}}" src="{{fileUrl}}" style="max-width: 100%; border-radius: 10px"></sc-if>
-      <sc-if value="{{isPdf}}" hint-placeholder-val="{{ false }}">
-        <iframe title="PDF" src="{{fileUrl}}" style="width: 100%; height: 520px; border: 0; border-radius: 10px"></iframe>
-        <a href="{{fileUrl}}" target="_blank" rel="noopener" style="font-size: var(--fs-meta); font-weight: 700">Yangi oynada ochish</a>
-      </sc-if>
-      <sc-if value="{{isText}}" hint-placeholder-val="{{ false }}">
-        <pre style="margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; font-size: var(--fs-body); line-height: 1.5">{{fullText}}</pre>
-        <a href="{{fileUrl}}" download="{{fileName}}" style="font-size: var(--fs-meta); font-weight: 700">Asl faylni yuklab olish</a>
-      </sc-if>
-      <sc-if value="{{noFile}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Fayl tanlanmagan</p></sc-if>
-    </section>
-    <section aria-label="Tahrir" style="min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 14px; display: flex; flex-direction: column; gap: 10px">
-      <h2 style="margin: 0; font-size: var(--fs-card-title)">Tahrir</h2>
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: #475467">Asl matn / Transkript<textarea value="{{fullText}}" onChange="{{setFull}}" rows="8" style="width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea></label>
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: #475467">Oʻzbekcha tarjima<textarea value="{{translated}}" onChange="{{setTr}}" rows="8" style="width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea></label>
-      <label style="display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: #475467">Tahlilchi izohi<textarea value="{{note}}" onChange="{{setNote}}" rows="3" style="width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea></label>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px">
-        <button type="button" class="ui-chip active" onClick="{{saveDoc}}" disabled="{{saving}}">Saqlash</button>
-        <button type="button" class="ui-chip" aria-pressed="{{impOn}}" onClick="{{markDoc}}">Muhim</button>
-        <button type="button" class="ui-chip" aria-pressed="{{reviewedOn}}" onClick="{{reviewDoc}}">Tekshirildi</button>
-        <button type="button" class="ui-chip" onClick="{{translateDoc}}" disabled="{{translating}}">Qayta tarjima</button>
-      </div>
-      <sc-if value="{{translating}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Tarjima tayyorlanmoqda…</p></sc-if>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px">
-        <a href="{{fileUrl}}" download="{{fileName}}" style="font-size: var(--fs-meta); font-weight: 700">Asl faylni yuklab olish</a>
-        <button type="button" class="ui-chip" onClick="{{openChat}}">Chatda soʻrash</button>
-      </div>
-    </section>
+        <details style="margin-top: 8px">
+          <summary style="cursor: pointer; font-size: var(--fs-meta); font-weight: 700">Asl matnni tahrirlash</summary>
+          <textarea value="{{fullText}}" onChange="{{setFull}}" rows="8" aria-label="Asl matn" style="width: 100%; box-sizing: border-box; margin-top: 8px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea>
+        </details>
+      </section>
+      <section class="an-col scrl" data-pane="translation" aria-label="Tarjima" onScroll="{{syncTarget}}" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: var(--radius-card); padding: 14px">
+        <div class="an-colhead"><h2 style="margin: 0; font-size: var(--fs-card-title)">Tarjima</h2></div>
+        <sc-if value="{{noFile}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Fayl tanlanmagan</p></sc-if>
+        <sc-if value="{{trEmpty}}" hint-placeholder-val="{{ false }}">
+          <p class="ui-empty-state">Автоматик таржима қилинмоқда...</p>
+        </sc-if>
+        <sc-for list="{{trBlocks}}" as="b" hint-placeholder-count="1">
+          <sc-if value="{{b.isH3}}" hint-placeholder-val="{{ false }}"><h3 class="an-h3">{{b.text}}</h3></sc-if>
+          <sc-if value="{{b.isH4}}" hint-placeholder-val="{{ false }}"><h4 class="an-h4">{{b.text}}</h4></sc-if>
+          <sc-if value="{{b.isP}}" hint-placeholder-val="{{ false }}"><p class="an-p">{{b.text}}</p></sc-if>
+          <sc-if value="{{b.isTable}}" hint-placeholder-val="{{ false }}">
+            <table class="an-table">
+              <tbody>
+                <sc-for list="{{b.rows}}" as="row" hint-placeholder-count="1">
+                  <tr><sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="2"><td>{{cell}}</td></sc-for></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </sc-if>
+        </sc-for>
+        <details style="margin-top: 8px">
+          <summary style="cursor: pointer; font-size: var(--fs-meta); font-weight: 700">Tarjima va izohni tahrirlash</summary>
+          <textarea value="{{translated}}" onChange="{{setTr}}" rows="8" aria-label="Tarjima" style="width: 100%; box-sizing: border-box; margin-top: 8px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea>
+          <textarea value="{{note}}" onChange="{{setNote}}" rows="3" aria-label="Tahlilchi izohi" style="width: 100%; box-sizing: border-box; margin-top: 8px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 8px; font: inherit; font-size: var(--fs-body)"></textarea>
+        </details>
+      </section>
+    </div>
   </div>
 </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+function textBlocks(raw) {
+  const source = String(raw || "").replace(/\r\n/g, "\n").trim();
+  if (!source) return [];
+  if (/<(h[1-6]|p|table|ul|ol|tr)\b/i.test(source)) return htmlBlocks(source);
+  return plainBlocks(source);
+}
+function mark(kind, text, rows) {
+  const clean = String(text || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1");
+  return { isH3: kind === "h3", isH4: kind === "h4", isP: kind === "p", isTable: kind === "table", text: clean, rows: rows || [] };
+}
+function htmlBlocks(html) {
+  const doc = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html");
+  const root = doc.body.firstChild;
+  const out = [];
+  const walk = (node) => {
+    if (!node || node.nodeType !== 1) return;
+    const tag = node.tagName.toLowerCase();
+    if (tag === "h1" || tag === "h2" || tag === "h3") out.push(mark("h3", node.textContent));
+    else if (/^h[4-6]$/.test(tag)) out.push(mark("h4", node.textContent));
+    else if (tag === "p" || tag === "li") out.push(mark("p", node.textContent));
+    else if (tag === "table") {
+      const rows = [...node.querySelectorAll("tr")].map((tr) => ({ cells: [...tr.children].map((cell) => (cell.textContent || "").trim()) }));
+      if (rows.length) out.push(mark("table", "", rows));
+    } else [...node.children].forEach(walk);
+  };
+  [...root.children].forEach(walk);
+  if (!out.length) {
+    const text = (root.textContent || "").trim();
+    if (text) out.push(mark("p", text));
+  }
+  return out;
+}
+function plainBlocks(text) {
+  const out = [];
+  let para = [];
+  let table = [];
+  const flushPara = () => {
+    const joined = para.join("\n").trim();
+    para = [];
+    if (!joined) return;
+    if (/^#{1,2}\s+/.test(joined)) out.push(mark("h3", joined.replace(/^#+\s+/, "")));
+    else if (/^#{3,6}\s+/.test(joined)) out.push(mark("h4", joined.replace(/^#+\s+/, "")));
+    else if (/^(\[[0-9:.]+\]|Spiker\s+\d+|Speaker\s+\d+)\b/i.test(joined) && joined.length < 160) out.push(mark("h4", joined));
+    else burst(joined).forEach((piece) => out.push(mark("p", piece)));
+  };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.map((line) => ({
+      cells: line.split("|").map((cell) => cell.trim()).filter((cell, index, all) => !(cell === "" && (index === 0 || index === all.length - 1))),
+    })).filter((row) => row.cells.length && !row.cells.every((cell) => /^[-: ]+$/.test(cell)));
+    table = [];
+    if (rows.length) out.push(mark("table", "", rows));
+  };
+  text.split("\n").forEach((line) => {
+    const cells = line.split("|");
+    if (cells.length >= 3) {
+      flushPara();
+      table.push(line);
+      return;
+    }
+    flushTable();
+    if (!line.trim()) flushPara();
+    else para.push(line);
+  });
+  flushPara();
+  flushTable();
+  return out;
+}
+function cleanMd(raw) {
+  return String(raw || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/\s+/g, " ").trim();
+}
+function rowTitle(item) {
+  const foreign = /[ҷӯӣҶӮӢ]|ифротгаро/;
+  const uz = cleanMd(item.title_uz || item.summary_uz || "");
+  if (uz && !foreign.test(uz)) return uz.length > 96 ? uz.slice(0, 95) + "…" : uz;
+  const line = cleanMd(String(item.translated_text || "").split(/\n+/).map((part) => part.trim()).find((part) => part.length > 8) || "");
+  if (line && !foreign.test(line)) return line.length > 96 ? line.slice(0, 95) + "…" : line;
+  const head = cleanMd(item.headline || item.head || "");
+  if (head && !foreign.test(head)) return head;
+  return item.file || "Hujjat";
+}
+function burst(text) {
+  if (text.length < 520) return [text];
+  const parts = text.split(/(?<=[.!?…])\s+(?=\S)/);
+  if (parts.length < 2) return [text];
+  const out = [];
+  let cur = "";
+  parts.forEach((part) => {
+    if (cur && (cur + " " + part).length > 420) {
+      out.push(cur.trim());
+      cur = part;
+    } else cur = cur ? cur + " " + part : part;
+  });
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.items = [];
-    this.state = { q: "", cc: "all", flt: "all", doc: null, docId: "", fullText: "", translated: "", note: "", saveNote: "", err: "", busy: "", empty: false };
+    this._lock = false;
+    this.state = { q: "", cc: "all", flt: "all", doc: null, docId: "", fullText: "", translated: "", note: "", saveNote: "", err: "", busy: "", empty: false, sync: true };
+  }
+  syncPane(event, otherName) {
+    if (this.state.sync === false || this._lock) return;
+    const other = document.querySelector('[data-pane="' + otherName + '"]');
+    const from = event.currentTarget;
+    if (!other || !from) return;
+    this._lock = true;
+    const fromMax = from.scrollHeight - from.clientHeight;
+    const toMax = other.scrollHeight - other.clientHeight;
+    const ratio = fromMax > 0 ? from.scrollTop / fromMax : 0;
+    other.scrollTop = ratio * Math.max(0, toMax);
+    this._lock = false;
   }
   componentDidMount() { if (this.boot) this.boot(); }
   renderVals() {
     const s = this.state;
     const q = (s.q || "").trim().toLowerCase();
     const rows = (this.items || []).filter((item) => {
-      if (s.cc !== "all" && item.cc !== s.cc) return false;
+      const code = item.cc || "ALL";
+      if (s.cc === "ALL") { if (code !== "ALL") return false; }
+      else if (s.cc !== "all" && code !== s.cc) return false;
       if (s.flt === "important" && !(item.aiImp || item.amark)) return false;
       if (s.flt === "seen" && !item.reviewed) return false;
       if (s.flt === "wait" && item.reviewed) return false;
@@ -164,30 +329,44 @@ class Component extends DCLogic {
       if (!q) return true;
       return ((item.head || "") + " " + (item.headline || "") + " " + (item.summary || "") + " " + (item.file || "")).toLowerCase().indexOf(q) >= 0;
     }).map((item) => ({
-      title: item.headline || item.head || item.file,
+      title: rowTitle(item),
       file: item.file || "",
       current: String(item.id || "").replace(/^in-/, "") === String(s.docId) ? "true" : "false",
       bg: String(item.id || "").replace(/^in-/, "") === String(s.docId) ? "#F1F5F9" : "transparent",
       pick: () => this.openDoc && this.openDoc(item.id),
     }));
-    const countries = [{ id: "all", label: "Hammasi" }].concat(["KZ", "KG", "TJ", "TM", "AF"].map((code) => ({ id: code, label: code })));
+    const allLabel = (document.documentElement.dataset.script === "cyr") ? "Умумий" : "Umumiy";
+    const countries = [{ id: "all", label: "Hammasi" }].concat(["KZ", "KG", "TJ", "TM", "AF", "UZ"].map((code) => ({ id: code, label: code }))).concat([{ id: "ALL", label: allLabel }]);
     const states = [{ id: "all", label: "Hammasi" }, { id: "wait", label: "Koʻrilmagan" }, { id: "seen", label: "Tekshirilgan" }, { id: "important", label: "Muhim" }, { id: "error", label: "Xato" }];
     const doc = s.doc || {};
     const name = doc.file_name || "";
     const ext = (name.split(".").pop() || "").toLowerCase();
-    const audio = ["wav", "mp3", "ogg", "m4a", "webm"].indexOf(ext) >= 0;
-    const image = ["png", "jpg", "jpeg", "webp", "gif"].indexOf(ext) >= 0;
+    const audio = ["wav", "mp3", "ogg", "m4a", "webm", "mp4", "mkv", "mov"].indexOf(ext) >= 0 || doc.file_type === "audio" || doc.file_type === "video";
+    const image = ["png", "jpg", "jpeg", "webp", "gif", "tif", "tiff", "bmp"].indexOf(ext) >= 0 || doc.file_type === "image";
     const pdf = ext === "pdf";
-    const text = !!s.docId && !audio && !image && !pdf;
+    const word = ext === "doc" || ext === "docx" || ext === "odt" || ext === "rtf";
+    const sourceKind = audio ? "Transkript" : (image || pdf ? "OCR" : (word ? "Hujjat" : "Matn"));
+    const sourceBlocks = textBlocks(s.fullText || "");
+    const trBlocks = textBlocks(s.translated || "");
+    const sourceEmptyText = audio ? "Transkript hali yoʻq" : (image || pdf ? "OCR matni hali yoʻq" : "Hujjat matni hali yoʻq");
     return {
       q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
       countries: countries.map((c) => ({ ...c, on: s.cc === c.id ? "true" : "false", pick: () => this.setState({ cc: c.id }) })),
       states: states.map((c) => ({ ...c, on: s.flt === c.id ? "true" : "false", pick: () => this.setState({ flt: c.id }) })),
       rows, noRows: rows.length === 0 && !s.empty,
       empty: !!s.empty, err: s.err || "",
-      docTitle: doc.headline || name || "Hujjat tanlanmagan",
+      docTitle: cleanMd(doc.title_uz || doc.headline || name || "Hujjat tanlanmagan"),
       fileName: name, fileUrl: doc.file_url || "",
-      isAudio: audio, isImage: image, isPdf: pdf, isText: text, noFile: !s.docId,
+      isAudio: audio, isImage: image, isPdf: pdf, noFile: !s.docId,
+      sourceKind, sourceBlocks, trBlocks,
+      sourceEmpty: !!s.docId && sourceBlocks.length === 0,
+      sourceEmptyText,
+      trEmpty: !!s.docId && trBlocks.length === 0,
+      hasTr: trBlocks.length > 0,
+      syncOn: s.sync !== false ? "true" : "false",
+      toggleSync: () => this.setState({ sync: s.sync === false }),
+      syncSource: (e) => this.syncPane(e, "translation"),
+      syncTarget: (e) => this.syncPane(e, "source"),
       fullText: s.fullText || "", translated: s.translated || "", note: s.note || "",
       setFull: (e) => this.setState({ fullText: e.target.value }),
       setTr: (e) => this.setState({ translated: e.target.value }),

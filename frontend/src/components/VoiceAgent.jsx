@@ -24,7 +24,7 @@ export function VoiceAgent() {
       session.current = await startVoiceSession(setView);
     } catch (err) {
       session.current = null;
-      setView({ on: false, phase: "error", label: "", detail: "Mikrofon ochilmadi" });
+      setView({ on: false, phase: "error", label: "", detail: err && err.message ? err.message : "Mikrofon ochilmadi" });
     }
   };
 

@@ -37,11 +37,14 @@
   --radius-card: 14px;
   --radius-chip: 10px;
   --radius-btn: 10px;
-  --fs-page-title: 28px;
-  --fs-card-title: 20px;
-  --fs-body: 14px;
-  --fs-meta: 12px;
-  --fs-badge: 11.5px;
+  --app-font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  --app-font-size: 15px;
+  --app-font-scale: 1;
+  --fs-page-title: calc(28px * var(--app-font-scale));
+  --fs-card-title: calc(20px * var(--app-font-scale));
+  --fs-body: calc(14px * var(--app-font-scale));
+  --fs-meta: calc(12px * var(--app-font-scale));
+  --fs-badge: calc(11.5px * var(--app-font-scale));
   --chip-active-bg: #1E3A5F;
   --chip-active-text: #FFFFFF;
   --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -49,21 +52,21 @@
 
 @media (min-width: 1920px) {
   :root {
-    --fs-page-title: 32px;
-    --fs-card-title: 22px;
-    --fs-body: 15.5px;
-    --fs-meta: 13px;
-    --fs-badge: 12.5px;
+    --fs-page-title: calc(32px * var(--app-font-scale));
+    --fs-card-title: calc(22px * var(--app-font-scale));
+    --fs-body: calc(15.5px * var(--app-font-scale));
+    --fs-meta: calc(13px * var(--app-font-scale));
+    --fs-badge: calc(12.5px * var(--app-font-scale));
   }
 }
 
 @media (min-width: 2560px) {
   :root {
-    --fs-page-title: 36px;
-    --fs-card-title: 25px;
-    --fs-body: 17px;
-    --fs-meta: 14.5px;
-    --fs-badge: 13.5px;
+    --fs-page-title: calc(36px * var(--app-font-scale));
+    --fs-card-title: calc(25px * var(--app-font-scale));
+    --fs-body: calc(17px * var(--app-font-scale));
+    --fs-meta: calc(14.5px * var(--app-font-scale));
+    --fs-badge: calc(13.5px * var(--app-font-scale));
   }
 }
 
@@ -573,8 +576,8 @@ body,
   aside.app-side .xs-panel {
     position: sticky;
     top: 0;
-    height: 100vh;
-    max-height: 100vh;
+    height: 100%;
+    max-height: 100%;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(12px);
@@ -591,15 +594,30 @@ aside.app-side details:not([open]) > :not(summary) {
 }
 
 .home-lock {
-  height: 100vh;
+  height: 100%;
+  max-height: 100%;
   overflow: hidden;
   flex-wrap: nowrap !important;
+}
+
+.app-root.is-inner .home-lock,
+.app-root.is-inner .home-lock > aside {
+  height: 100%;
+  max-height: 100%;
+}
+
+.app-root.is-home .home-lock,
+.app-root.is-home .home-lock > aside {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
 }
 
 .home-lock > aside {
   flex: 0 0 260px !important;
   width: 260px;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -650,6 +668,18 @@ aside.app-side details:not([open]) > :not(summary) {
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column;
+}
+
+.home-lock #dc-page > div.analyst-lock {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.home-lock #dc-page > div.analyst-lock > main {
+  overflow: hidden !important;
+  min-height: 0;
 }
 
 @media (max-width: 1100px) {
@@ -708,4 +738,12 @@ aside.app-side details:not([open]) > :not(summary) {
 
 details[data-x="help"] {
   display: none !important;
+}
+
+html[data-font] :where(body, #root, button, input, textarea, select, option, h1, h2, h3, h4, h5, p, a, label, li, span, div, td, th, small, strong, b, em, section, header, nav, aside, main, figcaption, summary) {
+  font-family: var(--app-font-family, "Inter", "Segoe UI", system-ui, sans-serif) !important;
+}
+
+html[data-font] :where(kbd, code, pre, samp) {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace !important;
 }

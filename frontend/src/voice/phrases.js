@@ -1,9 +1,9 @@
 export const LINES = {
-  greet: "Assalomu alaykum, eshitaman. Qanday ma'lumot olishni xohlaysiz?",
-  again: ["Eshitaman, marhamat", "Yana qanday savolingiz bor?", "Labbay, davom eting"],
-  silence1: "Kechirasiz, ovozingiz eshitilmadi. Savolingizni qayta ayta olasizmi?",
-  silence2: "Hozircha kutish rejimiga o'tdim. Kerak bo'lsam 'Agent' deb chaqiring",
-  unclear: "Uzr, aniq tushuna olmadim. Yana bir marta sekinroq ayta olasizmi?",
+  greet: "Assalomu alaykum! Xizmatingizdaman, qaysi davlat yoki hujjat bo‘yicha ma’lumot kerak?",
+  again: ["Eshitmoqdaman, marhamat", "Yana qanday savolingiz bor?", "Marhamat, davom eting"],
+  silence1: "Kechirasiz, fikringizni to‘liq eshitolmadim. Iltimos, savolingizni qaytarib aytsangiz.",
+  silence2: "Hozircha kutaman. Kerak bo‘lsam, yana ayting.",
+  unclear: "Kechirasiz, oxirini aniq eshitolmadim. Iltimos, qaytarib aytsangiz.",
 };
 
 const src = (name) => "/audio/zilola/" + name + ".wav";
@@ -18,9 +18,9 @@ export const CLIPS = {
 
 export const LABEL = {
   idle: "Tayyor (yuzga bosing)",
-  speaking: "Javob beryapman...",
-  listening: "Eshityapman...",
-  searching: "Javob tayyorlayapman...",
+  speaking: "Javob bermoqda...",
+  listening: "Eshitmoqdaman...",
+  searching: "Tahlil qilinmoqda...",
 };
 
 export const SESSION_MS = 3 * 60 * 1000;

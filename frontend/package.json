@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:v2": "vite --port 5174 --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -14,9 +15,12 @@
     "@fontsource/noto-naskh-arabic": "^5.2.5",
     "@fontsource/source-serif-4": "^5.2.5",
     "@fontsource/space-grotesk": "^5.2.5",
+    "d3-geo": "^3.1.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.1"
+    "react-router-dom": "^6.28.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

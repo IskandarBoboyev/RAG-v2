@@ -21,6 +21,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
+from collections import OrderedDict
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
@@ -120,6 +121,8 @@ class StudioExportIn(BaseModel):
     title: str = "AI Studio"
     transcript: str = ""
     result: str = ""
+    translated_text: str = ""
+    report_lang: str = "uz"  # uz | original | bilingual
 
 
 class StudioKbIn(BaseModel):
@@ -127,6 +130,9 @@ class StudioKbIn(BaseModel):
     country_code: str = "UZ"
     transcript: str = ""
     summary: str = ""
+    translated_text: str = ""
+    title_uz: str = ""
+    summary_uz: str = ""
 
 
 class ReportIn(BaseModel):
@@ -172,18 +178,31 @@ def _source(doc: dict) -> dict:
     }
 
 
+_HTTP: httpx.AsyncClient | None = None
+
+
+def _http() -> httpx.AsyncClient:
+    """Gemma va STT/TTS uchun bitta ulanish havzasi. Har so‘rovda yangi klient ochilmaydi."""
+    global _HTTP
+    if _HTTP is None or _HTTP.is_closed:
+        _HTTP = httpx.AsyncClient(
+            timeout=httpx.Timeout(connect=3.0, read=60.0, write=30.0, pool=5.0),
+            limits=httpx.Limits(max_keepalive_connections=8, max_connections=16),
+        )
+    return _HTTP
+
+
 async def _probe(method: str, url: str, timeout: float, **kwargs):
     if not url:
         return 0, {"offline": True, "detail": "manzil berilmagan"}
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(connect=3.0, read=timeout, write=timeout, pool=3.0)) as client:
-            res = await client.request(method, url, **kwargs)
-            ctype = res.headers.get("content-type", "")
-            if "json" in ctype:
-                body = res.json()
-            else:
-                body = {"status": res.status_code}
-            return res.status_code, body
+        res = await _http().request(method, url, timeout=httpx.Timeout(connect=3.0, read=timeout, write=timeout, pool=3.0), **kwargs)
+        ctype = res.headers.get("content-type", "")
+        if "json" in ctype:
+            body = res.json()
+        else:
+            body = {"status": res.status_code}
+        return res.status_code, body
     except Exception as exc:  # noqa: BLE001 — oflayn zaxira
         return 0, {"offline": True, "detail": type(exc).__name__}
 
@@ -426,8 +445,20 @@ _SKIP_WORDS = {"qanday", "qaysi", "haqida", "bo'yicha", "boyicha", "nima", "qaye
 
 def _query_words(query: str) -> list[str]:
     import re
-    folded = query.casefold().replace("ʻ", "'").replace("ʼ", "'")
-    return [word for word in re.findall(r"[0-9a-z\u0400-\u04ff']{4,}", folded) if word not in _SKIP_WORDS]
+    folded = query.casefold().replace("ʻ", "'").replace("ʼ", "'").replace("-", " ")
+    stop = _SKIP_WORDS | {"kuni", "nechta", "necha", "malumot", "bor", "haqida"}
+    raw = [word for word in re.findall(r"[0-9a-z\u0400-\u04ff']{3,}", folded) if word not in stop]
+    # Qo‘shimchalarni yumshoq tushirish: panjshirda -> panjshir
+    out = []
+    for word in raw:
+        stem = word
+        for suf in ("laridan", "larining", "lariga", "larida", "lardan", "larni", "lari", "lar", "dan", "ning", "ga", "ni", "da"):
+            if stem.endswith(suf) and len(stem) - len(suf) >= 4:
+                stem = stem[: -len(suf)]
+                break
+        if stem not in stop and stem not in out:
+            out.append(stem)
+    return out
 
 
 def _hit_has_word(hit: dict, word: str) -> bool:
@@ -442,9 +473,13 @@ def _focus_hits(query: str, hits: list[dict]) -> list[dict]:
     for hit in hits or []:
         matched = sum(1 for word in words if _hit_has_word(hit, word))
         score = float(hit.get("score") or 0) if isinstance(hit, dict) else 0
-        if matched >= 2 or score >= 0.50:
+        if matched >= 1 or score >= 0.48:
             kept.append(hit)
-    return kept
+    kept.sort(key=lambda item: (
+        -sum(1 for word in words if _hit_has_word(item, word)),
+        -float(item.get("score") or 0),
+    ))
+    return kept or list(hits or [])[:3]
 
 
 
@@ -483,8 +518,11 @@ async def _complete(url: str, model: str, system: str, user: str, temperature: f
 
 
 
-async def _voice_reply(query: str, scope: str, files: list[str]):
-    return await _routed_answer(query, scope, files, None, brief=True, voice=True)
+_VOICE_LOG: dict[str, list] = {}
+
+
+async def _voice_reply(query: str, scope: str, files: list[str], history: list[str] | None = None):
+    return await _routed_answer(query, scope, files, history, brief=True, voice=True)
 
 
 
@@ -591,6 +629,9 @@ def _chunk_facts(hits: list[dict], names: dict[str, int] | None = None) -> tuple
 
 
 def _plain_facts(facts: str) -> str:
+    from app.services.knowledge import POLITE_MISS
+    if "mos parcha topilmadi" in (facts or "").casefold():
+        return POLITE_MISS
     kept = []
     for line in facts.splitlines():
         line = line.strip()
@@ -604,8 +645,16 @@ def _plain_facts(facts: str) -> str:
 
 _SYNTH_SYSTEM = (
     "Faqat quyida berilgan real maʼlumotlar asosida savolga aniq, ravon va chiroyli oʻzbek tilida javob tuz. "
+    "Manba hujjatlar qaysi tilda (rus, tojik, dariy/fors, ingliz, qozoq va h.k.) bo‘lishidan qat’i nazar, "
+    "javobni FAQAT sof, savodli o‘zbek tilida yoz (foydalanuvchi ochiq-oydin boshqa tilda so‘ramagan bo‘lsa). "
+    "Chet tilidagi jumlalarni tarjimasiz ko‘chirib qo‘yma. "
     "Berilgan maʼlumotdan tashqari birorta ham fakt, raqam yoki nom qoʻshma. "
     "Agar soʻralgan mavzu boʻyicha parcha topilmasa, bazadagi mavjud real statistikaga tayanib tushuntir."
+)
+_FORCE_UZ_SYSTEM = (
+    "Berilgan matnni FAQAT sof, savodli o‘zbek tiliga o‘gir. "
+    "Rus, dariy, tojik, ingliz yoki boshqa tildagi jumlani tarjimasiz qoldirma. "
+    "Yangi fakt qo‘shma. Faqat tarjimani yoz."
 )
 
 
@@ -820,18 +869,58 @@ def _weak_suggestions(query: str, history: list[str] | None, neighbors: list[dic
 async def _routed_answer(query: str, scope: str, files: list[str] | None, history: list[str] | None, brief: bool = False, voice: bool = False):
     from app import db
     from app.services.answer_clean import clean_answer
-    from app.services.knowledge import inventory_text, route_question_with_llm, search
+    from app.services.knowledge import asked_country, empty_country_text, inventory_text, route_question_with_llm, search
+    from app.services.voice_guard import CLARIFY, asks_inventory, is_fragment
 
     chosen = [name for name in (files or []) if name]
     folders = await asyncio.to_thread(db.list_folders)
-    route = await asyncio.to_thread(route_question_with_llm, query, folders)
+    from app.services.knowledge import direct_reply
+    if voice and is_fragment(query):
+        async def _no_fragment():
+            return []
+        return [[CLARIFY]], {}, True, {"task": asyncio.create_task(_no_fragment()), "fallback": lambda: [], "allow_report": False}
+    reply = direct_reply(query)
+    if reply and not chosen:
+        paragraphs = [[reply]]
+        if voice:
+            async def _no_ideas():
+                return []
+            return paragraphs, {}, True, {"task": asyncio.create_task(_no_ideas()), "fallback": lambda: [], "allow_report": False}
+        return paragraphs, {}, True, []
+    country_ask = asked_country(query)
+    if country_ask["code"] and not chosen:
+        count = await asyncio.to_thread(db.count_by_country, country_ask["code"])
+        if count == 0:
+            paragraphs = [[empty_country_text(country_ask["code"])]]
+            if voice:
+                async def _no_ideas():
+                    return []
+                return paragraphs, {}, True, {"task": asyncio.create_task(_no_ideas()), "fallback": lambda: [], "allow_report": False}
+            return paragraphs, {}, True, []
+    # Ovoz: LLM-router o‘tkazib yuboriladi (TTFA), oddiy chatda saqlanadi
+    if voice:
+        route = {
+            "intent": "search",
+            "country": country_ask["code"] or "",
+            "time": "all",
+            "search_query": query,
+        }
+    else:
+        route = await asyncio.to_thread(route_question_with_llm, query, folders)
     intent = route["intent"]
-    country = route["country"]
+    # LLM country faqat yumshoq ishora — qattiq filtr faqat so‘rovdagi aniq davlat yoki UI scope
+    country = country_ask["code"] or route["country"]
     when = route["time"]
+    if country_ask["bare"] and country_ask["code"] and not chosen:
+        intent = "search"
+        route = dict(route)
+        route["intent"] = "search"
+        route["country"] = country_ask["code"]
+        route["search_query"] = country_ask["latin"] + " bo‘yicha qisqa tahliliy xulosa"
     blocks = []
     sources: dict = {}
     neighbors: list[dict] = []
-    if intent in {"meta", "both"} or chosen:
+    if asks_inventory(query) and (intent in {"meta", "both"} or chosen):
         blocks.append(await asyncio.to_thread(inventory_text, country, when))
     hits: list[dict] = []
     if intent in {"search", "both"} or chosen:
@@ -840,7 +929,9 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
             prior = [item.strip() for item in history if item and item.strip()]
             if prior and not _query_words(asked):
                 asked = prior[-1] + ". " + asked
-        found, neighbors, err = await asyncio.to_thread(search, asked, country or (scope or "all"), chosen or None)
+        user_scope = (scope or "all").strip()
+        search_scope = country_ask["code"] or (user_scope if user_scope.upper() not in {"", "ALL", "PROJ"} else "all")
+        found, neighbors, err = await asyncio.to_thread(search, asked, search_scope, chosen or None)
         if err:
             blocks.append("Qidiruv xatosi: " + err)
         else:
@@ -848,19 +939,90 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
             names = await asyncio.to_thread(db.document_ids_by_filename)
             chunk_text, sources = _chunk_facts(hits, names)
             blocks.append(chunk_text)
-            if not hits and intent == "search":
+            if not hits and intent == "search" and not country_ask["code"] and asks_inventory(query):
                 blocks.append(await asyncio.to_thread(inventory_text, country, when))
-    facts = "\n".join(block for block in blocks if block).strip() or "Berilgan maʼlumot yoʻq."
-    system = _SYNTH_SYSTEM + (" Javob 1–2 gapdan oshmasin." if brief else "")
+    if country_ask["code"] and not sources and not chosen:
+        extra = await asyncio.to_thread(db.country_hits, country_ask["code"])
+        if extra:
+            names = await asyncio.to_thread(db.document_ids_by_filename)
+            chunk_text, sources = _chunk_facts(extra, names)
+            blocks = [block for block in blocks if "Mos parcha" not in block]
+            blocks.append(chunk_text)
+            hits = extra
+    from app.services.knowledge import POLITE_MISS
+    facts = "\n".join(block for block in blocks if block).strip() or POLITE_MISS
+    if voice:
+        system = _SYNTH_SYSTEM + " Faqat sof, jonli o‘zbek tilida 2 qisqa gap. Fayl nomi yo‘q. Geografiya shablonlari yo‘q."
+        token_limit = 90
+    else:
+        system = _SYNTH_SYSTEM + (" Javob 1–2 gapdan oshmasin." if brief else "")
+        token_limit = 160 if brief else 280
     prior = history or []
+
+    def _voice_brief_from_hits(items: list[dict]) -> str:
+        import re
+        bits = []
+        for hit in items[:2]:
+            payload = hit.get("payload") if isinstance(hit, dict) else {}
+            text = " ".join(str((payload or {}).get("text") or "").split())
+            if len(text) < 40:
+                continue
+            # Fayl/prefiks shovqinini olib tashlab 1–2 gap
+            text = re.sub(r"^\d+\.\s+\S+\s+\([A-Z]{2}\):\s*", "", text)
+            parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if len(p.strip()) > 35]
+            for part in parts[:2]:
+                if part not in bits:
+                    bits.append(part.rstrip(".") + ".")
+                if len(bits) >= 2:
+                    break
+            if len(bits) >= 2:
+                break
+        return " ".join(bits)[:420]
 
     async def _synth():
         raw = ""
-        if QWEN_URL:
-            raw = await _complete(QWEN_URL, QWEN_MODEL, system, "REAL MAʼLUMOT:\n" + facts + "\n\nSAVOL:\n" + query, 0.1, 160 if brief else 280)
-        text = clean_answer(raw)
-        if not text or not _facts_hold(text, facts):
-            text = _plain_facts(facts)
+        if voice and hits and float((hits[0] or {}).get("score") or 0) >= 0.70:
+            # TTFA: kuchli hit bo‘lsa LLM kutmasdan fakt gaplarini o‘qiymiz
+            text = clean_answer(_voice_brief_from_hits(hits))
+            if not text:
+                text = "Kechirasiz, bu mavzu bo‘yicha hozircha bazada tasdiqlangan ma’lumot yo‘q."
+        else:
+            if QWEN_URL:
+                try:
+                    raw = await asyncio.wait_for(
+                        _complete(QWEN_URL, QWEN_MODEL, system, "REAL MAʼLUMOT:\n" + facts[:1800] + "\n\nSAVOL:\n" + query, 0.05, token_limit),
+                        timeout=3.8 if voice else 90,
+                    )
+                except Exception:
+                    raw = ""
+            text = clean_answer(raw)
+            if not text or not _facts_hold(text, facts):
+                if voice and hits:
+                    text = clean_answer(_voice_brief_from_hits(hits)) or "Kechirasiz, bu mavzu bo‘yicha hozircha bazada tasdiqlangan ma’lumot yo‘q."
+                else:
+                    text = _plain_facts(facts) if asks_inventory(query) or not voice else "Kechirasiz, bu mavzu bo‘yicha hozircha bazada tasdiqlangan ma’lumot yo‘q."
+            if not voice:
+                text = await _ensure_uzbek(query, text)
+            else:
+                from app.services.knowledge import needs_translation, script_foreign
+                from app.services.uz_tts_normalizer import normalize_for_tts
+                preview = normalize_for_tts(text)
+                if preview and not script_foreign(preview) and not needs_translation(preview):
+                    text = preview
+                elif needs_translation(text) or script_foreign(text):
+                    try:
+                        text = await asyncio.wait_for(_ensure_uzbek(query, text), timeout=2.5)
+                    except Exception:
+                        text = clean_answer(_voice_brief_from_hits(hits)) or text
+        low = (text or "").casefold().strip().replace("ʼ", "'").replace("ʻ", "'")
+        dry_miss = (
+            not low
+            or "berilgan ma" in low and "yo'q" in low
+            or low.startswith("mos parcha topilmadi")
+        )
+        if not sources and dry_miss:
+            from app.services.knowledge import POLITE_MISS
+            text = POLITE_MISS
         parts: list = [text]
         for key in list(sources.keys())[:4]:
             parts.append(int(key))
@@ -892,6 +1054,32 @@ async def _routed_answer(query: str, scope: str, files: list[str] | None, histor
     queries = await _join_queries(suggest_task, 0.35, query, prior, fallback)
     chip = _report_chip(query, sources) if allow_report else None
     return paragraphs, sources, True, queries + ([chip] if chip else [])
+
+
+def _asks_other_language(query: str) -> bool:
+    low = (query or "").casefold()
+    marks = ("rus tilida", "ruscha yoz", "ruscha javob", "in english", "по-русски", "на русском", "dariycha yoz", "tojikcha yoz")
+    return any(mark in low for mark in marks)
+
+
+async def _ensure_uzbek(query: str, text: str) -> str:
+    """Javob chet tilida qolsa, uzatishdan oldin o‘zbekchaga o‘giriladi."""
+    from app.services.answer_clean import clean_answer
+    from app.services.knowledge import needs_translation, script_foreign
+
+    clean = " ".join((text or "").split())
+    if not clean or _asks_other_language(query):
+        return text
+    if not (script_foreign(clean) or needs_translation(clean)):
+        return text
+    try:
+        raw = await _complete(GEMMA_URL, GEMMA_MODEL, _FORCE_UZ_SYSTEM, clean[:4000], 0.05, 500)
+    except Exception:
+        return text
+    fixed = clean_answer(raw)
+    if fixed and not script_foreign(fixed) and not needs_translation(fixed):
+        return fixed
+    return text
 
 
 def _answer_text(paragraphs: list) -> str:
@@ -1129,32 +1317,41 @@ def save_report_from_chat(body: ChatReportIn):
     return {"ok": True, "report_id": report_id}
 
 
-_TTS_CACHE: dict[str, dict] = {}
+_TTS_CACHE: OrderedDict[str, dict] = OrderedDict()
+
+
+def _tts_remember(key: str, payload: dict) -> dict:
+    _TTS_CACHE[key] = payload
+    _TTS_CACHE.move_to_end(key)
+    while len(_TTS_CACHE) > 128:
+        _TTS_CACHE.popitem(last=False)
+    return payload
 
 
 @app.post("/api/v1/tts/speak")
 async def speak(body: SpeakIn):
     import hashlib
-    text = body.text.strip()
-    if not text:
+    from app.services.uz_tts_normalizer import normalize_for_tts
+
+    shown = body.text.strip()
+    if not shown:
         raise HTTPException(400, "Matn kerak")
+    spoken = normalize_for_tts(shown) or shown
     voice = body.voice or "Zilola"
-    key = hashlib.sha256((voice + "\0" + text).encode()).hexdigest()
+    key = hashlib.sha256(("uz-latin-v3\0" + voice + "\0" + spoken).encode()).hexdigest()
     cached = _TTS_CACHE.get(key)
     if cached:
+        _TTS_CACHE.move_to_end(key)
         return cached
     status, detail = await _probe(
         "POST",
         TTS_URL,
         60,
-        json={"text": text, "voice": voice},
+        json={"text": spoken, "voice": voice},
     )
     if status < 300 and isinstance(detail, dict) and detail.get("audio_wav_base64"):
         payload = {"ok": True, "offline": False, "voice": "Zilola", "audio_wav_base64": detail["audio_wav_base64"], "sample_rate": detail.get("sample_rate")}
-        _TTS_CACHE[key] = payload
-        if len(_TTS_CACHE) > 200:
-            _TTS_CACHE.pop(next(iter(_TTS_CACHE)))
-        return payload
+        return _tts_remember(key, payload)
     return {"ok": False, "offline": True, "voice": "Zilola", "detail": "Zilola ovozi (Server 3) hozircha ulanmagan"}
 
 
@@ -1234,8 +1431,10 @@ async def voice_turn(
         raise HTTPException(400, "Audio kerak")
     if len(data) > 8_000_000:
         raise HTTPException(413, "Audio juda katta")
+    started = time.perf_counter()
     pcm = _pcm16(data)
     query, detail = await _stt_text(pcm, "sorov.wav")
+    stt_ms = int((time.perf_counter() - started) * 1000)
     stages = {
         "denoise": {"online": False, "detail": "ovoz toʻgʻridan-toʻgʻri eshitildi"},
         "stt": {"online": bool(query), "detail": "" if query else (detail or "matn boʻsh")},
@@ -1243,21 +1442,62 @@ async def voice_turn(
         "tts": {"online": False, "detail": ""},
     }
     if not query:
-        return {"ok": False, "reason": "stt_empty", "query": "", "stages": stages}
+        return {"ok": False, "reason": "stt_empty", "query": "", "stages": stages, "timings": {"stt_ms": stt_ms, "llm_ms": 0, "tts_ms": 0, "total_ms": stt_ms}}
     pinned = source_filter.strip()
     chosen = [pinned] if pinned else [part for part in files.split("|") if part.strip()]
-    paragraphs, sources, rag_ok, pending = await _voice_reply(query, (scope or "all").strip(), chosen)
-    stages["rag"] = {"online": rag_ok, "detail": "" if rag_ok else _spoken(paragraphs)[:240]}
+    from app.services.voice_guard import CLARIFY, asks_inventory, fast_courtesy, fast_nav, is_fragment
+
+    quick = ""
+    if is_fragment(query):
+        quick = CLARIFY
+    elif fast_courtesy(query):
+        quick = fast_courtesy(query)
+    elif fast_nav(query):
+        quick = fast_nav(query)
+    elif asks_inventory(query):
+        from app.services.knowledge import direct_reply, inventory_text
+        quick = direct_reply(query) or await asyncio.to_thread(inventory_text, None, "today" if "bugun" in query.casefold() else "all")
+    llm_mark = time.perf_counter()
+    if quick:
+        paragraphs, sources, rag_ok, pending = [[quick]], {}, True, {"task": None, "fallback": lambda: [], "allow_report": False}
+    else:
+        remembered = [item["user"] for item in _VOICE_LOG.get(session_id, [])][-4:]
+        paragraphs, sources, rag_ok, pending = await _voice_reply(query, (scope or "all").strip(), chosen, remembered)
+    llm_ms = 0 if quick else int((time.perf_counter() - llm_mark) * 1000)
+    stages["rag"] = {"online": rag_ok, "detail": "fast" if quick else ""}
     spoken = _spoken(paragraphs)
-    tts = await speak(SpeakIn(text=spoken or "Tayyor.", voice="Zilola"))
-    queries = await _join_queries(pending["task"], 0.1, query, [], pending["fallback"])
-    chip = _report_chip(query, sources) if pending.get("allow_report") else None
-    suggestions = queries + ([chip] if chip else [])
+    import re
+    pieces = [part.strip() for part in re.split(r"(?<=[.!?])\s+", spoken) if part.strip()][:4]
+    first = pieces[0] if pieces else (spoken or "Tayyor.")
+    follow = pieces[1:]
+    tts_mark = time.perf_counter()
+    tts = await speak(SpeakIn(text=first, voice="Zilola"))
+    tts_ms = int((time.perf_counter() - tts_mark) * 1000)
+    if follow:
+        async def _warm(lines=follow):
+            for line in lines:
+                try:
+                    await speak(SpeakIn(text=line, voice="Zilola"))
+                except Exception:
+                    return
+        asyncio.create_task(_warm())
+    suggestions = []
+    if pending.get("task") is not None:
+        queries = await _join_queries(pending["task"], 0.05 if quick else 0.1, query, [], pending["fallback"])
+        chip = _report_chip(query, sources) if pending.get("allow_report") else None
+        suggestions = queries + ([chip] if chip else [])
     audio = tts.get("audio_wav_base64") if isinstance(tts, dict) else None
     tts_ok = bool(tts.get("ok")) and isinstance(audio, str) and bool(audio)
     stages["tts"] = {"online": tts_ok, "detail": "" if tts_ok else _stage_detail(tts)}
     sid = await asyncio.to_thread(_store_turn, session_id, query, paragraphs, sources, pinned, suggestions)
     stats = await asyncio.to_thread(_kb_stats)
+    total_ms = int((time.perf_counter() - started) * 1000)
+    timings = {"stt_ms": stt_ms, "llm_ms": llm_ms, "tts_ms": tts_ms, "total_ms": total_ms, "ttfa_ms": stt_ms + llm_ms + tts_ms}
+    logging.getLogger("voice").info("voice %s", timings)
+    if session_id:
+        bag = _VOICE_LOG.setdefault(session_id, [])
+        bag.append({"user": query, "assistant": spoken[:400]})
+        del bag[:-4]
     return {
         "ok": True,
         "query": query,
@@ -1268,10 +1508,84 @@ async def voice_turn(
         "kb_stats": stats,
         "offline": not rag_ok,
         "audio_wav_base64": audio if tts_ok else None,
+        "follow_up": follow,
         "voice": "Zilola",
         "detail": None if tts_ok else "Zilola ovozi (Server 3) hozircha ulanmagan",
         "stages": stages,
+        "timings": timings,
     }
+
+
+@app.post("/api/v1/voice/turn-stream")
+async def voice_turn_stream(
+    query: str = Form(""),
+    scope: str = Form("all"),
+    session_id: str = Form(""),
+    file: UploadFile | None = File(None),
+):
+    """Birinchi gap tayyor bo‘lishi bilan NDJSON qatorini yuboradi. LLM tugashini kutmaydi."""
+
+    async def generate():
+        started = time.perf_counter()
+        heard = (query or "").strip()
+        stt_ms = 0
+        if not heard and file is not None:
+            data = await file.read()
+            mark = time.perf_counter()
+            heard, _detail = await _stt_text(_pcm16(data), "sorov.wav")
+            stt_ms = int((time.perf_counter() - mark) * 1000)
+        yield json.dumps({"event": "query", "query": heard, "stt_ms": stt_ms}, ensure_ascii=False) + "\n"
+        if not heard:
+            yield json.dumps({"event": "done", "timings": {"stt_ms": stt_ms, "ttfa_ms": stt_ms}}, ensure_ascii=False) + "\n"
+            return
+        from app.services.voice_guard import asks_inventory, fast_courtesy, fast_nav, is_fragment, CLARIFY
+        quick = CLARIFY if is_fragment(heard) else fast_courtesy(heard) or fast_nav(heard)
+        llm_ttft = 0
+        pieces = []
+        if quick:
+            pieces = [quick]
+        elif asks_inventory(heard):
+            from app.services.knowledge import direct_reply, inventory_text
+            pieces = [direct_reply(heard) or await asyncio.to_thread(inventory_text, None, "all")]
+        else:
+            import re
+            mark = time.perf_counter()
+            # Ovozli oqim ham RAG groundingdan o‘tadi (geografiya shablonlari emas).
+            remembered = [item["user"] for item in _VOICE_LOG.get(session_id, [])][-4:]
+            paragraphs, _sources, _ok, _pending = await _voice_reply(heard, scope, [], remembered)
+            llm_ttft = int((time.perf_counter() - mark) * 1000)
+            spoken = _spoken(paragraphs)
+            pieces = [part.strip() for part in re.split(r"(?<=[.!?])\s+", spoken) if part.strip()][:3] or [spoken]
+        tts_mark = time.perf_counter()
+        first = await speak(SpeakIn(text=pieces[0], voice="Zilola"))
+        tts_ms = int((time.perf_counter() - tts_mark) * 1000)
+        ttfa = int((time.perf_counter() - started) * 1000)
+        yield json.dumps({
+            "event": "audio_chunk",
+            "index": 0,
+            "text": pieces[0],
+            "audio_wav_base64": first.get("audio_wav_base64") if isinstance(first, dict) else None,
+            "tts_ms": tts_ms,
+        }, ensure_ascii=False) + "\n"
+        for index, line in enumerate(pieces[1:], start=1):
+            nxt = await speak(SpeakIn(text=line, voice="Zilola"))
+            yield json.dumps({
+                "event": "audio_chunk",
+                "index": index,
+                "text": line,
+                "audio_wav_base64": nxt.get("audio_wav_base64") if isinstance(nxt, dict) else None,
+            }, ensure_ascii=False) + "\n"
+        if session_id:
+            bag = _VOICE_LOG.setdefault(session_id, [])
+            bag.append({"user": heard, "assistant": " ".join(pieces)[:400]})
+            del bag[:-4]
+        yield json.dumps({
+            "event": "done",
+            "paragraphs": [[piece] for piece in pieces],
+            "timings": {"stt_ms": stt_ms, "router_ms": 0, "llm_ttft_ms": llm_ttft, "tts_first_ms": tts_ms, "ttfa_ms": ttfa, "total_ms": int((time.perf_counter() - started) * 1000)},
+        }, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(generate(), media_type="application/x-ndjson")
 
 
 @app.get("/api/v1/reports")
@@ -1619,37 +1933,14 @@ def admin_folders():
 
 
 @app.get("/api/v1/admin/folders/browse")
-def admin_browse_folders(path: str = "", _user: str = Depends(require_local)):
-    raw = path.strip()
-    if raw and not Path(raw).expanduser().is_absolute():
-        target = (Path(__file__).resolve().parents[1] / raw).expanduser()
-    else:
-        target = Path(raw).expanduser() if raw else Path("/")
+def admin_browse_folders(path: str = "", host: str = "", _user: str = Depends(require_local)):
+    from app.services.remote_fs import browse
     try:
-        target = target.resolve()
-    except OSError:
-        raise HTTPException(400, "Papka ochilmadi")
-    if not target.is_dir():
-        target = target.parent
-    if not target.is_dir():
-        raise HTTPException(404, "Papka topilmadi")
-    parent = None if target.parent == target else str(target.parent)
-    try:
-        children = sorted(target.iterdir(), key=lambda item: item.name.lower())
-    except PermissionError:
-        raise HTTPException(403, "Bu papkani ochishga ruxsat yoʻq")
-    dirs = []
-    for child in children:
-        if child.name.startswith("."):
-            continue
-        try:
-            if child.is_dir():
-                dirs.append({"name": child.name, "path": str(child)})
-        except OSError:
-            continue
-        if len(dirs) >= 400:
-            break
-    return {"ok": True, "path": str(target), "parent": parent, "dirs": dirs}
+        return browse(host, path)
+    except RuntimeError as exc:
+        message = str(exc)
+        code = 404 if "topilmadi" in message else 400
+        raise HTTPException(code, message) from exc
 
 
 @app.patch("/api/v1/admin/folders/{country_code}")
@@ -1664,12 +1955,20 @@ def admin_patch_folder(country_code: str, body: FolderPatch, _user: str = Depend
     if path == "":
         raise HTTPException(400, "Papka yoʻli boʻsh boʻlmasin")
     if path:
-        target = Path(path).expanduser()
-        if body.create_if_missing:
-            target.mkdir(parents=True, exist_ok=True)
-        if not target.is_dir():
-            raise HTTPException(400, "Bu yoʻl papka emas: " + path)
-        path = str(target.resolve())
+        from app.services.remote_fs import exists_dir, is_remote
+        if is_remote(path):
+            if not exists_dir(path):
+                raise HTTPException(400, "Bu yoʻl papka emas: " + path)
+        else:
+            target = Path(path).expanduser()
+            if body.create_if_missing:
+                try:
+                    target.mkdir(parents=True, exist_ok=True)
+                except OSError as exc:
+                    raise HTTPException(400, "Papka yaratilmadi: " + str(exc)) from exc
+            if not target.is_dir():
+                raise HTTPException(400, "Bu yoʻl papka emas: " + path)
+            path = str(target.resolve())
     updated = db.update_folder(
         code,
         folder_path=path,
@@ -2250,29 +2549,48 @@ async def studio(
     return {"ok": True, "action": kind, "text": answer}
 
 
-def _studio_plain(title: str, result: str, transcript: str) -> str:
-    blocks = [title.strip() or "AI Studio"]
-    if result.strip():
-        blocks.append("Xulosa / hisobot\n" + result.strip())
-    if transcript.strip():
-        blocks.append("Transkript\n" + transcript.strip())
+def _studio_export_body(title: str, result: str, transcript: str, translated: str, report_lang: str) -> tuple[str, str, str]:
+    """Hisobot tiliga qarab asosiy / asl / ikki tilli matn tanlaydi."""
+    mode = (report_lang or "uz").strip().lower()
+    uz = (result or translated or "").strip()
+    orig = (transcript or "").strip()
+    if mode in {"original", "asl", "source"}:
+        main, secondary = orig or uz, ""
+        label = "Asl matn"
+    elif mode in {"bilingual", "ikki", "both"}:
+        main, secondary = uz, orig
+        label = "O‘zbekcha + asl til"
+    else:
+        main, secondary = uz or orig, ""
+        label = "O‘zbekcha hisobot"
+    return main, secondary, label
+
+
+def _studio_plain(title: str, result: str, transcript: str, translated: str = "", report_lang: str = "uz") -> str:
+    main, secondary, label = _studio_export_body(title, result, transcript, translated, report_lang)
+    blocks = [title.strip() or "AI Studio", label]
+    if main:
+        blocks.append(main)
+    if secondary:
+        blocks.append("Asl tilida\n" + secondary)
     return "\n\n".join(blocks).strip() + "\n"
 
 
-def _studio_docx(title: str, result: str, transcript: str) -> bytes:
+def _studio_docx(title: str, result: str, transcript: str, translated: str = "", report_lang: str = "uz") -> bytes:
     from io import BytesIO
 
     from docx import Document
 
+    main, secondary, label = _studio_export_body(title, result, transcript, translated, report_lang)
     doc = Document()
     doc.add_heading(title.strip() or "AI Studio", level=1)
-    if result.strip():
-        doc.add_heading("Xulosa / hisobot", level=2)
-        for paragraph in result.strip().splitlines():
+    doc.add_heading(label, level=2)
+    if main:
+        for paragraph in main.splitlines():
             doc.add_paragraph(paragraph)
-    if transcript.strip():
-        doc.add_heading("Transkript", level=2)
-        for paragraph in transcript.strip().splitlines():
+    if secondary:
+        doc.add_heading("Asl tilida", level=2)
+        for paragraph in secondary.splitlines():
             doc.add_paragraph(paragraph)
     buf = BytesIO()
     doc.save(buf)
@@ -2287,14 +2605,16 @@ def studio_export(body: StudioExportIn):
     title = (body.title or "AI Studio").strip()[:180] or "AI Studio"
     result = body.result or ""
     transcript = body.transcript or ""
-    if not result.strip() and not transcript.strip():
+    translated = body.translated_text or ""
+    report_lang = (body.report_lang or "uz").strip().lower() or "uz"
+    if not result.strip() and not transcript.strip() and not translated.strip():
         raise HTTPException(400, "Matn yoʻq")
     if fmt == "txt":
-        data = _studio_plain(title, result, transcript).encode("utf-8")
+        data = _studio_plain(title, result, transcript, translated, report_lang).encode("utf-8")
         media = "text/plain; charset=utf-8"
         name = "ai-studio.txt"
     else:
-        data = _studio_docx(title, result, transcript)
+        data = _studio_docx(title, result, transcript, translated, report_lang)
         media = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         name = "ai-studio.docx"
     return Response(content=data, media_type=media, headers={"Content-Disposition": 'attachment; filename="' + name + '"'})
@@ -2309,11 +2629,15 @@ def studio_save_kb(body: StudioKbIn):
 
     transcript = (body.transcript or "").strip()
     summary = (body.summary or "").strip()
-    if not transcript and not summary:
+    if not transcript and not summary and not (body.translated_text or "").strip():
         raise HTTPException(400, "Matn yoʻq")
-    title = (body.title or "AI Studio").strip()[:240] or "AI Studio"
-    code = (body.country_code or "UZ").strip().upper()[:8] or "UZ"
-    full = transcript or summary
+    title = (body.title_uz or body.title or "AI Studio").strip()[:240] or "AI Studio"
+    summary = (body.summary_uz or summary).strip()
+    translated = (body.translated_text or "").strip()
+    code = (body.country_code or "ALL").strip().upper()[:8] or "ALL"
+    if code not in {"UZ", "KZ", "KG", "TJ", "AF", "TM", "ALL"}:
+        code = "ALL"
+    full = transcript or translated or summary
     digest = hashlib.sha256((title + "\n" + full + "\n" + summary).encode("utf-8")).hexdigest()
     folder = ROOT.parent / "data" / "studio-kb"
     folder.mkdir(parents=True, exist_ok=True)
@@ -2328,7 +2652,9 @@ def studio_save_kb(body: StudioKbIn):
         classification=DEFAULT_CLASSIFICATION,
     )
     db.save_digest(doc_id, title, summary or full[:400], "AI Studio", full, False)
-    count, err = reindex_document(doc_id, path.name, code, DEFAULT_CLASSIFICATION, "AI Studio", [full, summary])
+    if translated:
+        db.update_document_text(doc_id, None, translated, None)
+    count, err = reindex_document(doc_id, path.name, code, DEFAULT_CLASSIFICATION, "AI Studio", [full, translated, summary])
     db.mark_rag(doc_id, count)
     db.audit("index", code, path.name, "AI Studio’dan bilim bazasiga qoʻshildi")
     if err and count == 0:
@@ -2549,6 +2875,11 @@ def pipeline_retry(doc_id: int):
 @app.post("/api/v1/pipeline/scan")
 def pipeline_scan():
     return {"ok": True, "results": folder_watcher.scan_enabled()}
+
+
+from app.services.studio_jobs import mount as mount_studio_jobs
+
+mount_studio_jobs(app)
 
 
 @app.post("/api/v1/stt/dataset")

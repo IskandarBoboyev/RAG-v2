@@ -36,10 +36,41 @@
   font-display: swap;
 }
 
-html, body, #root { margin: 0; min-height: 100%; }
-body {
+html, body, #root { margin: 0; height: 100%; min-height: 100%; overflow: hidden; }
+#root { display: flex; flex-direction: column; min-height: 0; }
+html {
+  --app-font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  --app-font-size: 15px;
+  --app-font-scale: 1;
+  font-size: var(--app-font-size);
+}
+body, #root {
   background: var(--bg-page);
   color: var(--text-primary);
-  font-family: Inter, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  font-family: var(--app-font-family, "Inter", "Segoe UI", "Noto Sans", system-ui, sans-serif);
+  font-size: var(--app-font-size, 15px);
 }
-button, input, select, textarea { font-family: inherit; }
+button, input, select, textarea {
+  font-family: var(--app-font-family, "Inter", "Segoe UI", system-ui, sans-serif);
+}
+html[data-font] body, html[data-font] #root, html[data-font] button, html[data-font] input, html[data-font] select, html[data-font] textarea, html[data-font] .exec {
+  font-family: var(--app-font-family, "Inter", "Segoe UI", system-ui, sans-serif) !important;
+}
+html[data-font] kbd, html[data-font] code {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+}
+.agent-toast {
+  position: fixed;
+  top: 52px;
+  right: 16px;
+  z-index: 1300;
+  max-width: min(380px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-surface, #071519);
+  color: var(--text-primary, #eef7f8);
+  border: 1px solid var(--border-subtle, rgba(154, 214, 219, 0.35));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  font: 600 14px/1.45 var(--app-font-family, Inter, system-ui, sans-serif);
+  pointer-events: none;
+}

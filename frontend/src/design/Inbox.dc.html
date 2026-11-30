@@ -107,7 +107,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
     </div>
     <sc-if value="{{signalsEmpty}}" hint-placeholder-val="{{ false }}"><p class="ui-empty-state">Bu filtrda signal yoʻq</p></sc-if>
     <sc-for list="{{signals}}" as="s" hint-placeholder-count="0">
-      <button type="button" onClick="{{s.open}}" style="text-align: left; border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer">
+      <button type="button" class="mon-signal" onClick="{{s.open}}" style="text-align: left; border: 1px solid #E2E8F0; background: #F8FAFC; border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; color: #0F172A">
         <b>{{s.headline}}</b>
         <span style="display: block; color: #64748B; font-size: 12px">{{s.meta}}</span>
       </button>
@@ -149,11 +149,14 @@ class Component extends DCLogic {
       countryEmpty: !(data.by_country || []).length,
       categories: (data.by_category || []).map((row) => ({ label: row.label + " · " + row.count })),
       types: (data.by_file_type || []).map((row) => ({ label: row.label + " · " + row.count })),
-      signals: signals.map((row) => ({
-        headline: row.headline || row.file_name,
-        meta: (row.country_code || "") + " · " + (row.status === "failed" ? "xato" : "muhim") + " · " + (row.file_name || ""),
-        open: () => window.location.assign("/analyst?id=" + encodeURIComponent(row.id)),
-      })),
+      signals: signals.map((row) => {
+        const strip = (raw) => String(raw || "").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").trim();
+        return {
+          headline: strip(row.title_uz || row.summary_uz || row.headline || row.file_name),
+          meta: (row.country_code || "") + " · " + (row.status === "failed" ? "xato" : "muhim") + " · " + (row.file_name || ""),
+          open: () => window.location.assign("/analyst?id=" + encodeURIComponent(row.id)),
+        };
+      }),
       signalsEmpty: signals.length === 0,
       filters: [{ id: "all", label: "Hammasi" }, { id: "important", label: "Muhim" }, { id: "failed", label: "Xato" }].map((item) => ({
         label: item.label,

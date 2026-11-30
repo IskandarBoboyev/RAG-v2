@@ -64,7 +64,8 @@ export function createLogic(source, props) {
 }
 
 const HREF = {
-  "Main.dc.html": "/",
+  "#rahbar": "/",
+  "Main.dc.html": "/v1-home",
   "Analyst.dc.html": "/analyst",
   "Reports.dc.html": "/reports",
   "Inbox.dc.html": "/monitoring",
@@ -85,7 +86,8 @@ const HREF = {
 export const TARJIMON_URL = import.meta.env.VITE_TARJIMON_URL || "http://127.0.0.1:5173/embed";
 
 const FILE_BY_PATH = {
-  "/": "Main.dc.html",
+  "/v1-home": "Main.dc.html",
+  "/documents": "Main.dc.html",
   "/analyst": "Analyst.dc.html",
   "/reports": "Reports.dc.html",
   "/monitoring": "Inbox.dc.html",
@@ -102,7 +104,7 @@ const FILE_BY_PATH = {
 
 export function fileForPath(pathname, search = "") {
   if (pathname === "/admin" && new URLSearchParams(search).get("tab") === "kb") return "#bilim";
-  if (pathname === "/tarjimon") return "#tarjimon";
+  if (pathname === "/tarjimon" || pathname === "/translate") return "#tarjimon";
   if (FILE_BY_PATH[pathname]) return FILE_BY_PATH[pathname];
   if (pathname.startsWith("/material")) return "Material.dc.html";
   return "";
@@ -218,7 +220,7 @@ const EV = {
 };
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-const BOOL = new Set(["checked", "disabled", "open", "hidden", "selected", "multiple", "readOnly", "autoFocus", "webkitdirectory", "directory"]);
+const BOOL = new Set(["checked", "disabled", "open", "hidden", "selected", "multiple", "readOnly", "autoFocus", "webkitdirectory", "directory", "controls", "playsInline", "muted", "loop", "autoPlay"]);
 
 function reactName(name) {
   const lower = name.toLowerCase();
@@ -467,8 +469,8 @@ export function renderTemplate(html, scope) {
   return walk(parsed(html).childNodes, scope || {}, "n");
 }
 
-const ACTIVE = "display: flex; align-items: center; gap: 11px; padding: 9px 10px 9px 8px; border-radius: 6px; color: #0F172A; background: #E2E8F0; box-shadow: inset 3px 0 0 #2563EB; text-decoration: none; font-size: 14px; font-weight: 600";
-const IDLE = "display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 14px";
+const ACTIVE = "display: flex; align-items: center; gap: 11px; padding: 9px 10px 9px 8px; border-radius: 6px; color: var(--text-primary, #0F172A); background: color-mix(in srgb, var(--bg-surface, #fff) 70%, var(--text-primary, #0F172A) 12%); box-shadow: inset 3px 0 0 #2563EB; text-decoration: none; font-size: 14px; font-weight: 600";
+const IDLE = "display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 6px; color: var(--text-secondary, #475467); text-decoration: none; font-size: 14px";
 
 export function shellAside(mainRaw, activeFile) {
   const body = designBody(mainRaw);

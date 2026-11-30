@@ -13,6 +13,7 @@ const TYPES = [
   ["Excel", "xlsx"],
 ];
 const STATUSES = [
+  ["Barchasi", "all"],
   ["Jarayonda", "active"],
   ["Navbatda", "queued"],
   ["Tayyor", "done"],
@@ -133,7 +134,7 @@ export function PipelinePage() {
   const [err, setErr] = useState("");
   const [country, setCountry] = useState("Hammasi");
   const [kind, setKind] = useState("all");
-  const [status, setStatus] = useState("active");
+  const [status, setStatus] = useState("all");
   const [open, setOpen] = useState({});
   const [now, setNow] = useState(Date.now());
 
@@ -182,6 +183,7 @@ export function PipelinePage() {
   const filtered = useMemo(() => jobs.filter((job) => {
     if (country !== "Hammasi" && job.country_code !== country) return false;
     if (kind !== "all" && typeOf(job.filename, job.file_type) !== kind) return false;
+    if (status === "all") return true;
     if (status === "active") return job.status === "running" || job.status === "waiting_server";
     if (status === "queued") return job.status === "queued";
     if (status === "done") return job.status === "done";
@@ -224,10 +226,10 @@ export function PipelinePage() {
         <header style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
           <div>
             <h1 style={{ margin: 0, fontFamily: "'Space Grotesk', sans-serif", fontSize: 28, fontWeight: 600 }}>Jarayon</h1>
-            <span style={{ fontSize: 13, color: "#475467" }}>Fayl kelganda har bir ish sahna boʻlib oʻtadi</span>
+            <span className="pipe-muted" style={{ fontSize: 13 }}>Fayl kelganda har bir ish sahna boʻlib oʻtadi</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "#334155" }}>
+            <span className="pipe-ink" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600 }}>
               <span className={link === "sse" ? "sse-dot" : ""} style={{ width: 8, height: 8, borderRadius: 4, background: link === "sse" ? "#15803D" : link === "polling" ? "#B45309" : "#94A3B8" }} />
               {link === "sse" ? "SSE ulangan" : link === "polling" ? "2s soʻrov" : "ulanmoqda"}
             </span>
@@ -240,9 +242,9 @@ export function PipelinePage() {
 
         <section style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 10 }}>
           {kpis.map(([label, value]) => (
-            <div key={label} className="frost" style={{ background: "rgba(255,255,255,0.86)", backdropFilter: "blur(12px)", border: "1px solid #E2E8F0", borderRadius: 8, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
-              <span style={{ fontSize: 12, color: "#475467" }}>{label}</span>
-              <b style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 24, fontVariantNumeric: "tabular-nums" }}>{value}</b>
+            <div key={label} className="frost pipe-surface" style={{ backdropFilter: "blur(12px)", borderRadius: 8, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 4 }}>
+              <span className="pipe-muted" style={{ fontSize: 12 }}>{label}</span>
+              <b className="pipe-ink" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 24, fontVariantNumeric: "tabular-nums" }}>{value}</b>
             </div>
           ))}
         </section>
@@ -251,12 +253,12 @@ export function PipelinePage() {
           {(live.folders || []).map((folder) => {
             const result = folder.last_result || {};
             return (
-              <div key={folder.country_code} style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 8, padding: "10px 14px", display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+              <div key={folder.country_code} className="pipe-surface" style={{ borderRadius: 8, padding: "10px 14px", display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <b style={{ width: 36 }}>{folder.country_code}</b>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#0F172A" }}>{folder.path}</span>
+                <span className="pipe-ink" style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12 }}>{folder.path}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: folder.path_exists ? "#15803D" : "#991B1B" }}>{folder.path_exists ? "Papka mavjud" : "Papka topilmadi"}</span>
-                <span style={{ fontSize: 12, color: "#475467" }}>{folder.supported_count || 0} ta fayl · skan {folder.last_scan_at ? String(folder.last_scan_at).replace("T", " ").slice(0, 16) : "—"}</span>
-                <span style={{ fontSize: 12, color: "#334155" }}>qabul {result.ingested || 0} · dublikat {result.duplicate || 0} · qoʻllab-quvvatlanmaydi {result.unsupported || 0} · xato {result.errors || 0}</span>
+                <span className="pipe-muted" style={{ fontSize: 12 }}>{folder.supported_count || 0} ta fayl · skan {folder.last_scan_at ? String(folder.last_scan_at).replace("T", " ").slice(0, 16) : "—"}</span>
+                <span className="pipe-ink" style={{ fontSize: 12 }}>qabul {result.ingested || 0} · dublikat {result.duplicate || 0} · qoʻllab-quvvatlanmaydi {result.unsupported || 0} · xato {result.errors || 0}</span>
                 {folder.last_error ? <span style={{ fontSize: 12, color: "#991B1B" }}>{folder.last_error}</span> : null}
               </div>
             );
@@ -264,7 +266,7 @@ export function PipelinePage() {
           {live.watcher_error ? <span style={{ fontSize: 12, color: "#991B1B" }}>{live.watcher_error}</span> : null}
         </section>
 
-        <section aria-label="AI oqim xaritasi" style={{ background: "#090D16", borderRadius: 10, padding: 16, color: "#E2E8F0", display: "grid", gridTemplateColumns: "48px minmax(48px, 1fr) 220px minmax(36px, 1fr) 168px", gap: 12, alignItems: "center" }}>
+        <section aria-label="AI oqim xaritasi" className="pipe-flow-map">
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {CODES.map((code) => (
               <span key={code} className={"flow-country" + (countryLive(code) ? " live" : "")}>{code}</span>
@@ -290,12 +292,18 @@ export function PipelinePage() {
           <div className={"flow-node sink" + (flow.index.size ? " live" : "")}>Bazaga yozish</div>
         </section>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <Filter options={COUNTRIES} value={country} onChange={setCountry} />
-          <Filter options={TYPES.map(([label]) => label)} value={TYPES.find((item) => item[1] === kind)?.[0]} onChange={(label) => setKind(TYPES.find((item) => item[0] === label)[1])} />
-          <Filter options={STATUSES.map(([label]) => label)} value={STATUSES.find((item) => item[1] === status)?.[0]} onChange={(label) => setStatus(STATUSES.find((item) => item[0] === label)[1])} />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-start" }}>
+          <FilterGroup label="Davlat">
+            <Filter options={COUNTRIES} value={country} onChange={setCountry} />
+          </FilterGroup>
+          <FilterGroup label="Turi">
+            <Filter options={TYPES.map(([label]) => label)} value={TYPES.find((item) => item[1] === kind)?.[0]} onChange={(label) => setKind(TYPES.find((item) => item[0] === label)[1])} />
+          </FilterGroup>
+          <FilterGroup label="Holat">
+            <Filter options={STATUSES.map(([label]) => label)} value={STATUSES.find((item) => item[1] === status)?.[0]} onChange={(label) => setStatus(STATUSES.find((item) => item[0] === label)[1])} />
+          </FilterGroup>
           {status === "failed" ? (
-            <button type="button" onClick={() => api.pipelineRetryFailed().then(() => api.pipelineLive().then(setLive)).catch((e) => setErr(e.message || "Qayta urinish boʻlmadi"))} style={{ height: 32, padding: "0 12px", border: 0, borderRadius: 6, background: "#111827", color: "#FFFFFF", font: "inherit", fontSize: 12, fontWeight: 700 }}>
+            <button type="button" onClick={() => api.pipelineRetryFailed().then(() => api.pipelineLive().then(setLive)).catch((e) => setErr(e.message || "Qayta urinish boʻlmadi"))} style={{ height: 32, marginTop: 18, padding: "0 12px", border: 0, borderRadius: 6, background: "#111827", color: "#FFFFFF", font: "inherit", fontSize: 12, fontWeight: 700 }}>
               Barcha xatolarni qayta urinish
             </button>
           ) : null}
@@ -304,10 +312,10 @@ export function PipelinePage() {
         <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <LiveJobs />
           {filtered.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 14, color: "#475467" }}>Faol jarayon yoʻq</p>
+            <p className="pipe-muted" style={{ margin: 0, fontSize: 14 }}>Faol jarayon yoʻq</p>
           ) : null}
           {filtered.map((job) => (
-            <article key={job.doc_id} className={"ai-card " + (job.status === "done" ? "done" : job.status === "running" || job.status === "waiting_server" ? "live" : "")} style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 8, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+            <article key={job.doc_id} className={"ai-card pipe-surface " + (job.status === "done" ? "done" : job.status === "running" || job.status === "waiting_server" ? "live" : "")} style={{ borderRadius: 8, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
               <button type="button" onClick={() => setOpen((s) => ({ ...s, [job.doc_id]: !s[job.doc_id] }))} style={{ display: "flex", gap: 10, alignItems: "center", border: 0, background: "transparent", padding: 0, textAlign: "left", font: "inherit", color: "inherit" }}>
                 <span style={{ width: 46, height: 28, borderRadius: 6, background: "#0F172A", color: "#FFFFFF", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{badge(job.filename)}</span>
                 <b style={{ fontSize: 12 }}>{job.country_code}</b>
@@ -333,11 +341,11 @@ export function PipelinePage() {
           ))}
         </section>
 
-        <section style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: 8, overflow: "hidden" }}>
-          <h2 style={{ margin: 0, padding: "12px 14px", fontSize: 15 }}>Oxirgi tugallanganlar</h2>
+        <section className="pipe-surface" style={{ borderRadius: 8, overflow: "hidden" }}>
+          <h2 className="pipe-ink" style={{ margin: 0, padding: "12px 14px", fontSize: 15 }}>Oxirgi tugallanganlar</h2>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <tbody>
-              {done.length === 0 ? <tr><td style={{ padding: 14, color: "#64748B" }}>Hali tayyor fayl yoʻq</td></tr> : null}
+              {done.length === 0 ? <tr><td className="pipe-muted" style={{ padding: 14 }}>Hali tayyor fayl yoʻq</td></tr> : null}
               {done.slice(0, 12).map((job) => (
                 <tr key={job.doc_id} style={{ borderTop: "1px solid #E2E8F0" }}>
                   <td style={{ padding: "10px 14px", fontFamily: "'JetBrains Mono', monospace" }}>{job.filename}</td>
@@ -357,13 +365,22 @@ export function PipelinePage() {
   );
 }
 
+function FilterGroup({ label, children }) {
+  return (
+    <div data-filter-group={label} style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+      <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: "#64748B" }}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
 function Filter({ options, value, onChange }) {
   const index = Math.max(0, options.indexOf(value));
   return (
-    <div style={{ position: "relative", display: "flex", padding: 2, borderRadius: 8, background: "#E2E8F0" }}>
+    <div style={{ position: "relative", display: "flex", flexWrap: "wrap", gap: 2, padding: 2, borderRadius: 8, background: "#E2E8F0", maxWidth: "100%" }}>
       <span className="seg-ind" style={{ width: (100 / options.length) + "%", transform: "translateX(" + (index * 100) + "%)" }} />
       {options.map((label) => (
-        <button key={label} type="button" onClick={() => onChange(label)} style={{ position: "relative", zIndex: 1, border: 0, background: "transparent", color: label === value ? "#FFFFFF" : "#334155", font: "inherit", fontSize: 12, fontWeight: 600, height: 28, padding: "0 10px" }}>{label}</button>
+        <button key={label} type="button" onClick={() => onChange(label)} style={{ position: "relative", zIndex: 1, border: 0, background: label === value ? "var(--text-primary)" : "transparent", color: label === value ? "var(--bg-surface)" : "var(--text-primary)", font: "inherit", fontSize: 12, fontWeight: 600, height: 28, padding: "0 10px", borderRadius: 6, whiteSpace: "nowrap" }}>{label}</button>
       ))}
     </div>
   );

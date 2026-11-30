@@ -45,7 +45,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
 .doc .note{font-family: Inter,sans-serif;font-size: 13px;color: #334155;background: #F1F5F9;border-radius: 8px;padding: 8px 10px;margin: 0 0 8px}
 </style>
 </helmet>
-<div style="display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
+<div style="display: flex; flex-wrap: nowrap; height: 100%; min-height: 0; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #0F172A; background: #EEF2F6">
 
 <aside style="flex: 1 1 248px; background: #FFFFFF; color: #475467; border-right: 1px solid #E2E8F0; box-sizing: border-box">
 <div class="xs-panel" style="padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
@@ -95,7 +95,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
     <div style="display: flex; flex-direction: column; gap: 6px">
       <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">AI studiya</h1>
     </div>
-    <label style="display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; background: #111827; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Fayl yuklash<input id="studio-file" type="file" accept="audio/*,video/*" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"></label>
+    <label style="display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; background: #111827; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Fayl yuklash<input id="studio-file" type="file" accept="video/*,audio/*,image/*,.pdf,.txt,.docx" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"></label>
   </header>
 
   <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
@@ -227,7 +227,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
               <button onClick="{{saveRep}}" style="height: 36px; padding: 0 14px; border-radius: 6px; border: 0; background: #0F172A; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Hisobotlar roʻyxatiga saqlash</button>
-              <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport formati</span><select value="" onChange="{{exportStudio}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467; padding: 0 8px"><option value="">Eksport…</option><option value="docx">DOCX</option><option value="txt">TXT</option></select></label>
+              <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport formati</span><select value="" onChange="{{exportStudio}}" style="height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font: inherit; font-size: 13px; color: #475467; padding: 0 8px"><option value="">Eksport…</option><option value="docx">DOCX</option><option value="txt">TXT</option><option value="md">Markdown</option></select></label>
               <sc-if value="{{repSaved}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 13px; color: #334155; font-weight: 500">Saqlandi · Mening hisobotlarim</span></sc-if>
             </div>
           </div>
@@ -258,10 +258,17 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
       <section aria-labelledby="ac" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
         <h2 id="ac" style="margin: 0; font-size: 15px; font-weight: 600">Amallar</h2>
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #475467">Xulosa turi
-          <select style="height: 40px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A; background: #FFFFFF"><option>Qisqa (5 jumla)</option><option>Batafsil</option><option>Qarorlar va topshiriqlar</option><option>Rahbar uchun brifing</option></select>
+          <select id="studio-style" style="height: 40px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A; background: #FFFFFF"><option value="short">Qisqa (5 jumla)</option><option value="detail">Batafsil</option><option value="decisions">Qarorlar va topshiriqlar</option><option value="brief">Rahbar uchun brifing</option></select>
         </label>
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #475467">Tarjima tili
-          <select style="height: 40px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A; background: #FFFFFF"><optgroup label="Markaziy Osiyo"><option>Oʻzbek (lotin)</option><option>Oʻzbek (kirill)</option><option>Qoraqalpoq · sinov</option><option>Qozoq</option><option>Qirgʻiz</option><option>Tojik</option><option>Turkman</option></optgroup><optgroup label="Boshqa tillar"><option>Rus</option><option>Ingliz</option><option>Turk</option><option>Nemis</option><option>Fors</option><option>Dari</option><option>Pushtu</option><option>Arab</option></optgroup></select>
+          <select id="studio-lang" style="height: 40px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A; background: #FFFFFF"><optgroup label="Markaziy Osiyo"><option value="uz">Oʻzbek (lotin)</option><option>Oʻzbek (kirill)</option><option>Qoraqalpoq · sinov</option><option>Qozoq</option><option>Qirgʻiz</option><option>Tojik</option><option>Turkman</option></optgroup><optgroup label="Boshqa tillar"><option>Rus</option><option>Ingliz</option><option>Turk</option><option>Nemis</option><option>Fors</option><option>Dari</option><option>Pushtu</option><option>Arab</option></optgroup></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #475467">Hisobot tili
+          <select id="studio-report-lang" value="{{reportLang}}" onChange="{{setReportLang}}" style="height: 40px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 10px; font: inherit; font-size: 14px; color: #0F172A; background: #FFFFFF">
+            <option value="uz">O‘zbekcha</option>
+            <option value="original">Asl tilida</option>
+            <option value="bilingual">Ikki tilda</option>
+          </select>
         </label>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
           <button class="btn-ai" onClick="{{goSum}}" style="height: 38px; border-radius: 7px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Xulosa olish</button>
@@ -277,7 +284,7 @@ button: focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,t
           <sc-if value="{{copiedOut}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 12px; font-weight: 650; color: #15803D">Nusxalandi ✓</span></sc-if>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid #E2E8F0">
-          <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport</span><select value="" onChange="{{exportStudio}}" style="width: 100%; height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 8px; font: inherit; font-size: 13px; color: #475467; background: #FFFFFF"><option value="">Eksport…</option><option value="docx">DOCX</option><option value="txt">TXT</option></select></label>
+          <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Eksport</span><select value="" onChange="{{exportStudio}}" style="width: 100%; height: 36px; border-radius: 6px; border: 1px solid #CBD5E1; padding: 0 8px; font: inherit; font-size: 13px; color: #475467; background: #FFFFFF"><option value="">Eksport…</option><option value="docx">DOCX</option><option value="txt">TXT</option><option value="md">Markdown</option></select></label>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
           <button type="button" onClick="{{saveKb}}" style="height: 36px; padding: 0 12px; border-radius: 6px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 650">Bilim bazasiga qoʻshish</button>

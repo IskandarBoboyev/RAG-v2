@@ -7,9 +7,9 @@ export function AppShell({ children }) {
   const { pathname, search } = useLocation();
   setNavigator(navigate);
   return (
-    <div className={"app-frame home-lock" + (pathname === "/reports" ? " report-lock" : "")} style={{ display: "flex", flexWrap: "nowrap", minHeight: 0, width: "100%", color: "#0F172A", fontFamily: "Inter, system-ui, sans-serif" }}>
+    <div className={"app-frame home-lock" + (pathname === "/reports" ? " report-lock" : "")} style={{ display: "flex", flexWrap: "nowrap", flex: "1 1 auto", minHeight: 0, height: "100%", width: "100%", color: "var(--text-primary)", fontFamily: "var(--app-font-family, Inter, system-ui, sans-serif)" }}>
       <Sidebar />
-      <div key={pathname + search} className={"fade-in-up" + (pathname === "/reports" ? " report-pane" : "")} style={{ flex: "999 1 0", minWidth: 0, minHeight: 0, height: "100%", width: "100%", overflow: "hidden", display: pathname === "/tarjimon" ? "flex" : undefined }}>{children}</div>
+      <div key={pathname + search} className={"fade-in-up" + (pathname === "/reports" ? " report-pane" : "")} style={{ flex: "999 1 0", minWidth: 0, minHeight: 0, height: "100%", width: "100%", overflow: "hidden", display: pathname === "/tarjimon" || pathname === "/translate" ? "flex" : undefined }}>{children}</div>
     </div>
   );
 }

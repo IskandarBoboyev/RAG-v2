@@ -79,6 +79,70 @@ def _candidates(folder: Path) -> tuple[list[Path], int]:
     return found, unsupported
 
 
+def _scan_remote(country_code: str, folder: dict, force: bool, empty: dict) -> dict:
+    from app.config import WATCH_EXTENSIONS
+    from app.services.remote_fs import fetch, list_files
+    spec = folder["folder_path"]
+    try:
+        files = list_files(spec)
+        exists = True
+    except Exception as exc:
+        db.touch_scan(country_code, clear_last_file=True, last_error=str(exc)[:300], last_result={"path_exists": False, "errors": 1})
+        return {**empty, "ok": False, "errors": 1}
+    found = []
+    unsupported = 0
+    for item in files:
+        name = str(item.get("name") or "")
+        if not name or name.startswith("."):
+            continue
+        suffix = Path(name).suffix.lower()
+        if suffix not in WATCH_EXTENSIONS:
+            unsupported += 1
+            continue
+        found.append(item)
+    ingested = 0
+    already_indexed = 0
+    duplicate = 0
+    unstable = 0
+    errors = 0
+    last_name = None
+    for item in found:
+        key = str(item.get("path") or item.get("name"))
+        signature = (int(item.get("size") or 0), float(item.get("mtime") or 0))
+        if signature[0] <= 0:
+            unstable += 1
+            continue
+        if not force and _seen.get(key) == signature:
+            already_indexed += 1
+            continue
+        try:
+            local = fetch(spec, key)
+            result = accept_file(local, country_code, folder["default_classification"], source="watcher")
+        except Exception as exc:
+            errors += 1
+            db.audit("index", country_code, Path(key).name, "Masofaviy qabul xatosi: " + str(exc)[:180])
+            continue
+        _seen[key] = signature
+        if result.get("status") == "ingested":
+            ingested += 1
+            last_name = Path(key).name
+        else:
+            already_indexed += 1
+            duplicate += 1
+    body = {
+        "found": len(found),
+        "ingested": ingested,
+        "already_indexed": already_indexed,
+        "duplicate": duplicate,
+        "unsupported": unsupported,
+        "unstable": unstable,
+        "errors": errors,
+        "path_exists": exists,
+    }
+    db.touch_scan(country_code, last_file_name=last_name, last_error="", last_result=body)
+    return {"ok": True, "country_code": country_code, **body}
+
+
 def scan_country(country_code: str, force: bool = False) -> dict:
     """Bitta davlat papkasini hozir skanerlaydi. auto_enabled dan qat'i nazar."""
     folder = db.get_folder(country_code)
@@ -96,6 +160,9 @@ def scan_country(country_code: str, force: bool = False) -> dict:
     }
     if not folder:
         return empty
+    from app.services.remote_fs import is_remote
+    if is_remote(folder["folder_path"]):
+        return _scan_remote(country_code, folder, force, empty)
     root = Path(folder["folder_path"])
     exists = root.is_dir()
     ingested = 0

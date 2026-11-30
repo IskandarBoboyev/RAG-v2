@@ -267,7 +267,11 @@ def jobs_from_folder(folder: Path, country_code: str, classification: str, topic
 def index_stored(path: Path, country_code: str = "ALL", classification: str = "xizmat_uchun", topic: str = "") -> dict:
     """Faylni konveyerga oladi. Indeks faqat pipeline orqali yoziladi."""
     code = resolve_country(country_code or "ALL", path.name)
-    kind = {".pdf": "pdf", ".docx": "doc", ".txt": "txt", ".xlsx": "xlsx", ".png": "image", ".jpg": "image", ".jpeg": "image"}.get(path.suffix.lower(), "txt")
+    kind = {
+        ".pdf": "pdf", ".docx": "doc", ".txt": "txt", ".xlsx": "xlsx",
+        ".png": "image", ".jpg": "image", ".jpeg": "image", ".webp": "image",
+        ".wav": "audio", ".mp3": "audio", ".ogg": "audio", ".m4a": "audio",
+    }.get(path.suffix.lower(), "bin")
     try:
         saved = accept_file(path, code, classification, source="upload")
     except Exception as exc:

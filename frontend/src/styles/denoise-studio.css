@@ -131,9 +131,9 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: #243044;
-  color: var(--heading);
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.35));
+  background: var(--navy-800, #243044);
+  color: var(--heading, #f8fafc);
   font: inherit;
   font-size: 14px;
   font-weight: 650;
@@ -146,7 +146,7 @@
 .dn-studio .btn-primary {
   background: var(--accent);
   border-color: #4c7fe0;
-  color: #fff;
+  color: var(--heading, #fff);
 }
 
 .dn-studio .btn-tiny {
